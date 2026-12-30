@@ -1,5 +1,6 @@
 /* 美極套裝露莎米奈（異裝）＆虛吾伊德 — 來源：brybry 遊戲資料表（trainerId 10120110000，初登場 v2.75.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10120110000",
     "releaseDate": "2026-12-18",
@@ -301,882 +302,145 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1012011000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1012011001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1012011002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1012011003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1012011004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1012011005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1012011006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "究極的共存心願",
-        "effect": {
-          "triggers": [
+      tile(1012011000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1012011001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1012011002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1012011003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1012011004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1012011005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1012011006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "究極的共存心願",
+        effect: {
+          triggers: [
             {
-              "on": "teamSetZone",
-              "zoneType": "rock",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "sync",
-                  "who": "self"
-                }
+              on: "teamSetZone", zoneType: "rock",
+              do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }, { op: "upNext", n: 3, cat: "sync", who: "self" }]
+            }
+          ]
+        },
+        encoded: true,
+        desc: "當我方使岩石領域生效時，會提高自己的下次特殊招式威力增強１階段。當我方使岩石領域生效時，會提高自己的下次拍組招式威力增強３階段。"
+      }),
+      tile(1012011007, 0, 2, 0, 5, {
+        moveLevel: 4, moveId: 19630, kind: "passive", name: "岩石祈願：首次次數為０時招式次數回復１",
+        effect: { triggers: [{ on: "firstDepleteMove", moveId: 19630, do: [{ op: "restoreUse", moveId: 19630, n: 1 }] }] },
+        encoded: true, desc: "當招式的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012011008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1012011009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1012011010, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1012011011, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1012011012, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6248, value: 2, name: "力量寶石・幻燈：威力+2" }),
+      tile(1012011013, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6248, value: 2, name: "力量寶石・幻燈：威力+2" }),
+      tile(1012011014, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6248, value: 2, name: "力量寶石・幻燈：威力+2" }),
+      tile(1012011015, 2, -5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1012011016, 3, -6, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "攻擊時賦予混亂９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
+      }),
+      tile(1012011017, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1012011018, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時攻擊特攻下降９",
+        effect: {
+          triggers: [
+            {
+              on: "afterAttackHit",
+              do: [
+                { op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當我方使岩石領域生效時，會提高自己的下次特殊招式威力增強１階段。當我方使岩石領域生效時，會提高自己的下次拍組招式威力增強３階段。"
-      },
-      {
-        "cell": 1012011007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "moveId": 19630,
-        "kind": "passive",
-        "name": "岩石祈願：首次次數為０時招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 19630,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19630,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當招式的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012011008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1012011009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1012011010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1012011011,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1012011012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6248,
-        "value": 2,
-        "name": "力量寶石・幻燈：威力+2"
-      },
-      {
-        "cell": 1012011013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6248,
-        "value": 2,
-        "name": "力量寶石・幻燈：威力+2"
-      },
-      {
-        "cell": 1012011014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6248,
-        "value": 2,
-        "name": "力量寶石・幻燈：威力+2"
-      },
-      {
-        "cell": 1012011015,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1012011016,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時賦予混亂９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1012011017,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012011018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時攻擊特攻下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1012011019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1012011020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1012011021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1012011022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1012011023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6249,
-        "value": 2,
-        "name": "流星光束・浮月：威力+2"
-      },
-      {
-        "cell": 1012011024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6249,
-        "value": 2,
-        "name": "流星光束・浮月：威力+2"
-      },
-      {
-        "cell": 1012011025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6249,
-        "value": 2,
-        "name": "流星光束・浮月：威力+2"
-      },
-      {
-        "cell": 1012011026,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "岩石領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "rock"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為岩石領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1012011027,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "岩石領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1012011028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "岩石領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "rock",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
-      },
-      {
-        "cell": 1012011029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "僅限一次再次挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
-      },
-      {
-        "cell": 1012011030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1012011031,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "中毒無效",
-        "effect": {
-          "immune": [
-            "poison",
-            "toxic"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1012011032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6249,
-        "value": 2,
-        "name": "流星光束・浮月：威力+2"
-      },
-      {
-        "cell": 1012011033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6249,
-        "value": 2,
-        "name": "流星光束・浮月：威力+2"
-      },
-      {
-        "cell": 1012011034,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10,
-        "name": "速度+10"
-      },
-      {
-        "cell": 1012011035,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1012011036,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "moveId": 6249,
-        "kind": "passive",
-        "name": "流星光束・浮月：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6249,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012011037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012011038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "隊伍使出拍組招式後賦予特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方隊伍使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1012011039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1012011040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1012011041,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6248,
-        "value": 2,
-        "name": "力量寶石・幻燈：威力+2"
-      },
-      {
-        "cell": 1012011042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6248,
-        "value": 2,
-        "name": "力量寶石・幻燈：威力+2"
-      },
-      {
-        "cell": 1012011043,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 6248,
-        "kind": "passive",
-        "name": "力量寶石・幻燈：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6248,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012011044,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 11202,
-        "kind": "passive",
-        "name": "真是種神奇的東西呢：招式後下次效果絕佳威力提升９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11202,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1012011045,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1012011046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "moveId": 11202,
-        "kind": "passive",
-        "name": "真是種神奇的東西呢：首次訓練家招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "firstForTrigger": true,
-              "moveId": 11202,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1012011047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次危機時ＨＰ回復４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1012011048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 128100,
-        "value": 25,
-        "name": "灌注毫無保留的愛之流星光束：威力+25"
-      },
-      {
-        "cell": 1012011049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 128100,
-        "value": 25,
-        "name": "灌注毫無保留的愛之流星光束：威力+25"
-      }
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1012011019, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1012011020, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1012011021, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1012011022, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1012011023, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6249, value: 2, name: "流星光束・浮月：威力+2" }),
+      tile(1012011024, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6249, value: 2, name: "流星光束・浮月：威力+2" }),
+      tile(1012011025, -1, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6249, value: 2, name: "流星光束・浮月：威力+2" }),
+      tile(1012011026, -2, 5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "岩石領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "rock" } }] }, encoded: true,
+        desc: "當領域為岩石領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1012011027, -3, 6, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "岩石領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1012011028, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "岩石領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "rock", sec: 30 }] }, encoded: true,
+        desc: "領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
+      }),
+      tile(1012011029, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "僅限一次再次挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
+      }),
+      tile(1012011030, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1012011031, 3, -1, 5, 60, {
+        moveLevel: 1, kind: "passive", name: "中毒無效", effect: { immune: ["poison", "toxic"] }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1012011032, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6249, value: 2, name: "流星光束・浮月：威力+2" }),
+      tile(1012011033, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6249, value: 2, name: "流星光束・浮月：威力+2" }),
+      tile(1012011034, 3, 0, 4, 48, { moveLevel: 2, kind: "stat", stat: "spe", value: 10, name: "速度+10" }),
+      tile(1012011035, 2, 1, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1012011036, 1, 2, 7, 84, {
+        moveLevel: 2, moveId: 6249, kind: "passive", name: "流星光束・浮月：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6249, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012011037, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1012011038, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "隊伍使出拍組招式後賦予特殊增強(１)９",
+        effect: { triggers: [{ on: "teamSync", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "我方隊伍使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1012011039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1012011040, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1012011041, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6248, value: 2, name: "力量寶石・幻燈：威力+2" }),
+      tile(1012011042, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6248, value: 2, name: "力量寶石・幻燈：威力+2" }),
+      tile(1012011043, -3, 0, 7, 84, {
+        moveLevel: 2, moveId: 6248, kind: "passive", name: "力量寶石・幻燈：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6248, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012011044, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 11202, kind: "passive", name: "真是種神奇的東西呢：招式後下次效果絕佳威力提升９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11202, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1012011045, -1, -2, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1012011046, -3, -1, 10, 120, {
+        moveLevel: 3, moveId: 11202, kind: "passive", name: "真是種神奇的東西呢：首次訓練家招式後計數加速１",
+        effect: { triggers: [{ on: "afterTrainer", firstForTrigger: true, moveId: 11202, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1012011047, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次危機時ＨＰ回復４",
+        effect: { triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1012011048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 128100, value: 25, name: "灌注毫無保留的愛之流星光束：威力+25" }),
+      tile(1012011049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 128100, value: 25, name: "灌注毫無保留的愛之流星光束：威力+25" })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 美極套裝大吾＆代歐奇希斯 — 來源：brybry 2.75 遊戲資料表（trainerId 10090100000，初登場 v2.23.5） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10090100000",
     "releaseDate": "2022-08-10",
@@ -669,1001 +670,159 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1009010000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009010001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1009010002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1009010003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1009010004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1009010005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1009010006,
-        "energy": 2,
-        "orbs": 24,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1009010007,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 354,
-        "value": 2,
-        "name": "精神突進：威力+2"
-      },
-      {
-        "cell": 1009010008,
-        "energy": 5,
-        "orbs": 60,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 89700,
-        "value": 25,
-        "name": "探求宇宙的石頭之精神突進：威力+25"
-      },
-      {
-        "cell": 1009010009,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 89700,
-        "value": 25,
-        "name": "探求宇宙的石頭之精神突進：威力+25"
-      },
-      {
-        "cell": 1009010010,
-        "energy": 5,
-        "orbs": 60,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 89700,
-        "value": 25,
-        "name": "探求宇宙的石頭之精神突進：威力+25"
-      },
-      {
-        "cell": 1009010011,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 354,
-        "value": 2,
-        "name": "精神突進：威力+2"
-      },
-      {
-        "cell": 1009010012,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 354,
-        "value": 10,
-        "name": "精神突進：命中率+10"
-      },
-      {
-        "cell": 1009010013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1009010014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 354,
-        "value": 2,
-        "name": "精神突進：威力+2"
-      },
-      {
-        "cell": 1009010015,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅威力提升",
-        "effect": {
-          "power": [
+      tile(1009010000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009010001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1009010002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1009010003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1009010004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1009010005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1009010006, 0, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1009010007, -1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 354, value: 2, name: "精神突進：威力+2" }),
+      tile(1009010008, -1, -3, 5, 60, { moveLevel: 1, kind: "power", moveId: 89700, value: 25, name: "探求宇宙的石頭之精神突進：威力+25" }),
+      tile(1009010009, 0, -4, 5, 60, { moveLevel: 2, kind: "power", moveId: 89700, value: 25, name: "探求宇宙的石頭之精神突進：威力+25" }),
+      tile(1009010010, 1, -4, 5, 60, { moveLevel: 2, kind: "power", moveId: 89700, value: 25, name: "探求宇宙的石頭之精神突進：威力+25" }),
+      tile(1009010011, 1, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 354, value: 2, name: "精神突進：威力+2" }),
+      tile(1009010012, 0, -3, 5, 60, { moveLevel: 1, kind: "accuracy", moveId: 354, value: 10, name: "精神突進：命中率+10" }),
+      tile(1009010013, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1009010014, 2, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 354, value: 2, name: "精神突進：威力+2" }),
+      tile(1009010015, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1009010016, 4, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式瞄準要害１", effect: { critStage: [{ scope: "sync", n: 1 }] },
+        encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1009010017, 4, -3, 10, 120, {
+        moveLevel: 3, moveId: 354, kind: "passive", name: "精神突進：招式後下次不消耗計量槽４",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 354, do: [{ op: "freeNext", who: "self", chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1009010018, 3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 354, value: 2, name: "精神突進：威力+2" }),
+      tile(1009010019, 3, -3, 7, 84, {
+        moveLevel: 1, moveId: 354, kind: "passive", name: "精神突進：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 354, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009010020, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009010021, 3, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 354, value: 2, name: "精神突進：威力+2" }),
+      tile(1009010022, 4, -1, 7, 84, { moveLevel: 2, kind: "stat", stat: "spd", value: 20, name: "特防+20" }),
+      tile(1009010023, 4, 0, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "招式後招式計量槽增加２",
+        effect: { triggers: [{ on: "afterMoveOrTrainer", requireHit: true, do: [{ op: "gauge", n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009010024, 3, 1, 7, 84, { moveLevel: 2, kind: "stat", stat: "def", value: 20, name: "防禦+20" }),
+      tile(1009010025, 2, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 428, value: 2, name: "意念頭錘：威力+2" }),
+      tile(1009010026, 3, 0, 7, 84, {
+        moveLevel: 1, moveId: 322, kind: "passive", name: "宇宙力量：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 322, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009010027, 0, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009010028, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009010029, 1, 3, 7, 84, {
+        moveLevel: 3, moveId: 105, kind: "passive", name: "自我再生：招式後招式次數回復２",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 105, do: [{ op: "restoreUse", moveId: 105, n: 1, chance: 0.3 }] }]
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009010030, 0, 4, 10, 120, {
+        moveLevel: 3, moveId: 334, kind: "passive", name: "鐵壁：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 334, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009010031, -1, 4, 10, 120, {
+        moveLevel: 3, moveId: 105, kind: "passive", name: "自我再生：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1009010032, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1009010033, 0, 3, 7, 84, {
+        moveLevel: 1, moveId: 105, kind: "passive", name: "自我再生：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 105, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009010034, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1009010035, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 428, value: 3, name: "意念頭錘：威力+3" }),
+      tile(1009010036, -3, 4, 10, 120, {
+        moveLevel: 2, moveId: 104, kind: "passive", name: "影子分身：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 104, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009010037, -4, 4, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "訓練家出招後特攻提升２階段９",
+        effect: { triggers: [{ on: "afterTrainer", do: [{ op: "stat", who: "self", stat: "spa", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的特攻２階段。"
+      }),
+      tile(1009010038, -4, 3, 10, 120, {
+        moveLevel: 2, moveId: 104, kind: "passive", name: "影子分身：招式後速度提升Ｇ１",
+        effect: {
+          triggers: [
             {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
+              on: "afterMove", requireHit: true, moveId: 104,
+              do: [{ op: "stat", who: "allies", stat: "spe", n: 1, chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009010016,
-        "energy": 10,
-        "orbs": 120,
-        "x": 4,
-        "y": 0,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式瞄準要害１",
-        "effect": {
-          "critStage": [
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1009010039, -3, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 428, value: 3, name: "意念頭錘：威力+3" }),
+      tile(1009010040, -3, 3, 5, 60, { moveLevel: 1, kind: "accuracy", moveId: 428, value: 10, name: "意念頭錘：命中率+10" }),
+      tile(1009010041, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1009010042, -3, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 428, value: 3, name: "意念頭錘：威力+3" }),
+      tile(1009010043, -4, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "訓練家出招後擊中要害率提升２階段９",
+        effect: { triggers: [{ on: "afterTrainer", do: [{ op: "stat", who: "self", stat: "crit", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的擊中要害率２階段。"
+      }),
+      tile(1009010044, -4, 0, 5, 60, { moveLevel: 3, kind: "power", moveId: 89700, value: 25, name: "探求宇宙的石頭之精神突進：威力+25" }),
+      tile(1009010045, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊妨害狀態對手時攻擊特攻↓９",
+        effect: {
+          triggers: [
             {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1009010017,
-        "energy": 10,
-        "orbs": 120,
-        "x": 4,
-        "y": -1,
-        "z": -3,
-        "moveLevel": 3,
-        "moveId": 354,
-        "kind": "passive",
-        "name": "精神突進：招式後下次不消耗計量槽４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 354,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1009010018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 354,
-        "value": 2,
-        "name": "精神突進：威力+2"
-      },
-      {
-        "cell": 1009010019,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 1,
-        "moveId": 354,
-        "kind": "passive",
-        "name": "精神突進：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 354,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
+              on: "afterAttackHit", if: { k: "targetInterference" },
+              do: [
+                { op: "stat", who: "hitTargets", stat: "atk", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009010020,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009010021,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 354,
-        "value": 2,
-        "name": "精神突進：威力+2"
-      },
-      {
-        "cell": 1009010022,
-        "energy": 7,
-        "orbs": 84,
-        "x": 4,
-        "y": -3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20,
-        "name": "特防+20"
-      },
-      {
-        "cell": 1009010023,
-        "energy": 7,
-        "orbs": 84,
-        "x": 4,
-        "y": -4,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "招式後招式計量槽增加２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009010024,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 20,
-        "name": "防禦+20"
-      },
-      {
-        "cell": 1009010025,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 428,
-        "value": 2,
-        "name": "意念頭錘：威力+2"
-      },
-      {
-        "cell": 1009010026,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 1,
-        "moveId": 322,
-        "kind": "passive",
-        "name": "宇宙力量：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 322,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009010027,
-        "energy": 2,
-        "orbs": 24,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009010028,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009010029,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 105,
-        "kind": "passive",
-        "name": "自我再生：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 105,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 105,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009010030,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 334,
-        "kind": "passive",
-        "name": "鐵壁：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 334,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009010031,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 105,
-        "kind": "passive",
-        "name": "自我再生：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1009010032,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1009010033,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 1,
-        "moveId": 105,
-        "kind": "passive",
-        "name": "自我再生：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 105,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009010034,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1009010035,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 428,
-        "value": 3,
-        "name": "意念頭錘：威力+3"
-      },
-      {
-        "cell": 1009010036,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 104,
-        "kind": "passive",
-        "name": "影子分身：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 104,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009010037,
-        "energy": 10,
-        "orbs": 120,
-        "x": -4,
-        "y": 0,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "訓練家出招後特攻提升２階段９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1009010038,
-        "energy": 10,
-        "orbs": 120,
-        "x": -4,
-        "y": 1,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 104,
-        "kind": "passive",
-        "name": "影子分身：招式後速度提升Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 104,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1009010039,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 428,
-        "value": 3,
-        "name": "意念頭錘：威力+3"
-      },
-      {
-        "cell": 1009010040,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 428,
-        "value": 10,
-        "name": "意念頭錘：命中率+10"
-      },
-      {
-        "cell": 1009010041,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1009010042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 428,
-        "value": 3,
-        "name": "意念頭錘：威力+3"
-      },
-      {
-        "cell": 1009010043,
-        "energy": 10,
-        "orbs": 120,
-        "x": -4,
-        "y": 3,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "訓練家出招後擊中要害率提升２階段９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的擊中要害率２階段。"
-      },
-      {
-        "cell": 1009010044,
-        "energy": 5,
-        "orbs": 60,
-        "x": -4,
-        "y": 4,
-        "z": 0,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 89700,
-        "value": 25,
-        "name": "探求宇宙的石頭之精神突進：威力+25"
-      },
-      {
-        "cell": 1009010045,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊妨害狀態對手時攻擊特攻↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetInterference"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1009010046,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 428,
-        "value": 3,
-        "name": "意念頭錘：威力+3"
-      },
-      {
-        "cell": 1009010047,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "moveId": 428,
-        "kind": "passive",
-        "name": "意念頭錘：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 428,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009010048,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1009010049,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "必中化",
-        "effect": {
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1009010050,
-        "energy": 10,
-        "orbs": 120,
-        "x": -4,
-        "y": 2,
-        "z": 2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1009010051,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1009010052,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "擊中要害無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1009010053,
-        "energy": 10,
-        "orbs": 120,
-        "x": 4,
-        "y": -2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "攻擊時特防下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防１階段。"
-      }
+        encoded: true,
+        desc: "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1009010046, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 428, value: 3, name: "意念頭錘：威力+3" }),
+      tile(1009010047, -3, 0, 7, 84, {
+        moveLevel: 1, moveId: 428, kind: "passive", name: "意念頭錘：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 428, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009010048, -2, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1009010049, 2, -4, 10, 120, { moveLevel: 4, kind: "passive", name: "必中化", effect: { sureHit: true }, encoded: true, desc: "招式必定會命中。" }),
+      tile(1009010050, -4, 2, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1009010051, 2, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1009010052, -2, 4, 10, 120, { moveLevel: 4, kind: "passive", name: "擊中要害無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "對手的攻擊不會擊中要害。" }),
+      tile(1009010053, 4, -2, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "攻擊時特防下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防１階段。"
+      })
     ],
     "luckyExclusive": [
       {

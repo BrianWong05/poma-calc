@@ -1,5 +1,6 @@
 /* 古魯夏＆浩大鯨 — 來源：brybry 遊戲資料表（trainerId 10294000000，2026-12-14 取得，首次推出 2024-01-22）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10294000000",
     "releaseDate": "2024-01-22",
@@ -272,839 +273,198 @@
       "notes": "PassiveSkillChild：13023303 冰柱領域時減輕特殊傷害Ｇ３、19050601 首次拍組招式後變成冰柱領域、19025303 冰柱領域時間延長３（依規則延長 N×10 秒 = 30 秒）。"
     },
     "grid": [
-      {
-        "cell": 1029400000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029400001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029400002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029400003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029400004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029400005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029400006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "冰屬性防守",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 24010601,
-          "notes": "可減輕受到特定屬性招式攻擊時的傷害：只影響我方受到的傷害，未模擬。"
+      tile(1029400000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029400001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029400002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029400003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029400004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029400005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029400006, 0, -2, 8, 96, {
+        name: "冰屬性防守", moveLevel: 2, kind: "passive",
+        effect: { id: 24010601, notes: "可減輕受到特定屬性招式攻擊時的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "可減輕受到冰屬性招式攻擊時的傷害。"
+      }),
+      tile(1029400007, 0, -4, 10, 120, {
+        name: "我來冷卻你的腦袋吧：招式後計數加速９", moveLevel: 4, kind: "passive", moveId: 12940,
+        effect: {
+          id: 15010609, triggers: [{ on: "afterTrainer", moveId: 12940, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": false,
-        "desc": "可減輕受到冰屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1029400007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "我來冷卻你的腦袋吧：招式後計數加速９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 12940,
-        "effect": {
-          "id": 15010609,
-          "triggers": [
+        encoded: true, desc: "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1029400008, -2, -3, 10, 120, {
+        name: "異常狀態妨害機率提升２", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 22010602, statusChanceMultiplier: 3,
+          notes: "異常狀態妨害機率提升２：依官方效果資料 22010602，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰凍牙的畏縮 10% → 30%、冰凍牙的冰凍 10% → 30%。依「有機率的追加效果」設定。這格和本體被動同名，兩個都有時倍率的增加量相加（×５），遊戲內是否疊加沒有資料，這是推測。"
+        },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入異常狀態，或畏縮、混亂、束縛的狀態變化時，會提高該追加效果的成功率。"
+      }),
+      tile(1029400009, 0, 2, 8, 96, {
+        name: "火屬性防守", moveLevel: 2, kind: "passive",
+        effect: { id: 24010201, notes: "可減輕受到特定屬性招式攻擊時的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "可減輕受到火屬性招式攻擊時的傷害。"
+      }),
+      tile(1029400010, 0, 4, 10, 120, {
+        name: "冰柱領域時異常無效Ｇ", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 17013601, teamImmune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          immuneIf: { k: "zone", type: "ice" }
+        },
+        encoded: true, desc: "當領域為冰柱領域時，我方全體拍組不會陷入異常狀態。"
+      }),
+      tile(1029400011, -2, 5, 10, 120, {
+        name: "攻擊時防禦下降９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18040709,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }],
+          notes: "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
+      }),
+      tile(1029400012, 1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029400013, 2, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029400014, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029400015, 3, -4, 3, 36, { name: "冰凍牙：威力+4", kind: "power", moveId: 423, value: 4 }),
+      tile(1029400016, 2, -4, 3, 36, { name: "冰凍牙：威力+4", kind: "power", moveId: 423, value: 4 }),
+      tile(1029400017, 1, -4, 3, 36, { name: "冰凍牙：威力+4", moveLevel: 2, kind: "power", moveId: 423, value: 4 }),
+      tile(1029400018, 3, -5, 7, 84, {
+        name: "冰凍牙：招式後招式計量槽增加３", kind: "passive", moveId: 423,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 423, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1029400019, 2, -5, 3, 36, { name: "冰凍牙：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 423, value: 5 }),
+      tile(1029400020, 1, -5, 10, 120, {
+        name: "首次拍組招式後訓練家招式次數回復１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16020601,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 12940,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
+              on: "afterSync", first: true,
+              do: [
+                { op: "restoreUse", who: "self", moveId: 12940, n: 1 },
+                { op: "restoreUse", who: "self", moveId: 19083, n: 1 }
               ]
             }
           ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+          notes: "「自己的訓練家招式」是我來冷卻你的腦袋吧（12940）和道具要害攻擊Ｇ＋（19083）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1029400008,
-        "x": -2, "y": 5, "z": -3,
-        "name": "異常狀態妨害機率提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 22010602,
-          "statusChanceMultiplier": 3,
-          "notes": "異常狀態妨害機率提升２：依官方效果資料 22010602，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰凍牙的畏縮 10% → 30%、冰凍牙的冰凍 10% → 30%。依「有機率的追加效果」設定。這格和本體被動同名，兩個都有時倍率的增加量相加（×５），遊戲內是否疊加沒有資料，這是推測。"
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1029400021, 3, -6, 9, 108, {
+        name: "拍組招式後賦予至多一次物理增強(１)Ｇ９", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17061009,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }] }],
+          notes: "「此效果在對戰中僅會發揮１次」以首次拍組招式表示。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態，或畏縮、混亂、束縛的狀態變化時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1029400009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "火屬性防守",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 24010201,
-          "notes": "可減輕受到特定屬性招式攻擊時的傷害：只影響我方受到的傷害，未模擬。"
+        encoded: true,
+        desc: "使出拍組招式後，會提高我方全體拍組的下次物理招式威力增強１階段。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1029400022, 2, -6, 10, 120, {
+        name: "上場時攻擊提升Ｇ２", moveLevel: 3, kind: "passive",
+        effect: { id: 18093102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的攻擊２階段。"
+      }),
+      tile(1029400023, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029400024, -3, 3, 5, 60, {
+        name: "冰雹無效", kind: "passive", effect: { id: 17010501, notes: "不會受到冰雹所造成的傷害：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "不會受到冰雹所造成的傷害。"
+      }),
+      tile(1029400025, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029400026, -2, 3, 3, 36, { name: "絕冰雪崩：威力+4", kind: "power", moveId: 6043, value: 4 }),
+      tile(1029400027, -3, 4, 10, 120, {
+        name: "我來冷卻你的腦袋吧：招式後速度提升Ｇ１", moveLevel: 2, kind: "passive", moveId: 12940,
+        effect: {
+          id: 18044101,
+          triggers: [{ on: "afterTrainer", moveId: 12940, do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": false,
-        "desc": "可減輕受到火屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1029400010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "冰柱領域時異常無效Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17013601,
-          "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": { "k": "zone", "type": "ice" }
-        },
-        "encoded": true,
-        "desc": "當領域為冰柱領域時，我方全體拍組不會陷入異常狀態。"
-      },
-      {
-        "cell": 1029400011,
-        "x": -2, "y": -3, "z": 5,
-        "name": "攻擊時防禦下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18040709,
-          "triggers": [
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1029400028, -1, 3, 3, 36, { name: "絕冰雪崩：威力+4", moveLevel: 2, kind: "power", moveId: 6043, value: 4 }),
+      tile(1029400029, -2, 4, 8, 96, {
+        name: "我來冷卻你的腦袋吧：招式後附帶回復９", moveLevel: 2, kind: "passive", moveId: 12940,
+        effect: { id: 17042609, notes: "招式成功時自己變成附帶回復狀態（持續回復 HP）：不影響輸出，未編碼。" }, encoded: false,
+        desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1029400030, -3, 5, 10, 120, {
+        name: "擊中要害無效", moveLevel: 3, kind: "passive", effect: { id: 21010101, notes: "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。" },
+        encoded: false, desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1029400031, -1, 4, 10, 120, {
+        name: "我來冷卻你的腦袋吧：出招後防禦特防提升Ｇ９", moveLevel: 3, kind: "passive", moveId: 12940,
+        effect: {
+          id: 18112809,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
+              on: "afterTrainer", requireHit: true, moveId: 12940,
+              do: [{ op: "stat", who: "allies", stat: "def", n: 1 }, { op: "stat", who: "allies", stat: "spd", n: 1 }]
             }
           ],
-          "notes": "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。"
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1029400012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029400013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029400014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029400015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "冰凍牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 423,
-        "value": 4
-      },
-      {
-        "cell": 1029400016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "冰凍牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 423,
-        "value": 4
-      },
-      {
-        "cell": 1029400017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "冰凍牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 423,
-        "value": 4
-      },
-      {
-        "cell": 1029400018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "冰凍牙：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 423,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 423,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的防禦和特防１階段。"
+      }),
+      tile(1029400032, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029400033, 2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029400034, 1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029400035, 3, 1, 3, 36, { name: "絕冰雪崩：威力+4", kind: "power", moveId: 6043, value: 4 }),
+      tile(1029400036, 2, 2, 3, 36, { name: "絕冰雪崩：威力+4", kind: "power", moveId: 6043, value: 4 }),
+      tile(1029400037, 1, 3, 3, 36, { name: "絕冰雪崩：威力+4", moveLevel: 2, kind: "power", moveId: 6043, value: 4 }),
+      tile(1029400038, 3, 2, 4, 48, { name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1029400039, 2, 3, 8, 96, {
+        name: "絕冰雪崩：招式後萬眾矚目", moveLevel: 2, kind: "passive", moveId: 6043,
+        effect: { id: 17041801, notes: "招式成功時讓對手的目標暫時集中於自己：引擎不模擬對手的行動選擇，未編碼。" }, encoded: false,
+        desc: "招式成功時，會讓對手的目標暫時集中於自己。"
+      }),
+      tile(1029400040, 1, 4, 8, 96, {
+        name: "冰柱領域時使出招式時ＨＰ回復Ｇ９", moveLevel: 3, kind: "passive",
+        effect: { id: 11014209, notes: "冰柱領域時使出招式會回復我方全體 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當領域為冰柱領域且使出招式時，會回復我方全體拍組的ＨＰ。"
+      }),
+      tile(1029400041, 3, 3, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1029400042, 2, 4, 9, 108, {
+        name: "被攻擊時招式計量槽增加９", moveLevel: 3, kind: "passive",
+        effect: { id: 12020409, triggers: [{ on: "hitByMove", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        desc: "受到招式攻擊時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1029400043, -2, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029400044, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029400045, -3, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029400046, -2, -1, 3, 36, { name: "冰凍牙：威力+4", kind: "power", moveId: 423, value: 4 }),
+      tile(1029400047, -1, -2, 3, 36, { name: "冰凍牙：威力+4", moveLevel: 2, kind: "power", moveId: 423, value: 4 }),
+      tile(1029400048, -3, -1, 7, 84, {
+        name: "要害攻擊Ｇ＋：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 19083,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19083, do: [{ op: "restoreUse", moveId: 19083, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1029400019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "冰凍牙：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 423,
-        "value": 5
-      },
-      {
-        "cell": 1029400020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16020601,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 12940,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 19083,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「自己的訓練家招式」是我來冷卻你的腦袋吧（12940）和道具要害攻擊Ｇ＋（19083）。"
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029400021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "拍組招式後賦予至多一次物理增強(１)Ｇ９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17061009,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「此效果在對戰中僅會發揮１次」以首次拍組招式表示。"
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高我方全體拍組的下次物理招式威力增強１階段。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1029400022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "上場時攻擊提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18093102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的攻擊２階段。"
-      },
-      {
-        "cell": 1029400023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029400024,
-        "x": -3, "y": 0, "z": 3,
-        "name": "冰雹無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010501,
-          "notes": "不會受到冰雹所造成的傷害：只影響我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "不會受到冰雹所造成的傷害。"
-      },
-      {
-        "cell": 1029400025,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029400026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "絕冰雪崩：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6043,
-        "value": 4
-      },
-      {
-        "cell": 1029400027,
-        "x": -3, "y": -1, "z": 4,
-        "name": "我來冷卻你的腦袋吧：招式後速度提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12940,
-        "effect": {
-          "id": 18044101,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12940,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1029400028,
-        "x": -1, "y": -2, "z": 3,
-        "name": "絕冰雪崩：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6043,
-        "value": 4
-      },
-      {
-        "cell": 1029400029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "我來冷卻你的腦袋吧：招式後附帶回復９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12940,
-        "effect": {
-          "id": 17042609,
-          "notes": "招式成功時自己變成附帶回復狀態（持續回復 HP）：不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1029400030,
-        "x": -3, "y": -2, "z": 5,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1029400031,
-        "x": -1, "y": -3, "z": 4,
-        "name": "我來冷卻你的腦袋吧：出招後防禦特防提升Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12940,
-        "effect": {
-          "id": 18112809,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 12940,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的防禦和特防１階段。"
-      },
-      {
-        "cell": 1029400032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029400033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029400034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029400035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "絕冰雪崩：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6043,
-        "value": 4
-      },
-      {
-        "cell": 1029400036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "絕冰雪崩：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6043,
-        "value": 4
-      },
-      {
-        "cell": 1029400037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "絕冰雪崩：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6043,
-        "value": 4
-      },
-      {
-        "cell": 1029400038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1029400039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "絕冰雪崩：招式後萬眾矚目",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6043,
-        "effect": {
-          "id": 17041801,
-          "notes": "招式成功時讓對手的目標暫時集中於自己：引擎不模擬對手的行動選擇，未編碼。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓對手的目標暫時集中於自己。"
-      },
-      {
-        "cell": 1029400040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "冰柱領域時使出招式時ＨＰ回復Ｇ９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11014209,
-          "notes": "冰柱領域時使出招式會回復我方全體 HP：沒有公布回復量，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當領域為冰柱領域且使出招式時，會回復我方全體拍組的ＨＰ。"
-      },
-      {
-        "cell": 1029400041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1029400042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "被攻擊時招式計量槽增加９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12020409,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1029400043,
-        "x": -2, "y": 2, "z": 0,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029400044,
-        "x": -1, "y": 2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029400045,
-        "x": -3, "y": 3, "z": 0,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029400046,
-        "x": -2, "y": 3, "z": -1,
-        "name": "冰凍牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 423,
-        "value": 4
-      },
-      {
-        "cell": 1029400047,
-        "x": -1, "y": 3, "z": -2,
-        "name": "冰凍牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 423,
-        "value": 4
-      },
-      {
-        "cell": 1029400048,
-        "x": -3, "y": 4, "z": -1,
-        "name": "要害攻擊Ｇ＋：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19083,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19083,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19083,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029400049,
-        "x": -2, "y": 4, "z": -2,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1029400050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "首次拍組招式後ＨＰ中回復２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11014302,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1029400051,
-        "x": -3, "y": 5, "z": -2,
-        "name": "上場時擊中要害率提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18096101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1029400052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "絕對零度酷炫技釋放之雪崩：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 101700,
-        "value": 25
-      },
-      {
-        "cell": 1029400053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "絕對零度酷炫技釋放之雪崩：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 101700,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029400049, -2, -2, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1029400050, -1, -3, 10, 120, {
+        name: "首次拍組招式後ＨＰ中回復２", moveLevel: 3, kind: "passive",
+        effect: { id: 11014302, triggers: [{ on: "afterSync", first: true, do: [{ op: "healMaxHp", percent: 40 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1029400051, -3, -2, 10, 120, {
+        name: "上場時擊中要害率提升Ｇ１", moveLevel: 3, kind: "passive",
+        effect: { id: 18096101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1029400052, 0, -3, 5, 60, { name: "絕對零度酷炫技釋放之雪崩：威力+25", moveLevel: 3, kind: "power", moveId: 101700, value: 25 }),
+      tile(1029400053, 0, 3, 5, 60, { name: "絕對零度酷炫技釋放之雪崩：威力+25", moveLevel: 3, kind: "power", moveId: 101700, value: 25 })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 小陽（阿羅拉）＆壘磊石 — 來源：brybry 遊戲資料表（trainerId 10122800000，2026-12-14 取得，首次推出 2024-07-31）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10122800000",
     "releaseDate": "2024-07-31",
@@ -365,790 +366,161 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、18022201 岩石領域時全種類↓無效Ｇ（岩石領域時我方全體拍組所有能力都不會降低，以 teamStatImmune 表示）、19051901 首次拍組招式後變成岩石領域。"
     },
     "grid": [
-      {
-        "cell": 1012280000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012280001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012280002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012280003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012280004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012280005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012280006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "鬥陣時招式計量槽加速２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12012402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ],
-          "notes": "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+      tile(1012280000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012280001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012280002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012280003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012280004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012280005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012280006, 0, -2, 8, 96, {
+        name: "鬥陣時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12012402, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1012280007, 0, -4, 10, 120, {
+        name: "首次危機時ＨＰ回復４", moveLevel: 4, kind: "passive",
+        effect: { id: 11010104, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] },
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1012280008, -2, -3, 10, 120, {
+        name: "阿羅拉鬥陣（防禦）時間延長５", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 19029405, extends: [{ field: "circle", key: "alola_def", sec: 50 }],
+          notes: "阿羅拉鬥陣（防禦）的持續時間延長 ５ × 10 秒 = 50 秒（沿用其他拍組檔的寫法）。"
         },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1012280007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次危機時ＨＰ回復４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 11010104,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "我方場地變成阿羅拉鬥陣（防禦）的瞬間在場上時，會延長阿羅拉鬥陣（防禦）的持續時間。"
+      }),
+      tile(1012280009, 0, 2, 8, 96, {
+        name: "岩石領域時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17061601, notes: "岩石領域時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1012280010, 0, 4, 10, 120, {
+        name: "岩石領域時間延長３", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 19023803, extends: [{ field: "zone", key: "rock", sec: 30 }],
+          notes: "岩石領域的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
         },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1012280008,
-        "x": -2, "y": 5, "z": -3,
-        "name": "阿羅拉鬥陣（防禦）時間延長５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19029405,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "alola_def",
-              "sec": 50
-            }
-          ],
-          "notes": "阿羅拉鬥陣（防禦）的持續時間延長 ５ × 10 秒 = 50 秒（沿用其他拍組檔的寫法）。"
+        encoded: true, desc: "領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
+      }),
+      tile(1012280011, -2, 5, 10, 120, {
+        name: "擊中要害無效", moveLevel: 5, kind: "passive",
+        effect: { id: 21010101, notes: "對手的攻擊不會擊中要害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false, desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1012280012, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012280013, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012280014, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012280015, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012280016, 2, -4, 3, 36, { name: "擊落：威力+4", kind: "power", moveId: 479, value: 4 }),
+      tile(1012280017, 1, -4, 3, 36, { name: "擊落：威力+4", moveLevel: 2, kind: "power", moveId: 479, value: 4 }),
+      tile(1012280018, 3, -5, 3, 36, { name: "擊落：威力+4", kind: "power", moveId: 479, value: 4 }),
+      tile(1012280019, 2, -5, 7, 84, {
+        name: "擊落：招式後招式計量槽增加２", moveLevel: 2, kind: "passive", moveId: 479,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 479, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "我方場地變成阿羅拉鬥陣（防禦）的瞬間在場上時，會延長阿羅拉鬥陣（防禦）的持續時間。"
-      },
-      {
-        "cell": 1012280009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "岩石領域時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17061601,
-          "notes": "岩石領域時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012280020, 1, -5, 10, 120, {
+        name: "岩石領域時減輕物理傷害Ｇ２", moveLevel: 3, kind: "passive",
+        effect: { id: 13022902, notes: "岩石領域時減輕我方受到物理招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當領域為岩石領域時，會減輕我方受到物理招式攻擊時的傷害。"
+      }),
+      tile(1012280021, 3, -6, 7, 84, { name: "防禦+20", moveLevel: 2, kind: "stat", stat: "def", value: 20 }),
+      tile(1012280022, 2, -6, 10, 120, {
+        name: "擊落：招式後招式計量槽增加９", moveLevel: 3, kind: "passive", moveId: 479,
+        effect: { id: 12020109, triggers: [{ on: "afterMove", requireHit: true, moveId: 479, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012280023, -2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012280024, -3, 3, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" },
+        encoded: false, desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1012280025, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012280026, -2, 3, 3, 36, { name: "擊落：威力+4", kind: "power", moveId: 479, value: 4 }),
+      tile(1012280027, -3, 4, 3, 36, { name: "擊落：威力+4", moveLevel: 2, kind: "power", moveId: 479, value: 4 }),
+      tile(1012280028, -1, 3, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1012280029, -2, 4, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1012280030, -3, 5, 10, 120, {
+        name: "阿羅拉的團結：招式後招式次數回復２", moveLevel: 3, kind: "passive", moveId: 8220,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 8220, do: [{ op: "restoreUse", moveId: 8220, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
-        "desc": "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1012280010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "岩石領域時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 19023803,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "rock",
-              "sec": 30
-            }
-          ],
-          "notes": "岩石領域的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012280031, -1, 4, 10, 120, {
+        name: "究極撐住！：招式後招式次數回復３", moveLevel: 3, kind: "passive", moveId: 11228,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 11228, do: [{ op: "restoreUse", moveId: 11228, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
-      },
-      {
-        "cell": 1012280011,
-        "x": -2, "y": -3, "z": 5,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手的攻擊不會擊中要害：只影響我方受到的傷害，不影響輸出，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012280032, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012280033, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012280034, 1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012280035, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012280036, 2, 2, 3, 36, { name: "大岩石封鎖：威力+4", kind: "power", moveId: 6073, value: 4 }),
+      tile(1012280037, 1, 3, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1012280038, 3, 2, 3, 36, { name: "大岩石封鎖：威力+4", kind: "power", moveId: 6073, value: 4 }),
+      tile(1012280039, 2, 3, 8, 96, {
+        name: "上場時命中率提升Ｇ１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18093001, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "acc", n: 1 }] }],
+          notes: "算一次能力提高（allyStatUp）。"
         },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1012280012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012280013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012280014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012280015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012280016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "擊落：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 479,
-        "value": 4
-      },
-      {
-        "cell": 1012280017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "擊落：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 479,
-        "value": 4
-      },
-      {
-        "cell": 1012280018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "擊落：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 479,
-        "value": 4
-      },
-      {
-        "cell": 1012280019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "擊落：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 479,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 479,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "上場時，會提高我方全體拍組的命中率１階段。"
+      }),
+      tile(1012280040, 1, 4, 10, 120, {
+        name: "岩石領域時減輕特殊傷害Ｇ２", moveLevel: 3, kind: "passive",
+        effect: { id: 13023002, notes: "岩石領域時減輕我方受到特殊招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當領域為岩石領域時，會減輕我方受到特殊招式攻擊時的傷害。"
+      }),
+      tile(1012280041, 3, 3, 7, 84, { name: "特防+20", moveLevel: 2, kind: "stat", stat: "spd", value: 20 }),
+      tile(1012280042, 2, 4, 10, 120, {
+        name: "上場時擊中要害率提升Ｇ１", moveLevel: 3, kind: "passive",
+        effect: { id: 18096101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1012280043, -2, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012280044, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1012280045, -3, 0, 3, 36, { name: "大岩石封鎖：威力+4", kind: "power", moveId: 6073, value: 4 }),
+      tile(1012280046, -2, -1, 3, 36, { name: "大岩石封鎖：威力+4", kind: "power", moveId: 6073, value: 4 }),
+      tile(1012280047, -1, -2, 7, 84, { name: "速度+20", moveLevel: 2, kind: "stat", stat: "spe", value: 20 }),
+      tile(1012280048, -3, -1, 3, 36, { name: "大岩石封鎖：威力+4", moveLevel: 2, kind: "power", moveId: 6073, value: 4 }),
+      tile(1012280049, -2, -2, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1012280050, -1, -3, 10, 120, {
+        name: "攻擊時攻擊提升Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18111509, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012280020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "岩石領域時減輕物理傷害Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13022902,
-          "notes": "岩石領域時減輕我方受到物理招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
+      }),
+      tile(1012280051, -3, -2, 10, 120, {
+        name: "攻擊時特攻提升Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18111609, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spa", n: 1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
         },
-        "encoded": false,
-        "desc": "當領域為岩石領域時，會減輕我方受到物理招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1012280021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "防禦+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 20
-      },
-      {
-        "cell": 1012280022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "擊落：招式後招式計量槽增加９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 479,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 479,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012280023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012280024,
-        "x": -3, "y": 0, "z": 3,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1012280025,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012280026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "擊落：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 479,
-        "value": 4
-      },
-      {
-        "cell": 1012280027,
-        "x": -3, "y": -1, "z": 4,
-        "name": "擊落：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 479,
-        "value": 4
-      },
-      {
-        "cell": 1012280028,
-        "x": -1, "y": -2, "z": 3,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1012280029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1012280030,
-        "x": -3, "y": -2, "z": 5,
-        "name": "阿羅拉的團結：招式後招式次數回復２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 8220,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8220,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 8220,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012280031,
-        "x": -1, "y": -3, "z": 4,
-        "name": "究極撐住！：招式後招式次數回復３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11228,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11228,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11228,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012280032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012280033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012280034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012280035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012280036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "大岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6073,
-        "value": 4
-      },
-      {
-        "cell": 1012280037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1012280038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "大岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6073,
-        "value": 4
-      },
-      {
-        "cell": 1012280039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "上場時命中率提升Ｇ１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18093001,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "acc",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "算一次能力提高（allyStatUp）。"
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的命中率１階段。"
-      },
-      {
-        "cell": 1012280040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "岩石領域時減輕特殊傷害Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13023002,
-          "notes": "岩石領域時減輕我方受到特殊招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當領域為岩石領域時，會減輕我方受到特殊招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1012280041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "特防+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20
-      },
-      {
-        "cell": 1012280042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "上場時擊中要害率提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18096101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1012280043,
-        "x": -2, "y": 2, "z": 0,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012280044,
-        "x": -1, "y": 2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1012280045,
-        "x": -3, "y": 3, "z": 0,
-        "name": "大岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6073,
-        "value": 4
-      },
-      {
-        "cell": 1012280046,
-        "x": -2, "y": 3, "z": -1,
-        "name": "大岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6073,
-        "value": 4
-      },
-      {
-        "cell": 1012280047,
-        "x": -1, "y": 3, "z": -2,
-        "name": "速度+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20
-      },
-      {
-        "cell": 1012280048,
-        "x": -3, "y": 4, "z": -1,
-        "name": "大岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6073,
-        "value": 4
-      },
-      {
-        "cell": 1012280049,
-        "x": -2, "y": 4, "z": -2,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1012280050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "攻擊時攻擊提升Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18111509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1012280051,
-        "x": -3, "y": 5, "z": -2,
-        "name": "攻擊時特攻提升Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18111609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1012280052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "心意層層堆疊之毀天滅地巨岩墜：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 51302,
-        "value": 25
-      },
-      {
-        "cell": 1012280053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "心意層層堆疊之毀天滅地巨岩墜：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 51302,
-        "value": 25
-      }
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的特攻１階段。"
+      }),
+      tile(1012280052, 0, -3, 5, 60, { name: "心意層層堆疊之毀天滅地巨岩墜：威力+25", moveLevel: 3, kind: "power", moveId: 51302, value: 25 }),
+      tile(1012280053, 0, 3, 5, 60, { name: "心意層層堆疊之毀天滅地巨岩墜：威力+25", moveLevel: 3, kind: "power", moveId: 51302, value: 25 })
     ],
     "luckyExclusive": [
       {

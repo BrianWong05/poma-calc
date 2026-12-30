@@ -1,5 +1,6 @@
 /* 訓練家＆雷吉洛克 — 來源：brybry 遊戲資料表（trainerId 18000020521，2026-12-14 取得，首次推出 2023-08-28）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "18000020521",
     "releaseDate": "2023-08-28",
@@ -244,843 +245,169 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800090000,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800090001,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1800090002,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800090003,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1800090004,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800090005,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800090006,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800090007,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "name": "岩石封鎖：威力+3",
-        "kind": "power",
-        "moveId": 317,
-        "value": 3
-      },
-      {
-        "cell": 1800090008,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800090009,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "name": "岩石封鎖：威力+3",
-        "kind": "power",
-        "moveId": 317,
-        "value": 3
-      },
-      {
-        "cell": 1800090010,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "岩石封鎖：命中率+5",
-        "kind": "accuracy",
-        "moveId": 317,
-        "value": 5
-      },
-      {
-        "cell": 1800090011,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "危機時威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 13010105,
-          "power": [
+      tile(1800090000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800090001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1800090002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800090003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1800090004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800090005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800090006, 1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800090007, 2, -3, 4, 48, { name: "岩石封鎖：威力+3", kind: "power", moveId: 317, value: 3 }),
+      tile(1800090008, 1, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800090009, 3, -4, 4, 48, { name: "岩石封鎖：威力+3", kind: "power", moveId: 317, value: 3 }),
+      tile(1800090010, 2, -4, 3, 36, { name: "岩石封鎖：命中率+5", kind: "accuracy", moveId: 317, value: 5 }),
+      tile(1800090011, 1, -4, 8, 96, {
+        moveLevel: 2, name: "危機時威力提升５", kind: "passive",
+        effect: {
+          id: 13010105, power: [{ scope: "move", value: 0.5, cond: "pinch" }],
+          notes: "等級 5 → +50%（通用規則：等級 × 10%），條件 pinch（HP 不超過最大值的三分之一）。"
+        },
+        encoded: true, desc: "在陷入危機時，會提高招式的威力。"
+      }),
+      tile(1800090012, 3, -5, 4, 48, { name: "岩石封鎖：威力+3", kind: "power", moveId: 317, value: 3 }),
+      tile(1800090013, 2, -5, 6, 72, {
+        moveLevel: 2, moveId: 317, name: "岩石封鎖：招式後招式計量槽增加３", kind: "passive",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 317, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800090014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "首次危機時ＨＰ回復４", kind: "passive",
+        effect: { id: 11010104, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] },
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1800090015, 3, -6, 9, 108, {
+        moveLevel: 2, name: "被攻擊時防禦提升１", kind: "passive",
+        effect: { id: 18043201, triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "self", stat: "def", n: 1, chance: 0.2 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有２０％的機率會提高自己的防禦１階段。"
+      }),
+      tile(1800090016, 2, -6, 10, 120, {
+        moveLevel: 3, moveId: 317, name: "岩石封鎖：寶可夢招式下降Ｇ４", kind: "passive",
+        effect: { id: 18091704, spreadMoveDrop: { chance: 0.5 } }, encoded: true,
+        desc: "在寶可夢使出招式降低對手的能力時，有５０％的機率會讓降低能力的對象變成對手全體拍組。"
+      }),
+      tile(1800090017, -2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800090018, -3, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800090019, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800090020, -2, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1800090021, -3, 4, 4, 48, { moveLevel: 2, name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1800090022, -1, 3, 8, 96, {
+        moveLevel: 2, name: "再次挺住２", kind: "passive",
+        effect: { id: 17040402, notes: "挺住的效果使ＨＰ剩下 1 時有 30％機率再次變成挺住：引擎沒有追蹤挺住狀態，未模擬。" }, encoded: false,
+        desc: "除了特定情況之外，當挺住的效果使ＨＰ剩下１時，有３０％的機率會讓自己再次變成挺住狀態。"
+      }),
+      tile(1800090023, -2, 4, 6, 72, {
+        moveLevel: 2, moveId: 19011, name: "力量強化Ｇ：招式後招式計量槽增加３", kind: "passive",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterTrainer", requireHit: true, moveId: 19011, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800090024, -3, 5, 7, 84, {
+        moveLevel: 3, moveId: 19011, name: "力量強化Ｇ：招式後招式次數回復３", kind: "passive",
+        effect: {
+          id: 13060203,
+          triggers: [
             {
-              "scope": "move",
-              "value": 0.5,
-              "cond": "pinch"
+              on: "afterTrainer", requireHit: true, moveId: 19011,
+              do: [{ op: "restoreUse", moveId: 19011, n: 1, chance: 0.4 }]
             }
           ],
-          "notes": "等級 5 → +50%（通用規則：等級 × 10%），條件 pinch（HP 不超過最大值的三分之一）。"
+          notes: "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "在陷入危機時，會提高招式的威力。"
-      },
-      {
-        "cell": 1800090012,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "name": "岩石封鎖：威力+3",
-        "kind": "power",
-        "moveId": 317,
-        "value": 3
-      },
-      {
-        "cell": 1800090013,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "moveId": 317,
-        "name": "岩石封鎖：招式後招式計量槽增加３",
-        "kind": "passive",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 317,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800090025, -1, 4, 5, 60, {
+        moveLevel: 3, name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" },
+        encoded: false, desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1800090026, 1, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800090027, 2, 1, 4, 48, { name: "落石：威力+3", kind: "power", moveId: 88, value: 3 }),
+      tile(1800090028, 1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800090029, 3, 1, 4, 48, { name: "落石：威力+3", kind: "power", moveId: 88, value: 3 }),
+      tile(1800090030, 2, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1800090031, 1, 3, 8, 96, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1800090032, 3, 2, 4, 48, { name: "落石：威力+3", kind: "power", moveId: 88, value: 3 }),
+      tile(1800090033, 2, 3, 6, 72, {
+        moveLevel: 2, moveId: 88, name: "落石：招式後招式計量槽增加３", kind: "passive",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 88, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800090014,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次危機時ＨＰ回復４",
-        "kind": "passive",
-        "effect": {
-          "id": 11010104,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800090034, 1, 4, 8, 96, {
+        moveLevel: 3, name: "拍組招式後解除異常狀態", kind: "passive",
+        effect: {
+          id: 17030601,
+          triggers: [
             {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
+              on: "afterSync",
+              do: [{ op: "cure", who: "self", kinds: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"] }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1800090015,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "被攻擊時防禦提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18043201,
-          "triggers": [
+        encoded: true, desc: "使出拍組招式後，會解除自己的異常狀態。"
+      }),
+      tile(1800090035, 3, 3, 9, 108, {
+        moveLevel: 2, name: "被攻擊時特防提升１", kind: "passive",
+        effect: { id: 18043301, triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "self", stat: "spd", n: 1, chance: 0.2 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有２０％的機率會提高自己的特防１階段。"
+      }),
+      tile(1800090036, 2, 4, 10, 120, {
+        moveLevel: 3, name: "拍組招式後ＨＰ中回復Ｇ１", kind: "passive",
+        effect: { id: 11010701, triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true, desc: "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
+      }),
+      tile(1800090037, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800090038, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800090039, -3, 0, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800090040, -2, -1, 6, 72, {
+        moveId: 17012, name: "巨石守護：招式後招式計量槽增加３", kind: "passive",
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterTrainer", requireHit: true, moveId: 17012, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800090041, -1, -2, 2, 24, { moveLevel: 2, name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800090042, -3, -1, 4, 48, { moveLevel: 2, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1800090043, -2, -2, 10, 120, {
+        moveLevel: 2, moveId: 17012, name: "巨石守護：ＨＰ回復招式回復量增加１", kind: "passive",
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800090044, -1, -3, 7, 84, {
+        moveLevel: 3, moveId: 17012, name: "巨石守護：招式後招式次數回復３", kind: "passive",
+        effect: {
+          id: 13060203,
+          triggers: [
             {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有２０％的機率會提高自己的防禦１階段。"
-      },
-      {
-        "cell": 1800090016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "moveId": 317,
-        "name": "岩石封鎖：寶可夢招式下降Ｇ４",
-        "kind": "passive",
-        "effect": {
-          "id": 18091704,
-          "spreadMoveDrop": { "chance": 0.5 }
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式降低對手的能力時，有５０％的機率會讓降低能力的對象變成對手全體拍組。"
-      },
-      {
-        "cell": 1800090017,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800090018,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800090019,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800090020,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1800090021,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "防禦+10",
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1800090022,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "再次挺住２",
-        "kind": "passive",
-        "effect": {
-          "id": 17040402,
-          "notes": "挺住的效果使ＨＰ剩下 1 時有 30％機率再次變成挺住：引擎沒有追蹤挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "除了特定情況之外，當挺住的效果使ＨＰ剩下１時，有３０％的機率會讓自己再次變成挺住狀態。"
-      },
-      {
-        "cell": 1800090023,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "moveId": 19011,
-        "name": "力量強化Ｇ：招式後招式計量槽增加３",
-        "kind": "passive",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 19011,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterTrainer", requireHit: true, moveId: 17012,
+              do: [{ op: "restoreUse", moveId: 17012, n: 1, chance: 0.4 }]
             }
           ],
-          "notes": "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+          notes: "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800090024,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "moveId": 19011,
-        "name": "力量強化Ｇ：招式後招式次數回復３",
-        "kind": "passive",
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 19011,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19011,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800090025,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "沙暴無效",
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1800090026,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800090027,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "落石：威力+3",
-        "kind": "power",
-        "moveId": 88,
-        "value": 3
-      },
-      {
-        "cell": 1800090028,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800090029,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "落石：威力+3",
-        "kind": "power",
-        "moveId": 88,
-        "value": 3
-      },
-      {
-        "cell": 1800090030,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1800090031,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1800090032,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "energy": 4,
-        "orbs": 48,
-        "name": "落石：威力+3",
-        "kind": "power",
-        "moveId": 88,
-        "value": 3
-      },
-      {
-        "cell": 1800090033,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "moveId": 88,
-        "name": "落石：招式後招式計量槽增加３",
-        "kind": "passive",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 88,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800090034,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "拍組招式後解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030601,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "cure",
-                  "who": "self",
-                  "kinds": [
-                    "paralysis",
-                    "poison",
-                    "toxic",
-                    "burn",
-                    "sleep",
-                    "freeze"
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1800090035,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "被攻擊時特防提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18043301,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spd",
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有２０％的機率會提高自己的特防１階段。"
-      },
-      {
-        "cell": 1800090036,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式後ＨＰ中回復Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 11010701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1800090037,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800090038,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800090039,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800090040,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "energy": 6,
-        "orbs": 72,
-        "moveId": 17012,
-        "name": "巨石守護：招式後招式計量槽增加３",
-        "kind": "passive",
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 17012,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率計量槽 +1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800090041,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800090042,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1800090043,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "moveId": 17012,
-        "name": "巨石守護：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800090044,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "moveId": 17012,
-        "name": "巨石守護：招式後招式次數回復３",
-        "kind": "passive",
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "requireHit": true,
-              "moveId": 17012,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 17012,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定表示（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800090045,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "moveId": 17012,
-        "name": "巨石守護：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800090046,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "太古巨石釋放之岩石衝擊：威力+25",
-        "kind": "power",
-        "moveId": 86100,
-        "value": 25
-      },
-      {
-        "cell": 1800090047,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "太古巨石釋放之岩石衝擊：威力+25",
-        "kind": "power",
-        "moveId": 86100,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800090045, -3, -2, 10, 120, {
+        moveLevel: 3, moveId: 17012, name: "巨石守護：ＨＰ回復招式回復量增加１", kind: "passive",
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800090046, 0, -3, 5, 60, { moveLevel: 3, name: "太古巨石釋放之岩石衝擊：威力+25", kind: "power", moveId: 86100, value: 25 }),
+      tile(1800090047, 0, 3, 5, 60, { moveLevel: 3, name: "太古巨石釋放之岩石衝擊：威力+25", kind: "power", moveId: 86100, value: 25 })
     ],
     "luckyExclusive": [],
     "notes": [

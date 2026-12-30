@@ -1,5 +1,6 @@
 /* 波琵＆巨鍛匠 — 來源：brybry 遊戲資料表（trainerId 10303000000，2026-12-14 取得，首次推出 2024-05-16）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10303000000",
     "releaseDate": "2024-05-16",
@@ -252,855 +253,177 @@
       "notes": "PassiveSkillChild：15013602 首次訓練家招式後計數加速２、13030101 必中化（sureHit）、21010101 擊中要害無效。"
     },
     "grid": [
-      {
-        "cell": 1030300000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1030300001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030300002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1030300003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030300004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1030300005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1030300006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+      tile(1030300000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1030300001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030300002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1030300003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030300004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1030300005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1030300006, 0, -2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1030300007, 0, -4, 10, 120, {
+        name: "攻擊時防禦下降９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18040709,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }],
+          notes: "說明沒有寫機率，編成 100%。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1030300007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "攻擊時防禦下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18040709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫機率，編成 100%。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
+      }),
+      tile(1030300008, -1, -3, 10, 120, {
+        name: "首次拍組招式後計數加速１", moveLevel: 5, kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1030300009, 0, 2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1030300010, 0, 4, 10, 120, {
+        name: "對手中寶可夢變化招式時攻擊下降２階段９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18115309,
+          triggers: [{ on: "afterMoveAtFoe", cat: "status", do: [{ op: "stat", who: "moveTargets", stat: "atk", n: -2 }] }],
+          notes: "「以對手為對象的寶可夢變化招式」：這組只有電磁波（86）符合。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1030300008,
-        "x": -1, "y": 4, "z": -3,
-        "name": "首次拍組招式後計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當使出以對手為對象的寶可夢的變化招式時，會降低對手的攻擊２階段。"
+      }),
+      tile(1030300011, 1, 3, 10, 120, {
+        name: "拍組招式後賦予物理增強(２)９", moveLevel: 5, kind: "passive",
+        effect: { id: 17065709, triggers: [{ on: "afterSync", do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1030300012, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1030300013, 2, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030300014, 3, -4, 3, 36, { name: "硬梆梆巨力錘：威力+2", kind: "power", moveId: 6058, value: 2 }),
+      tile(1030300015, 1, -3, 3, 36, { name: "硬梆梆巨力錘：威力+2", kind: "power", moveId: 6058, value: 2 }),
+      tile(1030300016, 2, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1030300017, 3, -5, 5, 60, {
+        name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1030300018, 1, -4, 7, 84, {
+        name: "電磁波：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 86,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 86, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1030300009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1030300019, 2, -5, 5, 60, { name: "電磁波：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 86, value: 10 }),
+      tile(1030300020, 3, -6, 10, 120, {
+        name: "寶可夢出招後速度↑９", moveLevel: 2, kind: "passive",
+        effect: { id: 18040509, triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的速度１階段。"
+      }),
+      tile(1030300021, 1, -5, 10, 120, {
+        name: "無傷上場時挺住", moveLevel: 3, kind: "passive",
+        effect: { id: 17040201, notes: "在 HP 全滿狀態上場時變成挺住狀態：引擎沒有追蹤挺住狀態，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1030300022, 2, -6, 5, 60, { name: "硬梆梆超強的喔之巨力錘：威力+25", moveLevel: 3, kind: "power", moveId: 104100, value: 25 }),
+      tile(1030300023, -1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030300024, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1030300025, -3, 4, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1030300026, -1, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1030300027, -2, 4, 3, 36, { name: "硬梆梆巨力錘：威力+2", kind: "power", moveId: 6058, value: 2 }),
+      tile(1030300028, -3, 5, 3, 36, { name: "硬梆梆巨力錘：威力+2", kind: "power", moveId: 6058, value: 2 }),
+      tile(1030300029, -1, 4, 3, 36, { name: "硬梆梆巨力錘：威力+2", moveLevel: 2, kind: "power", moveId: 6058, value: 2 }),
+      tile(1030300030, -2, 5, 8, 96, {
+        name: "我是很厲害的喔！：招式後場地招式計量槽加速９", moveLevel: 2, kind: "passive", moveId: 13030,
+        effect: {
+          id: 19023709, triggers: [{ on: "afterTrainer", moveId: 13030, do: [{ op: "gaugeAccelField" }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1030300010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "對手中寶可夢變化招式時攻擊下降２階段９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18115309,
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "atk",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "「以對手為對象的寶可夢變化招式」：這組只有電磁波（86）符合。"
+        encoded: true, desc: "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1030300031, -3, 6, 7, 84, {
+        name: "我是很厲害的喔！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 13030,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 13030, do: [{ op: "restoreUse", moveId: 13030, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢的變化招式時，會降低對手的攻擊２階段。"
-      },
-      {
-        "cell": 1030300011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "拍組招式後賦予物理增強(２)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17065709,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1030300032, -1, 5, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1030300012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1030300013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030300014,
-        "x": 3, "y": 1, "z": -4,
-        "name": "硬梆梆巨力錘：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6058,
-        "value": 2
-      },
-      {
-        "cell": 1030300015,
-        "x": 1, "y": 2, "z": -3,
-        "name": "硬梆梆巨力錘：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6058,
-        "value": 2
-      },
-      {
-        "cell": 1030300016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1030300017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1030300033, -2, 6, 5, 60, { name: "硬梆梆超強的喔之巨力錘：威力+25", moveLevel: 3, kind: "power", moveId: 104100, value: 25 }),
+      tile(1030300034, 2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1030300035, 3, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030300036, 2, 0, 3, 36, { name: "嬉鬧：威力+3", kind: "power", moveId: 583, value: 3 }),
+      tile(1030300037, 1, 1, 3, 36, { name: "嬉鬧：威力+3", kind: "power", moveId: 583, value: 3 }),
+      tile(1030300038, 3, 0, 3, 36, { name: "嬉鬧：威力+3", moveLevel: 2, kind: "power", moveId: 583, value: 3 }),
+      tile(1030300039, 2, 1, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1030300040, 1, 2, 8, 96, {
+        name: "上場時命中率提升１", moveLevel: 2, kind: "passive",
+        effect: { id: 18090101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "acc", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的命中率１階段。"
+      }),
+      tile(1030300041, 3, 1, 10, 120, {
+        name: "硬梆梆巨力錘：寶可夢出招後下次不消耗計量槽９", moveLevel: 3, kind: "passive", moveId: 6058,
+        effect: { id: 17044109, triggers: [{ on: "afterMove", moveId: 6058, do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1030300042, 2, 2, 10, 120, {
+        name: "寶可夢使出變化招式時招式計量槽增加２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 12021502, triggers: [{ on: "afterMove", cat: "status", do: [{ op: "gauge", n: 2 }] }],
+          notes: "只算寶可夢的變化招式；訓練家招式和道具不會觸發。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1030300018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "電磁波：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 86,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 86,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1030300043, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1030300044, -3, 1, 3, 36, { name: "嬉鬧：威力+3", kind: "power", moveId: 583, value: 3 }),
+      tile(1030300045, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1030300046, -1, -1, 3, 36, { name: "嬉鬧：威力+3", kind: "power", moveId: 583, value: 3 }),
+      tile(1030300047, -3, 0, 7, 84, {
+        name: "嬉鬧：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 583,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 583, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1030300019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "電磁波：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 86,
-        "value": 10
-      },
-      {
-        "cell": 1030300020,
-        "x": 3, "y": 3, "z": -6,
-        "name": "寶可夢出招後速度↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18040509,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1030300048, -2, -1, 8, 96, {
+        name: "嬉鬧：效果絕佳時威力提升５", moveLevel: 2, kind: "passive", moveId: 583,
+        effect: {
+          id: 13010405, power: [{ scope: "move", value: 0.5, cond: "superEffective", moveId: 583 }],
+          notes: "等級 5 → +50%（官方效果資料 13010405）。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1030300021,
-        "x": 1, "y": 4, "z": -5,
-        "name": "無傷上場時挺住",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "在 HP 全滿狀態上場時變成挺住狀態：引擎沒有追蹤挺住狀態，未模擬。"
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1030300049, -1, -2, 5, 60, { name: "嬉鬧：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 583, value: 10 }),
+      tile(1030300050, -3, -1, 10, 120, {
+        name: "拍組招式後下次計量槽消耗０", moveLevel: 3, kind: "passive",
+        effect: { id: 17043201, triggers: [{ on: "afterSync", do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1030300051, -2, -2, 10, 120, {
+        name: "嬉鬧：對手麻痺時威力提升５", moveLevel: 3, kind: "passive", moveId: 583,
+        effect: {
+          id: 13011205,
+          power: [{ scope: "move", value: 0.5, cond: { k: "targetStatusKind", kind: "paralysis" }, moveId: 583 }],
+          notes: "等級 5 → +50%（官方效果資料 13011205）。"
         },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1030300022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "硬梆梆超強的喔之巨力錘：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 104100,
-        "value": 25
-      },
-      {
-        "cell": 1030300023,
-        "x": -1, "y": -1, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030300024,
-        "x": -2, "y": -1, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1030300025,
-        "x": -3, "y": -1, "z": 4,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1030300026,
-        "x": -1, "y": -2, "z": 3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1030300027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "硬梆梆巨力錘：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6058,
-        "value": 2
-      },
-      {
-        "cell": 1030300028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "硬梆梆巨力錘：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6058,
-        "value": 2
-      },
-      {
-        "cell": 1030300029,
-        "x": -1, "y": -3, "z": 4,
-        "name": "硬梆梆巨力錘：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6058,
-        "value": 2
-      },
-      {
-        "cell": 1030300030,
-        "x": -2, "y": -3, "z": 5,
-        "name": "我是很厲害的喔！：招式後場地招式計量槽加速９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 13030,
-        "effect": {
-          "id": 19023709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13030,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1030300031,
-        "x": -3, "y": -3, "z": 6,
-        "name": "我是很厲害的喔！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 13030,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13030,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13030,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1030300032,
-        "x": -1, "y": -4, "z": 5,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1030300033,
-        "x": -2, "y": -4, "z": 6,
-        "name": "硬梆梆超強的喔之巨力錘：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 104100,
-        "value": 25
-      },
-      {
-        "cell": 1030300034,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1030300035,
-        "x": 3, "y": -2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030300036,
-        "x": 2, "y": -2, "z": 0,
-        "name": "嬉鬧：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 583,
-        "value": 3
-      },
-      {
-        "cell": 1030300037,
-        "x": 1, "y": -2, "z": 1,
-        "name": "嬉鬧：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 583,
-        "value": 3
-      },
-      {
-        "cell": 1030300038,
-        "x": 3, "y": -3, "z": 0,
-        "name": "嬉鬧：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 583,
-        "value": 3
-      },
-      {
-        "cell": 1030300039,
-        "x": 2, "y": -3, "z": 1,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1030300040,
-        "x": 1, "y": -3, "z": 2,
-        "name": "上場時命中率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18090101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的命中率１階段。"
-      },
-      {
-        "cell": 1030300041,
-        "x": 3, "y": -4, "z": 1,
-        "name": "硬梆梆巨力錘：寶可夢出招後下次不消耗計量槽９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 6058,
-        "effect": {
-          "id": 17044109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 6058,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1030300042,
-        "x": 2, "y": -4, "z": 2,
-        "name": "寶可夢使出變化招式時招式計量槽增加２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12021502,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "只算寶可夢的變化招式；訓練家招式和道具不會觸發。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1030300043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1030300044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "嬉鬧：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 583,
-        "value": 3
-      },
-      {
-        "cell": 1030300045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1030300046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "嬉鬧：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 583,
-        "value": 3
-      },
-      {
-        "cell": 1030300047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "嬉鬧：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 583,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 583,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1030300048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "嬉鬧：效果絕佳時威力提升５",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 583,
-        "effect": {
-          "id": 13010405,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": "superEffective",
-              "moveId": 583
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13010405）。"
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1030300049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "嬉鬧：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 583,
-        "value": 10
-      },
-      {
-        "cell": 1030300050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "拍組招式後下次計量槽消耗０",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17043201,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1030300051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "嬉鬧：對手麻痺時威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 583,
-        "effect": {
-          "id": 13011205,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              },
-              "moveId": 583
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13011205）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1030300052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "硬梆梆超強的喔之巨力錘：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 104100,
-        "value": 25
-      },
-      {
-        "cell": 1030300053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "硬梆梆超強的喔之巨力錘：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 104100,
-        "value": 25
-      }
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1030300052, 0, -3, 5, 60, { name: "硬梆梆超強的喔之巨力錘：威力+25", moveLevel: 3, kind: "power", moveId: 104100, value: 25 }),
+      tile(1030300053, 0, 3, 5, 60, { name: "硬梆梆超強的喔之巨力錘：威力+25", moveLevel: 3, kind: "power", moveId: 104100, value: 25 })
     ],
     "luckyExclusive": [
       {

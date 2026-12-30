@@ -1,5 +1,6 @@
 /* 葉子（冠軍）＆火焰鳥 — 來源：brybry 遊戲資料表（trainerId 10017900000，2026-12-13 取得，首次推出 2023-08-30）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10017900000",
     "releaseDate": "2023-08-30",
@@ -325,797 +326,174 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1001790000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001790001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001790002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001790003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001790004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001790005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001790006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001790007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001790008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001790009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001790010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "炎翼之閃焰衝鋒：威力+3",
-        "kind": "power",
-        "moveId": 6027,
-        "value": 3
-      },
-      {
-        "cell": 1001790011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "炎翼之閃焰衝鋒：威力+3",
-        "kind": "power",
-        "moveId": 6027,
-        "value": 3
-      },
-      {
-        "cell": 1001790012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "炎翼之閃焰衝鋒：威力+3",
-        "kind": "power",
-        "moveId": 6027,
-        "value": 3
-      },
-      {
-        "cell": 1001790013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "攻擊+10",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1001790014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手防禦降幅威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 13013801,
-          "power": [
+      tile(1001790000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001790001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001790002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001790003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001790004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001790005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001790006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001790007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001790008, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001790009, 3, -4, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001790010, 2, -4, 3, 36, { name: "炎翼之閃焰衝鋒：威力+3", kind: "power", moveId: 6027, value: 3 }),
+      tile(1001790011, 1, -4, 3, 36, { moveLevel: 2, name: "炎翼之閃焰衝鋒：威力+3", kind: "power", moveId: 6027, value: 3 }),
+      tile(1001790012, 3, -5, 3, 36, { name: "炎翼之閃焰衝鋒：威力+3", kind: "power", moveId: 6027, value: 3 }),
+      tile(1001790013, 2, -5, 4, 48, { moveLevel: 2, name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1001790014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "依對手防禦降幅威力↑", kind: "passive",
+        effect: {
+          id: 13013801, power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013801）：對手防禦每降低 1 階，招式威力 +5%，最多 +30%。"
+        },
+        encoded: true, desc: "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1001790015, 3, -6, 8, 96, {
+        moveLevel: 2, name: "異常機率提升４", kind: "passive",
+        effect: {
+          id: 22010104, statusChanceMultiplier: 5, statusFamily: "abnormal",
+          notes: "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：炎翼之閃焰衝鋒的灼傷 10% → 50%。依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1001790016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "拍組招式後場地招式計量槽加速", kind: "passive",
+        effect: { id: 19023901, triggers: [{ on: "afterSync", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "使出拍組招式後，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1001790017, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001790018, -3, 2, 5, 60, { name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1001790019, -2, 2, 7, 84, {
+        name: "邁向榮耀的燈火：招式後招式次數回復２", kind: "passive", moveId: 10179,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10179, do: [{ op: "restoreUse", moveId: 10179, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001790020, -3, 3, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1001790021, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001790022, -2, 3, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1001790023, -3, 4, 10, 120, {
+        moveLevel: 2, name: "傷藥：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1001790024, -1, 3, 10, 120, {
+        moveLevel: 3, name: "無傷上場時挺住", kind: "passive", effect: { id: 17040201, notes: "引擎沒有追蹤挺住狀態，未模擬。" },
+        encoded: false, desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1001790025, -2, 4, 7, 84, {
+        moveLevel: 3, name: "傷藥：招式後招式次數回復３", kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001790026, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001790027, 3, -1, 5, 60, { name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1001790028, 2, 0, 7, 84, {
+        name: "瞪眼：招式後招式計量槽增加３", kind: "passive", moveId: 43,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 43, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001790029, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001790030, 3, 0, 8, 96, {
+        moveLevel: 2, name: "瞪眼：對手中招後賦予混亂４", kind: "passive", moveId: 43,
+        effect: {
+          id: 17040704,
+          triggers: [
             {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
+              on: "afterMove", requireHit: true, moveId: 43,
+              do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }]
             }
           ],
-          "notes": "官方效果資料（PassiveSkillElement 13013801）：對手防禦每降低 1 階，招式威力 +5%，最多 +30%。"
+          notes: "50% 機率讓對手混亂，依「有機率的追加效果」設定（預設當作沒發生）；瞪眼是變化招式，所以用 afterMove 而不是 afterAttackHit。"
         },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001790015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "異常機率提升４",
-        "kind": "passive",
-        "effect": {
-          "id": 22010104,
-          "statusChanceMultiplier": 5,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：炎翼之閃焰衝鋒的灼傷 10% → 50%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1001790031, 2, 1, 8, 96, {
+        moveLevel: 2, name: "寶可夢使出變化招式時賦予物理增強(１)２", kind: "passive",
+        effect: {
+          id: 17047902,
+          triggers: [{ on: "afterMove", cat: "status", do: [{ op: "upNext", who: "self", cat: "phys", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這組只有瞪眼一招是寶可夢的變化招式（傷藥是道具）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1001790016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式後場地招式計量槽加速",
-        "kind": "passive",
-        "effect": {
-          "id": 19023901,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
+        encoded: true,
+        desc: "在寶可夢使出變化招式時，有３０％的機率會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1001790032, 1, 2, 10, 120, {
+        moveLevel: 3, name: "瞪眼：寶可夢首次使出變化招式時計數加速１", kind: "passive", moveId: 43,
+        effect: {
+          id: 15012001,
+          triggers: [{ on: "afterMove", moveId: 43, firstForTrigger: true, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "「寶可夢首次使出變化招式時」：這組唯一的寶可夢變化招式是瞪眼，用瞪眼的首次使用判斷。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1001790017,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001790018,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 5,
-        "orbs": 60,
-        "name": "攻擊下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ]
+        encoded: true, desc: "在寶可夢首次使出變化招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1001790033, 3, 1, 5, 60, { moveLevel: 2, name: "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25", kind: "power", moveId: 97300, value: 25 }),
+      tile(1001790034, 2, 2, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後變成晴天", kind: "passive",
+        effect: { id: 19021101, triggers: [{ on: "afterSync", first: true, do: [{ op: "weather", key: "sunny", ex: false }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
+      }),
+      tile(1001790035, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001790036, -2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001790037, -1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001790038, -3, -1, 5, 60, { name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"] }, encoded: true, desc: "不會陷入灼傷狀態。" }),
+      tile(1001790039, -2, -2, 3, 36, { name: "炎翼之閃焰衝鋒：威力+3", kind: "power", moveId: 6027, value: 3 }),
+      tile(1001790040, -3, -2, 7, 84, {
+        name: "炎翼之閃焰衝鋒：招式後招式計量槽增加３", kind: "passive", moveId: 6027,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6027, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1001790019,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "邁向榮耀的燈火：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10179,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10179,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10179,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001790041, -1, -3, 3, 36, { moveLevel: 2, name: "炎翼之閃焰衝鋒：威力+3", kind: "power", moveId: 6027, value: 3 }),
+      tile(1001790042, -2, -3, 4, 48, { moveLevel: 2, name: "特攻+10", kind: "stat", stat: "spa", value: 10 }),
+      tile(1001790043, -3, -3, 5, 60, { moveLevel: 2, name: "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25", kind: "power", moveId: 97300, value: 25 }),
+      tile(1001790044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "依對手能力降幅拍組招式威力提升", kind: "passive",
+        effect: {
+          id: 16014201, power: [{ scope: "sync", perTotalStage: 0.067, cap: 1.2, target: "enemy" }],
+          notes: "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001790020,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1001790021,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001790022,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
+        encoded: true, desc: "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1001790045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "晴天時間延長３", kind: "passive",
+        effect: { id: 19020803, extends: [{ field: "weather", key: "sunny", sec: 30 }] }, encoded: true,
+        desc: "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
+      }),
+      tile(1001790046, 0, -3, 5, 60, { moveLevel: 3, name: "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25", kind: "power", moveId: 97300, value: 25 }),
+      tile(1001790047, 0, 3, 5, 60, { moveLevel: 3, name: "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25", kind: "power", moveId: 97300, value: 25 }),
+      tile(1001790048, 0, -2, 0, 5, {
+        moveLevel: 5, name: "燈火山的原始風景", kind: "passive",
+        effect: {
+          id: 99038801, power: [{ scope: "moveAndSync", who: "allies", value: 0.2, cond: "sunny" }],
+          triggers: [{ on: "afterAttackHit", if: "sunny", do: [{ op: "status", who: "hitTargets", kind: "flinch" }] }],
+          notes: "PassiveSkillChild：13082802（晴天時寶可夢招式及拍組招式↑Ｇ２，等級 2 → +20%）、17092009（晴天時攻擊時賦予畏縮９，說明沒有機率，當作 100%）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1001790023,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1001790024,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "無傷上場時挺住",
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "引擎沒有追蹤挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1001790025,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "傷藥：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001790026,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001790027,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "特攻下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ]
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1001790028,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "name": "瞪眼：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 43,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 43,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001790029,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001790030,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "瞪眼：對手中招後賦予混亂４",
-        "kind": "passive",
-        "moveId": 43,
-        "effect": {
-          "id": 17040704,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 43,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率讓對手混亂，依「有機率的追加效果」設定（預設當作沒發生）；瞪眼是變化招式，所以用 afterMove 而不是 afterAttackHit。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1001790031,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "寶可夢使出變化招式時賦予物理增強(１)２",
-        "kind": "passive",
-        "effect": {
-          "id": 17047902,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這組只有瞪眼一招是寶可夢的變化招式（傷藥是道具）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，有３０％的機率會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1001790032,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "瞪眼：寶可夢首次使出變化招式時計數加速１",
-        "kind": "passive",
-        "moveId": 43,
-        "effect": {
-          "id": 15012001,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 43,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「寶可夢首次使出變化招式時」：這組唯一的寶可夢變化招式是瞪眼，用瞪眼的首次使用判斷。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1001790033,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25",
-        "kind": "power",
-        "moveId": 97300,
-        "value": 25
-      },
-      {
-        "cell": 1001790034,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後變成晴天",
-        "kind": "passive",
-        "effect": {
-          "id": 19021101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "weather",
-                  "key": "sunny",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將天氣變成日照強烈的狀態。"
-      },
-      {
-        "cell": 1001790035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001790036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001790037,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001790038,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "灼傷無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1001790039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "炎翼之閃焰衝鋒：威力+3",
-        "kind": "power",
-        "moveId": 6027,
-        "value": 3
-      },
-      {
-        "cell": 1001790040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "炎翼之閃焰衝鋒：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 6027,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6027,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001790041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "炎翼之閃焰衝鋒：威力+3",
-        "kind": "power",
-        "moveId": 6027,
-        "value": 3
-      },
-      {
-        "cell": 1001790042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特攻+10",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1001790043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25",
-        "kind": "power",
-        "moveId": 97300,
-        "value": 25
-      },
-      {
-        "cell": 1001790044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手能力降幅拍組招式威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 16014201,
-          "power": [{ "scope": "sync", "perTotalStage": 0.067, "cap": 1.2, "target": "enemy" }],
-          "notes": "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
-        },
-        "encoded": true,
-        "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001790045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "晴天時間延長３",
-        "kind": "passive",
-        "effect": {
-          "id": 19020803,
-          "extends": [
-            {
-              "field": "weather",
-              "key": "sunny",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
-      },
-      {
-        "cell": 1001790046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25",
-        "kind": "power",
-        "moveId": 97300,
-        "value": 25
-      },
-      {
-        "cell": 1001790047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "對寶可夢的愛熾熱燃燒之大字爆炎：威力+25",
-        "kind": "power",
-        "moveId": 97300,
-        "value": 25
-      },
-      {
-        "cell": 1001790048,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "燈火山的原始風景",
-        "kind": "passive",
-        "effect": {
-          "id": 99038801,
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "who": "allies",
-              "value": 0.2,
-              "cond": "sunny"
-            }
-          ],
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "sunny",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch"
-                }
-              ]
-            }
-          ],
-          "notes": "PassiveSkillChild：13082802（晴天時寶可夢招式及拍組招式↑Ｇ２，等級 2 → +20%）、17092009（晴天時攻擊時賦予畏縮９，說明沒有機率，當作 100%）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，會提高我方全體拍組的招式和拍組招式的威力。當天氣為日照強烈且使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1001790049,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "首次拍組招式後計數加速３",
-        "kind": "passive",
-        "effect": {
-          "id": 15010303,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。"
-      }
+        encoded: true,
+        desc: "當天氣為日照強烈時，會提高我方全體拍組的招式和拍組招式的威力。當天氣為日照強烈且使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
+      }),
+      tile(1001790049, 0, 2, 0, 5, {
+        moveLevel: 4, name: "首次拍組招式後計數加速３", kind: "passive",
+        effect: { id: 15010303, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -3 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少３次。"
+      })
     ],
     "luckyExclusive": [
       {

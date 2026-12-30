@@ -1,5 +1,6 @@
 /* 小光（冠軍）＆帕路奇亞（起源形態） — 來源：brybry 遊戲資料表（trainerId 10116900000，初登場 v2.72.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10116900000",
     "releaseDate": "2026-09-12",
@@ -326,873 +327,146 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1011690000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1011690001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011690002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1011690003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011690004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1011690005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1011690006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "不可能會輸！",
-        "effect": {
-          "triggers": [
+      tile(1011690000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1011690001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011690002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1011690003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011690004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1011690005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1011690006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "不可能會輸！",
+        effect: {
+          triggers: [{ on: "battleStart", do: [{ op: "upNext", n: 5, cat: "sync", who: "self" }, { op: "syncCd", n: -3 }] }]
+        },
+        encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少３次。首次上場時，會提高自己的下次拍組招式威力增強５階段。"
+      }),
+      tile(1011690007, 0, 2, 0, 5, {
+        moveLevel: 4, moveId: 11166, kind: "passive", name: "掌管空間的榮耀：招式後變成龍之領域＆場地變成神奧鬥陣（特殊）",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 5,
-                  "cat": "sync",
-                  "who": "self"
-                },
-                {
-                  "op": "syncCd",
-                  "n": -3
-                }
+              on: "afterTrainer", moveId: 11166,
+              do: [
+                { op: "zone", type: "dragon", ex: false },
+                { op: "circle", key: "sinnoh_spec", name: "神奧鬥陣（特殊）", cat: "spec", tag: "神奧" }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少３次。首次上場時，會提高自己的下次拍組招式威力增強５階段。"
-      },
-      {
-        "cell": 1011690007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "moveId": 11166,
-        "kind": "passive",
-        "name": "掌管空間的榮耀：招式後變成龍之領域＆場地變成神奧鬥陣（特殊）",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "招式成功時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）招式成功時，會讓我方場地變成神奧鬥陣（特殊）。"
+      }),
+      tile(1011690008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011690009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1011690010, 3, -4, 5, 60, { moveLevel: 1, kind: "passive", name: "特攻下降無效", effect: { statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1011690011, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1011690012, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6221, value: 3, name: "龍之波動・珠光：威力+3" }),
+      tile(1011690013, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6221, value: 3, name: "龍之波動・珠光：威力+3" }),
+      tile(1011690014, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6221, value: 3, name: "龍之波動・珠光：威力+3" }),
+      tile(1011690015, 2, -5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "龍之領域時拍組招式威力提升４",
+        effect: { power: [{ scope: "sync", value: 0.4, cond: { k: "zone", type: "dragon" } }] }, encoded: true,
+        desc: "當領域為龍之領域時，會提高拍組招式的威力。"
+      }),
+      tile(1011690016, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1011690017, 1, -5, 10, 120, {
+        moveLevel: 3, moveId: 6221, kind: "passive", name: "龍之波動・珠光：招式後招式計量槽２↑９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6221, do: [{ op: "gauge", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1011690018, 2, -6, 10, 120, {
+        moveLevel: 3, moveId: 6222, kind: "passive", name: "亞空裂斬・珍界：首次攻擊時場地變成神奧鬥陣（特殊）",
+        effect: {
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 11166,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "dragon",
-                  "ex": false
-                },
-                {
-                  "op": "circle",
-                  "key": "sinnoh_spec",
-                  "name": "神奧鬥陣（特殊）",
-                  "cat": "spec",
-                  "tag": "神奧"
-                }
-              ]
+              on: "afterAttackHit", moveId: 6222, firstForTrigger: true,
+              do: [{ op: "circle", key: "sinnoh_spec", name: "神奧鬥陣（特殊）", cat: "spec", tag: "神奧" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）招式成功時，會讓我方場地變成神奧鬥陣（特殊）。"
-      },
-      {
-        "cell": 1011690008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011690009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1011690010,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特攻下降無效",
-        "effect": {
-          "statImmune": [
-            "spa"
-          ]
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1011690011,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1011690012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6221,
-        "value": 3,
-        "name": "龍之波動・珠光：威力+3"
-      },
-      {
-        "cell": 1011690013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6221,
-        "value": 3,
-        "name": "龍之波動・珠光：威力+3"
-      },
-      {
-        "cell": 1011690014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6221,
-        "value": 3,
-        "name": "龍之波動・珠光：威力+3"
-      },
-      {
-        "cell": 1011690015,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "龍之領域時拍組招式威力提升４",
-        "effect": {
-          "power": [
+        encoded: true, desc: "首次使出招式攻擊成功時，會讓我方場地變成神奧鬥陣（特殊）。"
+      }),
+      tile(1011690019, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1011690020, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1011690021, -3, 4, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1011690022, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011690023, -2, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1011690024, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6222, value: 3, name: "亞空裂斬・珍界：威力+3" }),
+      tile(1011690025, -1, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6222, value: 3, name: "亞空裂斬・珍界：威力+3" }),
+      tile(1011690026, -2, 5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1011690027, -3, 6, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "首次上場時拍組招式增強３",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "upNext", n: 3, cat: "sync", who: "self" }] }] },
+        encoded: true, desc: "首次上場時，會提高自己的下次拍組招式威力增強３階段。"
+      }),
+      tile(1011690028, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次危機時ＨＰ回復４",
+        effect: { triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1011690029, -2, 6, 10, 120, {
+        moveLevel: 3, moveId: 6222, kind: "passive", name: "亞空裂斬・珍界：首次招式後招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "scope": "sync",
-              "value": 0.4,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
+              on: "afterMove", firstMoveUse: true, requireHit: true, moveId: 6222,
+              do: [{ op: "restoreUse", moveId: 6222, n: 1, chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1011690016,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1011690017,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "moveId": 6221,
-        "kind": "passive",
-        "name": "龍之波動・珠光：招式後招式計量槽２↑９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6221,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011690030, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1011690031, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1011690032, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1011690033, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6221, value: 3, name: "龍之波動・珠光：威力+3" }),
+      tile(1011690034, 3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6221, value: 3, name: "龍之波動・珠光：威力+3" }),
+      tile(1011690035, 2, 1, 2, 24, { moveLevel: 2, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1011690036, 1, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1011690037, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1011690038, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次樹果次數為０時樹果次數回復１",
+        effect: { triggers: [{ on: "firstDepleteMove", moveId: 18501, do: [{ op: "restoreUse", moveId: 18501, n: 1 }] }] },
+        encoded: true,
+        desc: "當自己有樹果效果的招式的使用次數首次變成０時，會幫此種招式的使用次數回復１次。"
+      }),
+      tile(1011690039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1011690040, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1011690041, -2, 0, 4, 48, { moveLevel: 1, kind: "stat", stat: "hp", value: 20, name: "HP+20" }),
+      tile(1011690042, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6222, value: 3, name: "亞空裂斬・珍界：威力+3" }),
+      tile(1011690043, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6222, value: 3, name: "亞空裂斬・珍界：威力+3" }),
+      tile(1011690044, -2, -1, 3, 36, { moveLevel: 2, kind: "power", moveId: 6222, value: 3, name: "亞空裂斬・珍界：威力+3" }),
+      tile(1011690045, -1, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "龍之領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dragon" } }] }, encoded: true,
+        desc: "當領域為龍之領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1011690046, -3, -1, 10, 120, {
+        moveLevel: 3, moveId: 6222, kind: "passive", name: "亞空裂斬・珍界：首次攻擊時變成龍之領域",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 6222, firstMoveUse: true, do: [{ op: "zone", type: "dragon", ex: false }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1011690018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "moveId": 6222,
-        "kind": "passive",
-        "name": "亞空裂斬・珍界：首次攻擊時場地變成神奧鬥陣（特殊）",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 6222,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "sinnoh_spec",
-                  "name": "神奧鬥陣（特殊）",
-                  "cat": "spec",
-                  "tag": "神奧"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出招式攻擊成功時，會讓我方場地變成神奧鬥陣（特殊）。"
-      },
-      {
-        "cell": 1011690019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1011690020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1011690021,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1011690022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011690023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1011690024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6222,
-        "value": 3,
-        "name": "亞空裂斬・珍界：威力+3"
-      },
-      {
-        "cell": 1011690025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6222,
-        "value": 3,
-        "name": "亞空裂斬・珍界：威力+3"
-      },
-      {
-        "cell": 1011690026,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1011690027,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次上場時拍組招式增強３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會提高自己的下次拍組招式威力增強３階段。"
-      },
-      {
-        "cell": 1011690028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次危機時ＨＰ回復４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1011690029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 6222,
-        "kind": "passive",
-        "name": "亞空裂斬・珍界：首次招式後招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "firstMoveUse": true,
-              "requireHit": true,
-              "moveId": 6222,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6222,
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011690030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1011690031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1011690032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1011690033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6221,
-        "value": 3,
-        "name": "龍之波動・珠光：威力+3"
-      },
-      {
-        "cell": 1011690034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6221,
-        "value": 3,
-        "name": "龍之波動・珠光：威力+3"
-      },
-      {
-        "cell": 1011690035,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1011690036,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1011690037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1011690038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次樹果次數為０時樹果次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 18501,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 18501,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己有樹果效果的招式的使用次數首次變成０時，會幫此種招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011690039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1011690040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1011690041,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20,
-        "name": "HP+20"
-      },
-      {
-        "cell": 1011690042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6222,
-        "value": 3,
-        "name": "亞空裂斬・珍界：威力+3"
-      },
-      {
-        "cell": 1011690043,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6222,
-        "value": 3,
-        "name": "亞空裂斬・珍界：威力+3"
-      },
-      {
-        "cell": 1011690044,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6222,
-        "value": 3,
-        "name": "亞空裂斬・珍界：威力+3"
-      },
-      {
-        "cell": 1011690045,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "龍之領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1011690046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "moveId": 6222,
-        "kind": "passive",
-        "name": "亞空裂斬・珍界：首次攻擊時變成龍之領域",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 6222,
-              "firstMoveUse": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "dragon",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出招式攻擊成功時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1011690047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "龍之領域時寶可夢招式及拍組招式↑３",
-        "effect": {
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "value": 0.3,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，會提高自己的招式和拍組招式的威力。"
-      },
-      {
-        "cell": 1011690048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124800,
-        "value": 25,
-        "name": "創造燦耀空間之亞空裂斬：威力+25"
-      },
-      {
-        "cell": 1011690049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124800,
-        "value": 25,
-        "name": "創造燦耀空間之亞空裂斬：威力+25"
-      }
+        encoded: true,
+        desc: "首次使出招式攻擊成功時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
+      }),
+      tile(1011690047, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "龍之領域時寶可夢招式及拍組招式↑３",
+        effect: { power: [{ scope: "moveAndSync", value: 0.3, cond: { k: "zone", type: "dragon" } }] }, encoded: true,
+        desc: "當領域為龍之領域時，會提高自己的招式和拍組招式的威力。"
+      }),
+      tile(1011690048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124800, value: 25, name: "創造燦耀空間之亞空裂斬：威力+25" }),
+      tile(1011690049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124800, value: 25, name: "創造燦耀空間之亞空裂斬：威力+25" })
     ],
     "luckyExclusive": [
       {

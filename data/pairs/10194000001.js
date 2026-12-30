@@ -1,5 +1,6 @@
 /* 赤日＆瑪狃拉 — 來源：brybry 2.75 遊戲資料表（trainerId 10194000001，初登場 v2.72.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10194000001",
     "releaseDate": "2026-09-16",
@@ -304,791 +305,122 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1019400100,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1019400101,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1019400102,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1019400103,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1019400104,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1019400105,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1019400106,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1019400107,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1019400108,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 556,
-        "value": 3,
-        "name": "冰柱墜擊：威力+3"
-      },
-      {
-        "cell": 1019400109,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 556,
-        "value": 3,
-        "name": "冰柱墜擊：威力+3"
-      },
-      {
-        "cell": 1019400110,
-        "energy": 4,
-        "orbs": 48,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1019400111,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 556,
-        "kind": "passive",
-        "name": "冰柱墜擊：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 556,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
+      tile(1019400100, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1019400101, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1019400102, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1019400103, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1019400104, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1019400105, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1019400106, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1019400107, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1019400108, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 556, value: 3, name: "冰柱墜擊：威力+3" }),
+      tile(1019400109, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 556, value: 3, name: "冰柱墜擊：威力+3" }),
+      tile(1019400110, 1, -3, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1019400111, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 556, kind: "passive", name: "冰柱墜擊：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 556, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019400112, 3, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 556, value: 3, name: "冰柱墜擊：威力+3" }),
+      tile(1019400113, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1019400114, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "妨害機率提升１",
+        effect: {
+          statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰柱墜擊的畏縮 30% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019400112,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 556,
-        "value": 3,
-        "name": "冰柱墜擊：威力+3"
-      },
-      {
-        "cell": 1019400113,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1019400114,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "妨害機率提升１",
-        "effect": {
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰柱墜擊的畏縮 30% → 60%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1019400115,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1019400116,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1019400117,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1019400118,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1019400119,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6232,
-        "value": 2,
-        "name": "冰雪風暴之冰凍拳：威力+2"
-      },
-      {
-        "cell": 1019400120,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6232,
-        "value": 2,
-        "name": "冰雪風暴之冰凍拳：威力+2"
-      },
-      {
-        "cell": 1019400121,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "冰柱領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "ice"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為冰柱領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1019400122,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "冰柱領域時攻擊招式↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為冰柱領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1019400123,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 11949,
-        "kind": "passive",
-        "name": "不完美：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11949,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11949,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1019400124,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "冰柱領域時威力↑３",
-        "effect": {
-          "power": [{ "scope": "move", "value": 0.3, "cond": { "k": "zone", "type": "ice" } }]
-        },
-        "encoded": true,
-        "desc": "當領域為冰柱領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1019400125,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 11949,
-        "kind": "passive",
-        "name": "不完美：我方中招後賦予物理增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11949,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "phys",
-                  "who": "allyTarget"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1019400126,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1019400127,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1019400128,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1019400129,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "冰雹無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到冰雹所造成的傷害。"
-      },
-      {
-        "cell": 1019400130,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6232,
-        "value": 2,
-        "name": "冰雪風暴之冰凍拳：威力+2"
-      },
-      {
-        "cell": 1019400131,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6232,
-        "value": 2,
-        "name": "冰雪風暴之冰凍拳：威力+2"
-      },
-      {
-        "cell": 1019400132,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6232,
-        "value": 2,
-        "name": "冰雪風暴之冰凍拳：威力+2"
-      },
-      {
-        "cell": 1019400133,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6232,
-        "kind": "passive",
-        "name": "冰雪風暴之冰凍拳：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6232,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019400134,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1019400135,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "冰柱領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "ice",
-              "sec": 30
-            }
-          ],
-          "notes": "冰柱領域時間延長３以 30 秒表示（等級 ３ × 10 秒）。"
-        },
-        "encoded": true,
-        "desc": "領域變成冰柱領域的瞬間在場上時,會延長冰柱領域的持續時間。"
-      },
-      {
-        "cell": 1019400136,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "神奧鬥陣（物理）時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "circle",
-              "key": "sinnoh_phys",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成神奧鬥陣（物理）的瞬間在場上時，會延長神奧鬥陣（物理）的持續時間。"
-      },
-      {
-        "cell": 1019400137,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1019400138,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1019400139,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 556,
-        "value": 3,
-        "name": "冰柱墜擊：威力+3"
-      },
-      {
-        "cell": 1019400140,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 556,
-        "value": 3,
-        "name": "冰柱墜擊：威力+3"
-      },
-      {
-        "cell": 1019400141,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1019400142,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 19560,
-        "kind": "passive",
-        "name": "冰柱祈願：招式後招式計量槽增加４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19560,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019400143,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "冰柱領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為冰柱領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1019400144,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後同步招式回復１",
-        "effect": {
-          "restoreFirstBuddy": true
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1019400145,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "冰柱領域時拍組招式↑９",
-        "effect": {
-          "power": [{ "scope": "sync", "value": 0.9, "cond": { "k": "zone", "type": "ice" } }]
-        },
-        "encoded": true,
-        "desc": "當領域為冰柱領域時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1019400146,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 129400,
-        "value": 25,
-        "name": "消除不完美的心之冰之衝擊：威力+25"
-      },
-      {
-        "cell": 1019400147,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 129400,
-        "value": 25,
-        "name": "消除不完美的心之冰之衝擊：威力+25"
-      }
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1019400115, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1019400116, -2, 3, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1019400117, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1019400118, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1019400119, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6232, value: 2, name: "冰雪風暴之冰凍拳：威力+2" }),
+      tile(1019400120, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6232, value: 2, name: "冰雪風暴之冰凍拳：威力+2" }),
+      tile(1019400121, -3, 5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "冰柱領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "ice" } }] }, encoded: true,
+        desc: "當領域為冰柱領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1019400122, -2, 5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "冰柱領域時攻擊招式↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為冰柱領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1019400123, -1, 5, 7, 84, {
+        moveLevel: 2, moveId: 11949, kind: "passive", name: "不完美：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11949, do: [{ op: "restoreUse", moveId: 11949, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1019400124, -3, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "冰柱領域時威力↑３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "zone", type: "ice" } }] }, encoded: true,
+        desc: "當領域為冰柱領域時，會提高招式的威力。"
+      }),
+      tile(1019400125, -2, 6, 10, 120, {
+        moveLevel: 3, moveId: 11949, kind: "passive", name: "不完美：我方中招後賦予物理增強(２)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11949, do: [{ op: "upNext", n: 2, cat: "phys", who: "allyTarget" }] }] },
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次物理招式威力增強２階段。"
+      }),
+      tile(1019400126, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1019400127, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1019400128, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1019400129, 3, 1, 5, 60, { moveLevel: 1, kind: "passive", name: "冰雹無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "不會受到冰雹所造成的傷害。" }),
+      tile(1019400130, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6232, value: 2, name: "冰雪風暴之冰凍拳：威力+2" }),
+      tile(1019400131, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6232, value: 2, name: "冰雪風暴之冰凍拳：威力+2" }),
+      tile(1019400132, 3, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6232, value: 2, name: "冰雪風暴之冰凍拳：威力+2" }),
+      tile(1019400133, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 6232, kind: "passive", name: "冰雪風暴之冰凍拳：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6232, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019400134, 1, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1019400135, 3, 3, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "冰柱領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "ice", sec: 30 }], notes: "冰柱領域時間延長３以 30 秒表示（等級 ３ × 10 秒）。" },
+        encoded: true, desc: "領域變成冰柱領域的瞬間在場上時,會延長冰柱領域的持續時間。"
+      }),
+      tile(1019400136, 2, 4, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "神奧鬥陣（物理）時間延長３",
+        effect: { extends: [{ field: "circle", key: "sinnoh_phys", sec: 30 }] }, encoded: true,
+        desc: "我方場地變成神奧鬥陣（物理）的瞬間在場上時，會延長神奧鬥陣（物理）的持續時間。"
+      }),
+      tile(1019400137, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1019400138, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1019400139, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 556, value: 3, name: "冰柱墜擊：威力+3" }),
+      tile(1019400140, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 556, value: 3, name: "冰柱墜擊：威力+3" }),
+      tile(1019400141, -3, 0, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1019400142, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 19560, kind: "passive", name: "冰柱祈願：招式後招式計量槽增加４",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19560, do: [{ op: "gauge", n: 1, chance: 0.5 }] }] },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019400143, -1, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "冰柱領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為冰柱領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1019400144, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後同步招式回復１", effect: { restoreFirstBuddy: true }, encoded: true,
+        desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1019400145, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "冰柱領域時拍組招式↑９",
+        effect: { power: [{ scope: "sync", value: 0.9, cond: { k: "zone", type: "ice" } }] }, encoded: true,
+        desc: "當領域為冰柱領域時，會提高拍組招式的威力。"
+      }),
+      tile(1019400146, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 129400, value: 25, name: "消除不完美的心之冰之衝擊：威力+25" }),
+      tile(1019400147, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 129400, value: 25, name: "消除不完美的心之冰之衝擊：威力+25" })
     ],
     "luckyExclusive": [
       {

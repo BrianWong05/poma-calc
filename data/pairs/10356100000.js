@@ -1,5 +1,6 @@
 /* 美極套裝丹瑜＆桃歹郎 — 來源：brybry 遊戲資料表（trainerId 10356100000，初登場 v2.64.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10356100000",
     "releaseDate": "2025-12-27",
@@ -334,936 +335,170 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1035610000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035610001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035610002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035610003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035610004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035610005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035610006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後變成劇毒領域＆劇毒領域時間延長３",
-        "effect": {
-          "extends": [
+      tile(1035610000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035610001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035610002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035610003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035610004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035610005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035610006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後變成劇毒領域＆劇毒領域時間延長３",
+        effect: {
+          extends: [{ field: "zone", key: "poison", sec: 30 }],
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "zone", type: "poison", ex: false }] }]
+        },
+        encoded: true,
+        desc: "首次使出拍組招式時，會將領域變成劇毒領域。（劇毒領域會提高毒屬性的攻擊的威力。）領域變成劇毒領域的瞬間在場上時，會延長劇毒領域的持續時間。"
+      }),
+      tile(1035610007, 0, 2, 0, 5, {
+        moveLevel: 4, moveId: 6164, kind: "passive", name: "邪毒鎖鏈・蝕：攻擊時賦予畏縮９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 6164, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 1 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
+      }),
+      tile(1035610008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035610009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035610010, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035610011, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035610012, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 919, value: 2, name: "邪毒鎖鏈：威力+2" }),
+      tile(1035610013, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 919, value: 2, name: "邪毒鎖鏈：威力+2" }),
+      tile(1035610014, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 919, value: 2, name: "邪毒鎖鏈：威力+2" }),
+      tile(1035610015, 2, -5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "攻擊中毒中的對手時ＨＰ回復９", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
+      }),
+      tile(1035610016, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1035610017, 1, -5, 7, 84, {
+        moveLevel: 3, kind: "passive", name: "攻擊混亂中的對手時計量槽↑９",
+        effect: {
+          triggers: [
             {
-              "field": "zone",
-              "key": "poison",
-              "sec": 30
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "confusion" },
+              do: [{ op: "gauge", n: 1, chance: 1 }]
+            }
+          ]
+        },
+        encoded: true, desc: "當對手陷入混亂狀態且使出招式攻擊成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035610018, 2, -6, 7, 84, {
+        moveLevel: 3, kind: "passive", name: "攻擊中毒中的對手時計量槽↑９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" }, do: [{ op: "gauge", n: 1, chance: 1 }] }]
+        },
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035610019, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035610020, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035610021, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035610022, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035610023, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6164, value: 2, name: "邪毒鎖鏈・蝕：威力+2" }),
+      tile(1035610024, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6164, value: 2, name: "邪毒鎖鏈・蝕：威力+2" }),
+      tile(1035610025, -1, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後下次效果絕佳威力提升",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1035610026, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 13562, kind: "passive", name: "打得你落花流水！：招式後附帶回復９", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1035610027, -3, 6, 7, 84, {
+        moveLevel: 2, moveId: 13562, kind: "passive", name: "打得你落花流水！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 13562, do: [{ op: "restoreUse", moveId: 13562, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1035610028, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手混亂時拍組招式↑９",
+        effect: { power: [{ scope: "sync", value: 0.9, cond: { k: "targetStatusKind", kind: "confusion" } }] },
+        encoded: true, desc: "當對手陷入混亂狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1035610029, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1035610030, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035610031, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035610032, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6164, value: 2, name: "邪毒鎖鏈・蝕：威力+2" }),
+      tile(1035610033, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6164, value: 2, name: "邪毒鎖鏈・蝕：威力+2" }),
+      tile(1035610034, 3, 0, 7, 84, {
+        moveLevel: 2, moveId: 6164, kind: "passive", name: "邪毒鎖鏈・蝕：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6164, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035610035, 2, 1, 3, 36, { moveLevel: 2, kind: "power", moveId: 6164, value: 2, name: "邪毒鎖鏈・蝕：威力+2" }),
+      tile(1035610036, 1, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "攻擊混亂中的對手時能力下降９",
+        effect: {
+          triggers: [
+            {
+              on: "afterAttackHit", hitTargetIf: { k: "targetConfused" },
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "triggers": [
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+        },
+        encoded: true,
+        desc: "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1035610037, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時場地變成帕底亞鬥陣（特殊）",
+        effect: {
+          triggers: [{ on: "battleStart", do: [{ op: "circle", key: "paldea_spec", name: "帕底亞鬥陣（特殊）", cat: "spec", tag: "帕底亞" }] }]
+        },
+        encoded: true, desc: "首次上場時，會讓我方場地變成帕底亞鬥陣（特殊）。"
+      }),
+      tile(1035610038, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後下次傷害防禦", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1035610039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035610040, -3, 1, 5, 60, {
+        moveLevel: 1, kind: "passive", name: "中毒無效", effect: { immune: ["poison", "toxic"] }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1035610041, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 919, value: 2, name: "邪毒鎖鏈：威力+2" }),
+      tile(1035610042, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 919, value: 2, name: "邪毒鎖鏈：威力+2" }),
+      tile(1035610043, -3, 0, 7, 84, {
+        moveLevel: 2, moveId: 919, kind: "passive", name: "邪毒鎖鏈：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 919, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035610044, -2, -1, 4, 48, { moveLevel: 2, kind: "stat", stat: "spe", value: 10, name: "速度+10" }),
+      tile(1035610045, -1, -2, 7, 84, {
+        moveLevel: 2, moveId: 19100, kind: "passive", name: "招式計量槽填充：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19100, do: [{ op: "restoreUse", moveId: 19100, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1035610046, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊中毒中的對手時賦予特殊增強(１)９",
+        effect: {
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "poison",
-                  "ex": false
-                }
-              ]
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" },
+              do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將領域變成劇毒領域。（劇毒領域會提高毒屬性的攻擊的威力。）領域變成劇毒領域的瞬間在場上時，會延長劇毒領域的持續時間。"
-      },
-      {
-        "cell": 1035610007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "moveId": 6164,
-        "kind": "passive",
-        "name": "邪毒鎖鏈・蝕：攻擊時賦予畏縮９",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1035610047, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後訓練家招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "moveId": 6164,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 1
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "restoreUse", moveId: 13562, n: 1 }, { op: "restoreUse", moveId: 19100, n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1035610008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035610009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035610010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035610011,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035610012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 919,
-        "value": 2,
-        "name": "邪毒鎖鏈：威力+2"
-      },
-      {
-        "cell": 1035610013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 919,
-        "value": 2,
-        "name": "邪毒鎖鏈：威力+2"
-      },
-      {
-        "cell": 1035610014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 919,
-        "value": 2,
-        "name": "邪毒鎖鏈：威力+2"
-      },
-      {
-        "cell": 1035610015,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊中毒中的對手時ＨＰ回復９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1035610016,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1035610017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊混亂中的對手時計量槽↑９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "confusion"
-              },
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035610018,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊中毒中的對手時計量槽↑９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035610019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035610020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035610021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035610022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035610023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6164,
-        "value": 2,
-        "name": "邪毒鎖鏈・蝕：威力+2"
-      },
-      {
-        "cell": 1035610024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6164,
-        "value": 2,
-        "name": "邪毒鎖鏈・蝕：威力+2"
-      },
-      {
-        "cell": 1035610025,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1035610026,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 13562,
-        "kind": "passive",
-        "name": "打得你落花流水！：招式後附帶回復９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1035610027,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "moveId": 13562,
-        "kind": "passive",
-        "name": "打得你落花流水！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13562,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13562,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035610028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手混亂時拍組招式↑９",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "confusion"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1035610029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1035610030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035610031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035610032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6164,
-        "value": 2,
-        "name": "邪毒鎖鏈・蝕：威力+2"
-      },
-      {
-        "cell": 1035610033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6164,
-        "value": 2,
-        "name": "邪毒鎖鏈・蝕：威力+2"
-      },
-      {
-        "cell": 1035610034,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 6164,
-        "kind": "passive",
-        "name": "邪毒鎖鏈・蝕：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6164,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035610035,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6164,
-        "value": 2,
-        "name": "邪毒鎖鏈・蝕：威力+2"
-      },
-      {
-        "cell": 1035610036,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊混亂中的對手時能力下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetConfused"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1035610037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時場地變成帕底亞鬥陣（特殊）",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "paldea_spec",
-                  "name": "帕底亞鬥陣（特殊）",
-                  "cat": "spec",
-                  "tag": "帕底亞"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成帕底亞鬥陣（特殊）。"
-      },
-      {
-        "cell": 1035610038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後下次傷害防禦",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1035610039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035610040,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "中毒無效",
-        "effect": {
-          "immune": [
-            "poison",
-            "toxic"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1035610041,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 919,
-        "value": 2,
-        "name": "邪毒鎖鏈：威力+2"
-      },
-      {
-        "cell": 1035610042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 919,
-        "value": 2,
-        "name": "邪毒鎖鏈：威力+2"
-      },
-      {
-        "cell": 1035610043,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 919,
-        "kind": "passive",
-        "name": "邪毒鎖鏈：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 919,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035610044,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10,
-        "name": "速度+10"
-      },
-      {
-        "cell": 1035610045,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 19100,
-        "kind": "passive",
-        "name": "招式計量槽填充：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19100,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19100,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035610046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊中毒中的對手時賦予特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1035610047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13562,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "moveId": 19100,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035610048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 118300,
-        "value": 25,
-        "name": "讓你認清誰上誰下之邪毒鎖鏈：威力+25"
-      },
-      {
-        "cell": 1035610049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 118300,
-        "value": 25,
-        "name": "讓你認清誰上誰下之邪毒鎖鏈：威力+25"
-      }
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1035610048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 118300, value: 25, name: "讓你認清誰上誰下之邪毒鎖鏈：威力+25" }),
+      tile(1035610049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 118300, value: 25, name: "讓你認清誰上誰下之邪毒鎖鏈：威力+25" })
     ],
     "luckyExclusive": [
       {

@@ -380,6 +380,11 @@ If a passive needs a condition or trigger that is not in this list, do NOT inven
 
 ## GridCell
 
+Pair files use a local `tile(cell, x, z, energy, orbs, data)` helper for repeated grid fields.
+It derives `y` from the cube coordinates. Put the name, kind, requirements and effects in
+`data`. The exported grid still contains the plain objects below, including when a pair
+file is loaded on its own.
+
 ```js
 {
   cell: 1025080020, name: '<lsd ability_name, template filled>', energy: 10, orbs: 120,

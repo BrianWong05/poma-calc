@@ -1,5 +1,6 @@
 /* 赤紅（2025週年慶）＆噴火龍 — 來源：brybry 遊戲資料表（trainerId 10000400000，初登場 v2.60.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10000400000",
     "releaseDate": "2025-08-28",
@@ -366,929 +367,157 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1000040000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1000040001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1000040002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000040003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1000040004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000040005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1000040006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "寶可夢首次使出變化招式時同步招式次數回復１",
-        "effect": {
-          "triggers": [
+      tile(1000040000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1000040001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1000040002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000040003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1000040004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000040005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1000040006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "寶可夢首次使出變化招式時同步招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6142,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "moveId": 6143,
-                  "n": 1
-                }
-              ]
+              on: "afterMove", cat: "status", firstForTrigger: true,
+              do: [{ op: "restoreUse", moveId: 6142, n: 1 }, { op: "restoreUse", moveId: 6143, n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000040007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次上場時場地變成關都鬥陣（物理）＆時間延長５",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "在寶可夢首次使出變化招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1000040007, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "首次上場時場地變成關都鬥陣（物理）＆時間延長５",
+        effect: {
+          triggers: [{ on: "battleStart", do: [{ op: "circle", key: "kanto_phys", name: "關都鬥陣（物理）", cat: "phys", tag: "關都" }] }],
+          extends: [{ field: "circle", key: "kanto_phys", sec: 50 }]
+        },
+        encoded: true,
+        desc: "首次上場時，會讓我方場地變成關都鬥陣（物理）。我方場地變成關都鬥陣（物理）的瞬間在場上時，會延長關都鬥陣（物理）的持續時間。"
+      }),
+      tile(1000040008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1000040009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000040010, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000040011, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1000040012, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 4043, value: 2, name: "太晶爆發・天藍：威力+2" }),
+      tile(1000040013, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 4043, value: 2, name: "太晶爆發・天藍：威力+2" }),
+      tile(1000040014, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 4043, value: 2, name: "太晶爆發・天藍：威力+2" }),
+      tile(1000040015, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 4043, kind: "passive", name: "太晶爆發・天藍：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4043, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000040016, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1000040017, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時賦予物理／特殊增強３",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "kanto_phys",
-                  "name": "關都鬥陣（物理）",
-                  "cat": "phys",
-                  "tag": "關都"
-                }
-              ]
-            }
-          ],
-          "extends": [
-            {
-              "field": "circle",
-              "key": "kanto_phys",
-              "sec": 50
+              on: "battleStart",
+              do: [{ op: "upNext", n: 3, cat: "phys", who: "self" }, { op: "upNext", n: 3, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成關都鬥陣（物理）。我方場地變成關都鬥陣（物理）的瞬間在場上時，會延長關都鬥陣（物理）的持續時間。"
-      },
-      {
-        "cell": 1000040008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1000040009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000040010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000040011,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1000040012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4043,
-        "value": 2,
-        "name": "太晶爆發・天藍：威力+2"
-      },
-      {
-        "cell": 1000040013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4043,
-        "value": 2,
-        "name": "太晶爆發・天藍：威力+2"
-      },
-      {
-        "cell": 1000040014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4043,
-        "value": 2,
-        "name": "太晶爆發・天藍：威力+2"
-      },
-      {
-        "cell": 1000040015,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 4043,
-        "kind": "passive",
-        "name": "太晶爆發・天藍：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "首次上場時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。"
+      }),
+      tile(1000040018, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "命中時賦予拍組招式增強(１)９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 1, cat: "sync", who: "self" }] }] },
+        encoded: true,
+        desc: "使出招式攻擊命中時，會提高自己的下次拍組招式威力增強１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的下次拍組招式威力增強１階段。"
+      }),
+      tile(1000040019, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000040020, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000040021, -3, 4, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1000040022, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1000040023, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6142, value: 3, name: "輝爪之龍爪：威力+3" }),
+      tile(1000040024, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6142, value: 3, name: "輝爪之龍爪：威力+3" }),
+      tile(1000040025, -1, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6142, value: 3, name: "輝爪之龍爪：威力+3" }),
+      tile(1000040026, -2, 5, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1000040027, -3, 6, 8, 96, {
+        moveLevel: 2, moveId: 10004, kind: "passive", name: "獻給勝利的光輝：招式後賦予特殊增強(２)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10004, do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1000040028, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1000040029, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "我方引發鬥陣時賦予物理增強(２)９",
+        effect: { triggers: [{ on: "teamSetCircle", do: [{ op: "upNext", n: 2, cat: "phys", who: "self" }] }] },
+        encoded: true, desc: "當我方將我方場地變成任一鬥陣時，會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1000040030, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1000040031, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1000040032, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6142, value: 3, name: "輝爪之龍爪：威力+3" }),
+      tile(1000040033, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6142, value: 3, name: "輝爪之龍爪：威力+3" }),
+      tile(1000040034, 3, 0, 8, 96, {
+        moveLevel: 2, moveId: 6142, kind: "passive", name: "輝爪之龍爪：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6142, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000040035, 2, 1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "攻擊時賦予特殊增強(１)９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1000040036, 1, 2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成挺住狀態。"
+      }),
+      tile(1000040037, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次攻擊時物理／特殊增強３",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4043,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit", first: true,
+              do: [{ op: "upNext", n: 3, cat: "phys", who: "self" }, { op: "upNext", n: 3, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000040016,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1000040017,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時賦予物理／特殊增強３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。"
-      },
-      {
-        "cell": 1000040018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "命中時賦予拍組招式增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會提高自己的下次拍組招式威力增強１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的下次拍組招式威力增強１階段。"
-      },
-      {
-        "cell": 1000040019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000040020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000040021,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1000040022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1000040023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6142,
-        "value": 3,
-        "name": "輝爪之龍爪：威力+3"
-      },
-      {
-        "cell": 1000040024,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6142,
-        "value": 3,
-        "name": "輝爪之龍爪：威力+3"
-      },
-      {
-        "cell": 1000040025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6142,
-        "value": 3,
-        "name": "輝爪之龍爪：威力+3"
-      },
-      {
-        "cell": 1000040026,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1000040027,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "moveId": 10004,
-        "kind": "passive",
-        "name": "獻給勝利的光輝：招式後賦予特殊增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10004,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1000040028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000040029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "我方引發鬥陣時賦予物理增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSetCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方將我方場地變成任一鬥陣時，會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1000040030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1000040031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1000040032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6142,
-        "value": 3,
-        "name": "輝爪之龍爪：威力+3"
-      },
-      {
-        "cell": 1000040033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6142,
-        "value": 3,
-        "name": "輝爪之龍爪：威力+3"
-      },
-      {
-        "cell": 1000040034,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 6142,
-        "kind": "passive",
-        "name": "輝爪之龍爪：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6142,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000040035,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時賦予特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1000040036,
-        "energy": 9,
-        "orbs": 108,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1000040037,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次攻擊時物理／特殊增強３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出招式攻擊成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。"
-      },
-      {
-        "cell": 1000040038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時計數加速２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少２次。"
-      },
-      {
-        "cell": 1000040039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1000040040,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4043,
-        "value": 2,
-        "name": "太晶爆發・天藍：威力+2"
-      },
-      {
-        "cell": 1000040041,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4043,
-        "value": 2,
-        "name": "太晶爆發・天藍：威力+2"
-      },
-      {
-        "cell": 1000040042,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1000040043,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 182,
-        "kind": "passive",
-        "name": "守住：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 182,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000040044,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "龍之領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1000040045,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "龍之領域時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為龍之領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1000040046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時變成龍之領域",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "dragon",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1000040047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "龍之領域時寶可夢招式及拍組招式↑５",
-        "effect": {
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "value": 0.5,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，會提高自己的招式和拍組招式的威力。"
-      },
-      {
-        "cell": 1000040048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201501,
-        "value": 25,
-        "name": "在最強頂點閃耀光輝之太晶爆發：威力+25"
-      },
-      {
-        "cell": 1000040049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201501,
-        "value": 25,
-        "name": "在最強頂點閃耀光輝之太晶爆發：威力+25"
-      }
+        encoded: true,
+        desc: "首次使出招式攻擊成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強３階段。"
+      }),
+      tile(1000040038, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時計數加速２",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -2 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少２次。"
+      }),
+      tile(1000040039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1000040040, -3, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 4043, value: 2, name: "太晶爆發・天藍：威力+2" }),
+      tile(1000040041, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 4043, value: 2, name: "太晶爆發・天藍：威力+2" }),
+      tile(1000040042, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1000040043, -3, 0, 8, 96, {
+        moveLevel: 2, moveId: 182, kind: "passive", name: "守住：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 182, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000040044, -2, -1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "龍之領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dragon" } }] }, encoded: true,
+        desc: "當領域為龍之領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1000040045, -1, -2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "龍之領域時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為龍之領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1000040046, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時變成龍之領域",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "zone", type: "dragon", ex: false }] }] }, encoded: true,
+        desc: "首次上場時，會將領域變成龍之領域。（龍之領域會提高龍屬性的攻擊的威力。）"
+      }),
+      tile(1000040047, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "龍之領域時寶可夢招式及拍組招式↑５",
+        effect: { power: [{ scope: "moveAndSync", value: 0.5, cond: { k: "zone", type: "dragon" } }] }, encoded: true,
+        desc: "當領域為龍之領域時，會提高自己的招式和拍組招式的威力。"
+      }),
+      tile(1000040048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201501, value: 25, name: "在最強頂點閃耀光輝之太晶爆發：威力+25" }),
+      tile(1000040049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201501, value: 25, name: "在最強頂點閃耀光輝之太晶爆發：威力+25" })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 美極套裝南廈＆麻麻鰻魚王 — 來源：brybry 遊戲資料表（trainerId 10109100000，2026-12-14 取得，首次推出 2024-11-02）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10109100000",
     "releaseDate": "2024-11-02",
@@ -409,865 +410,210 @@
       "notes": "PassiveSkillChild：15013602 首次訓練家招式後計數加速２（afterTrainer＋firstForTrigger）、16018803 合眾鬥陣（防禦）時拍組招式↑Ｇ３（我方全體拍組招式 +30%，等級 3 → 30%，官方效果資料 16018803）、19028503 合眾鬥陣（防禦）時間延長３（延長 ３ × 10 秒 = 30 秒）。"
     },
     "grid": [
-      {
-        "cell": 1010910000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010910001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010910002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010910003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010910004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010910005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010910006,
-        "x": 0, "y": -2, "z": 2,
-        "name": "鬥陣時異常無效",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17014001,
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": "anyCircle"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1010910007,
-        "x": 0, "y": -4, "z": 4,
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 16020601,
-          "triggers": [
+      tile(1010910000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010910001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010910002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010910003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010910004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010910005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010910006, 0, 2, 7, 84, {
+        name: "鬥陣時異常無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17014001, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: "anyCircle" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，不會陷入異常狀態。"
+      }),
+      tile(1010910007, 0, 4, 10, 120, {
+        name: "首次拍組招式後訓練家招式次數回復１", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 16020601,
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 11091,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 8214,
-                  "n": 1
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "restoreUse", who: "self", moveId: 11091, n: 1 }, { op: "restoreUse", who: "self", moveId: 8214, n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010910008,
-        "x": 0, "y": -5, "z": 5,
-        "name": "合眾鬥陣（防禦）時威力↑Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 13082002,
-          "power": [
-            {
-              "scope": "move",
-              "who": "allies",
-              "value": 0.2,
-              "cond": {
-                "k": "circle",
-                "key": "unova_def"
-              }
-            }
-          ],
-          "notes": "等級 2 → 我方全體招式威力 +20%（官方效果資料 13082002）。需要合眾鬥陣（防禦）。"
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1010910008, 0, 5, 10, 120, {
+        name: "合眾鬥陣（防禦）時威力↑Ｇ２", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 13082002, power: [{ scope: "move", who: "allies", value: 0.2, cond: { k: "circle", key: "unova_def" } }],
+          notes: "等級 2 → 我方全體招式威力 +20%（官方效果資料 13082002）。需要合眾鬥陣（防禦）。"
         },
-        "encoded": true,
-        "desc": "當我方場地為合眾鬥陣（防禦）時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1010910009,
-        "x": 0, "y": 2, "z": -2,
-        "name": "電氣場地時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17042801,
-          "notes": "電氣場地時寶可夢每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1010910010,
-        "x": -1, "y": 4, "z": -3,
-        "name": "我方引發鬥陣時賦予物理／特殊增強(１)Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17075709,
-          "triggers": [
+        encoded: true, desc: "當我方場地為合眾鬥陣（防禦）時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1010910009, 0, -2, 8, 96, {
+        name: "電氣場地時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17042801, notes: "電氣場地時寶可夢每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當場地為電氣場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1010910010, -1, -3, 10, 120, {
+        name: "我方引發鬥陣時賦予物理／特殊增強(１)Ｇ９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 17075709,
+          triggers: [
             {
-              "on": "teamSetCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
+              on: "teamSetCircle",
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }, { op: "upNext", who: "allies", cat: "spec", n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當我方將我方場地變成任一鬥陣時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1010910011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "拍組招式及拍組極巨化招式後賦予物理增強(２)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17075809,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            },
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
+        encoded: true,
+        desc: "當我方將我方場地變成任一鬥陣時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1010910011, 1, -4, 10, 120, {
+        name: "拍組招式及拍組極巨化招式後賦予物理增強(２)９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17075809,
+          triggers: [
+            { on: "afterSync", do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] },
+            { on: "afterMax", do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] }
           ]
         },
-        "encoded": true,
-        "desc": "使出拍組招式或拍組極巨化招式後，會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1010910012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010910013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010910014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "雷電牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1010910015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "雷電牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1010910016,
-        "x": 1, "y": 2, "z": -3,
-        "name": "目標是贏得勝利！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11091,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
+        encoded: true, desc: "使出拍組招式或拍組極巨化招式後，會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1010910012, 2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010910013, 3, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010910014, 2, -2, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1010910015, 1, -2, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1010910016, 1, -3, 7, 84, {
+        name: "目標是贏得勝利！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11091,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11091, do: [{ op: "restoreUse", moveId: 11091, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010910017, 2, -3, 7, 84, {
+        name: "雷電牙：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 422,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 422, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010910018, 3, -3, 3, 36, { name: "雷電牙：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 422, value: 5 }),
+      tile(1010910019, 2, -4, 10, 120, {
+        name: "首次上場時計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1010910020, 3, -4, 10, 120, {
+        name: "對手束縛時拍組招式↑９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16015009, power: [{ scope: "sync", value: 0.9, cond: { k: "targetStatusKind", kind: "trap" } }],
+          notes: "等級 9 → 拍組招式威力 +90%（官方效果資料 16015009）。條件是對手處於束縛狀態。"
+        },
+        encoded: true, desc: "當對手陷入束縛狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1010910021, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010910022, -2, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010910023, -1, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010910024, -3, 4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010910025, -2, 4, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1010910026, -1, 4, 3, 36, { name: "雷電牙：威力+4", kind: "power", moveId: 422, value: 4 }),
+      tile(1010910027, -3, 5, 3, 36, { name: "雷電牙：威力+4", moveLevel: 2, kind: "power", moveId: 422, value: 4 }),
+      tile(1010910028, -2, 5, 8, 96, {
+        name: "地面屬性防守", moveLevel: 2, kind: "passive",
+        effect: { id: 24010901, notes: "可減輕受到特定屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "可減輕受到地面屬性招式攻擊時的傷害。"
+      }),
+      tile(1010910029, -1, 5, 8, 96, {
+        name: "雷電牙：妨害機率提升３", moveLevel: 2, kind: "passive", moveId: 422,
+        effect: {
+          id: 22010203, statusChanceMultiplier: 4, statusFamily: "interference",
+          notes: "妨害機率提升３：依官方效果資料 22010203，成功率變成 4 倍（雷電牙的畏縮 10% 變 40%），只提高畏縮、混亂、束縛，依「有機率的追加效果」設定。"
+        },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1010910030, -3, 6, 10, 120, {
+        name: "電氣場地時威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013705, power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "electric" } }],
+          notes: "等級 5 → 招式威力 +50%（官方效果資料 13013705）。需要電氣場地。"
+        },
+        encoded: true, desc: "當場地為電氣場地時，會提高招式的威力。"
+      }),
+      tile(1010910031, -2, 6, 10, 120, {
+        name: "電氣場地時間延長３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19026603, extends: [{ field: "terrain", key: "electric", sec: 30 }],
+          notes: "電氣場地的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
+        },
+        encoded: true, desc: "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
+      }),
+      tile(1010910032, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010910033, 2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010910034, 1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010910035, 3, 1, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1010910036, 2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010910037, 1, 3, 3, 36, { name: "降雷之瘋狂伏特：威力+4", kind: "power", moveId: 6087, value: 4 }),
+      tile(1010910038, 3, 2, 3, 36, { name: "降雷之瘋狂伏特：威力+4", moveLevel: 2, kind: "power", moveId: 6087, value: 4 }),
+      tile(1010910039, 2, 3, 8, 96, {
+        name: "目標是贏得勝利！：我方中招後賦予拍組招式增強(２)９", moveLevel: 2, kind: "passive", moveId: 11091,
+        effect: {
+          id: 17075609,
+          triggers: [{ on: "afterTrainer", moveId: 11091, do: [{ op: "upNext", who: "allyTarget", cat: "sync", n: 2 }] }],
+          notes: "「受到該招式效果影響的我方拍組」是 11091 選的那個隊友（allyTarget）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次拍組招式威力增強２階段。"
+      }),
+      tile(1010910040, 1, 4, 7, 84, {
+        name: "鬥陣時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12012402, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1010910041, 3, 3, 10, 120, {
+        name: "對手中拍組極巨化招式後賦予麻痺Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17075509, triggers: [{ on: "afterMax", do: [{ op: "status", who: "opps", kind: "paralysis" }] }],
+          notes: "拍組極巨化招式的對象是對手單體，符合「以對手為對象」；對手全體拍組陷入麻痺（說明沒有機率，編成 100%）。"
+        },
+        encoded: true, desc: "當以對手為對象的拍組極巨化招式成功時，會讓對手全體拍組陷入麻痺狀態。"
+      }),
+      tile(1010910042, 2, 4, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1010910043, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010910044, -3, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010910045, -2, 0, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010910046, -1, -1, 3, 36, { name: "降雷之瘋狂伏特：威力+4", kind: "power", moveId: 6087, value: 4 }),
+      tile(1010910047, -3, 0, 3, 36, { name: "降雷之瘋狂伏特：威力+4", moveLevel: 2, kind: "power", moveId: 6087, value: 4 }),
+      tile(1010910048, -2, -1, 3, 36, { name: "降雷之瘋狂伏特：威力+4", moveLevel: 2, kind: "power", moveId: 6087, value: 4 }),
+      tile(1010910049, -1, -2, 8, 96, {
+        name: "妨害狀態無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17011201, immune: ["flinch", "confusion", "trap"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入畏縮狀態、混亂狀態或束縛狀態。"
+      }),
+      tile(1010910050, -3, -1, 8, 96, { name: "極巨閃電：威力+100", moveLevel: 3, kind: "power", moveId: 7027, value: 100 }),
+      tile(1010910051, -2, -2, 10, 120, {
+        name: "攻擊麻痺中的對手時攻擊下降２階段９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18118709,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 11091,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11091,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "paralysis" },
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -2 }]
             }
           ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+          notes: "條件是目標對手處於麻痺狀態（引擎的 targetStatusKind）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010910017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "雷電牙：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 422,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 422,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010910018,
-        "x": 3, "y": 0, "z": -3,
-        "name": "雷電牙：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 422,
-        "value": 5
-      },
-      {
-        "cell": 1010910019,
-        "x": 2, "y": 2, "z": -4,
-        "name": "首次上場時計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1010910020,
-        "x": 3, "y": 1, "z": -4,
-        "name": "對手束縛時拍組招式↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16015009,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "trap"
-              }
-            }
-          ],
-          "notes": "等級 9 → 拍組招式威力 +90%（官方效果資料 16015009）。條件是對手處於束縛狀態。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入束縛狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1010910021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010910022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010910023,
-        "x": -1, "y": -2, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010910024,
-        "x": -3, "y": -1, "z": 4,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010910025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "雷電牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1010910026,
-        "x": -1, "y": -3, "z": 4,
-        "name": "雷電牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1010910027,
-        "x": -3, "y": -2, "z": 5,
-        "name": "雷電牙：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 422,
-        "value": 4
-      },
-      {
-        "cell": 1010910028,
-        "x": -2, "y": -3, "z": 5,
-        "name": "地面屬性防守",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 24010901,
-          "notes": "可減輕受到特定屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到地面屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1010910029,
-        "x": -1, "y": -4, "z": 5,
-        "name": "雷電牙：妨害機率提升３",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 422,
-        "effect": {
-          "id": 22010203,
-          "statusChanceMultiplier": 4,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升３：依官方效果資料 22010203，成功率變成 4 倍（雷電牙的畏縮 10% 變 40%），只提高畏縮、混亂、束縛，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1010910030,
-        "x": -3, "y": -3, "z": 6,
-        "name": "電氣場地時威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013705,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "electric"
-              }
-            }
-          ],
-          "notes": "等級 5 → 招式威力 +50%（官方效果資料 13013705）。需要電氣場地。"
-        },
-        "encoded": true,
-        "desc": "當場地為電氣場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1010910031,
-        "x": -2, "y": -4, "z": 6,
-        "name": "電氣場地時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19026603,
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "electric",
-              "sec": 30
-            }
-          ],
-          "notes": "電氣場地的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
-        },
-        "encoded": true,
-        "desc": "場地變成電氣場地的瞬間在場上時，會延長電氣場地的持續時間。"
-      },
-      {
-        "cell": 1010910032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010910033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010910034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010910035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1010910036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010910037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "降雷之瘋狂伏特：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6087,
-        "value": 4
-      },
-      {
-        "cell": 1010910038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "降雷之瘋狂伏特：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6087,
-        "value": 4
-      },
-      {
-        "cell": 1010910039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "目標是贏得勝利！：我方中招後賦予拍組招式增強(２)９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11091,
-        "effect": {
-          "id": 17075609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11091,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allyTarget",
-                  "cat": "sync",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "「受到該招式效果影響的我方拍組」是 11091 選的那個隊友（allyTarget）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的下次拍組招式威力增強２階段。"
-      },
-      {
-        "cell": 1010910040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "鬥陣時招式計量槽加速２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12012402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ],
-          "notes": "有鬥陣時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1010910041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "對手中拍組極巨化招式後賦予麻痺Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17075509,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "opps",
-                  "kind": "paralysis"
-                }
-              ]
-            }
-          ],
-          "notes": "拍組極巨化招式的對象是對手單體，符合「以對手為對象」；對手全體拍組陷入麻痺（說明沒有機率，編成 100%）。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的拍組極巨化招式成功時，會讓對手全體拍組陷入麻痺狀態。"
-      },
-      {
-        "cell": 1010910042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1010910043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010910044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010910045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010910046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "降雷之瘋狂伏特：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6087,
-        "value": 4
-      },
-      {
-        "cell": 1010910047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "降雷之瘋狂伏特：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6087,
-        "value": 4
-      },
-      {
-        "cell": 1010910048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "降雷之瘋狂伏特：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6087,
-        "value": 4
-      },
-      {
-        "cell": 1010910049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "妨害狀態無效",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17011201,
-          "immune": [
-            "flinch",
-            "confusion",
-            "trap"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態、混亂狀態或束縛狀態。"
-      },
-      {
-        "cell": 1010910050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "極巨閃電：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7027,
-        "value": 100
-      },
-      {
-        "cell": 1010910051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "攻擊麻痺中的對手時攻擊下降２階段９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18118709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "條件是目標對手處於麻痺狀態（引擎的 targetStatusKind）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態且使出招式攻擊成功時，會降低對手的攻擊２階段。"
-      },
-      {
-        "cell": 1010910052,
-        "x": 0, "y": -3, "z": 3,
-        "name": "超群非凡之電之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112500,
-        "value": 25
-      },
-      {
-        "cell": 1010910053,
-        "x": 0, "y": 3, "z": -3,
-        "name": "超群非凡之電之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112500,
-        "value": 25
-      }
+        encoded: true, desc: "當對手陷入麻痺狀態且使出招式攻擊成功時，會降低對手的攻擊２階段。"
+      }),
+      tile(1010910052, 0, 3, 5, 60, { name: "超群非凡之電之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 112500, value: 25 }),
+      tile(1010910053, 0, -3, 5, 60, { name: "超群非凡之電之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 112500, value: 25 })
     ],
     "luckyExclusive": [
       {

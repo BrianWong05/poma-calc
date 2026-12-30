@@ -1,5 +1,6 @@
 /* 竹蘭＆花岩怪 — 來源：brybry 遊戲資料表（trainerId 10091000002，2026-12-14 取得，首次推出 2025-04-10）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10091000002",
     "releaseDate": "2025-04-10",
@@ -311,836 +312,158 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800100964,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800100965,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100966,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800100967,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100968,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800100969,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800100970,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100971,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800100972,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "name": "邪惡靈魂暗影球：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6120,
-        "value": 2
-      },
-      {
-        "cell": 1800100973,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "name": "邪惡靈魂暗影球：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6120,
-        "value": 2
-      },
-      {
-        "cell": 1800100974,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "name": "邪惡靈魂暗影球：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6120,
-        "value": 2
-      },
-      {
-        "cell": 1800100975,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "name": "邪惡靈魂暗影球：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6120,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1800100964, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800100965, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100966, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800100967, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100968, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800100969, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800100970, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100971, 3, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800100972, 2, -2, 3, 36, { name: "邪惡靈魂暗影球：威力+2", kind: "power", moveId: 6120, value: 2 }),
+      tile(1800100973, 1, -2, 3, 36, { name: "邪惡靈魂暗影球：威力+2", kind: "power", moveId: 6120, value: 2 }),
+      tile(1800100974, 3, -3, 3, 36, { name: "邪惡靈魂暗影球：威力+2", moveLevel: 2, kind: "power", moveId: 6120, value: 2 }),
+      tile(1800100975, 2, -3, 7, 84, {
+        name: "邪惡靈魂暗影球：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6120,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6120, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800100976, 1, -3, 7, 84, {
+        name: "攻擊妨害狀態對手時ＨＰ回復9", moveLevel: 2, kind: "passive",
+        effect: { id: 11014509, notes: "對手陷入畏縮、混亂或束縛時使出招式攻擊成功會回復自己的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
+      }),
+      tile(1800100977, 3, -4, 10, 120, {
+        name: "對手妨害狀態時拍組招式提升9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014509, power: [{ scope: "sync", value: 0.9, cond: "targetInterference" }],
+          notes: "等級 9 → +90%（官方效果資料 16014509）；對手陷入畏縮、混亂或束縛時。"
+        },
+        encoded: true, desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1800100978, 2, -4, 10, 120, {
+        name: "對手妨害狀態時威力↑Ｇ2", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13081502, power: [{ scope: "move", who: "allies", value: 0.2, cond: "targetInterference" }],
+          notes: "威力提升２ = 階級 2 × 10% = +20%（通用規則）；套用到我方全體的寶可夢招式（含同步招式），不含拍組招式；條件是攻擊對象陷入畏縮、混亂或束縛。"
+        },
+        encoded: true, desc: "當攻擊對象陷入畏縮、混亂或束縛狀態時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1800100979, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800100980, -3, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800100981, -2, 2, 3, 36, { name: "禍不單行：威力+2", kind: "power", moveId: 506, value: 2 }),
+      tile(1800100982, -1, 2, 3, 36, { name: "禍不單行：威力+2", kind: "power", moveId: 506, value: 2 }),
+      tile(1800100983, -3, 3, 3, 36, { name: "禍不單行：威力+2", moveLevel: 2, kind: "power", moveId: 506, value: 2 }),
+      tile(1800100984, -2, 3, 7, 84, {
+        name: "禍不單行：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 506,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 506, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800100985, -1, 3, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1800100986, -3, 4, 12, 144, {
+        name: "禍不單行：攻擊時同步招式次數回復３２次5", moveLevel: 3, kind: "passive", moveId: 506,
+        effect: {
+          id: 13062605,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 506, do: [{ op: "restoreUse", moveId: 6120, n: 32, chance: 0.6 }] }],
+          notes: "60% 機率（文字寫明），依「有機率的追加效果」設定；回復的是同步招式（邪惡靈魂暗影球）的使用次數。"
+        },
+        encoded: true,
+        desc: "使出招式攻擊成功時，有６０％的機率會幫自己的同步招式的使用次數回復３２次。"
+      }),
+      tile(1800100987, -2, 4, 10, 120, {
+        name: "上場時特攻提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1800100988, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800100989, 2, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100990, 3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800100991, 1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800100992, 2, 2, 3, 36, { name: "禍不單行：威力+2", kind: "power", moveId: 506, value: 2 }),
+      tile(1800100993, 3, 2, 3, 36, { name: "禍不單行：威力+2", kind: "power", moveId: 506, value: 2 }),
+      tile(1800100994, 1, 3, 7, 84, {
+        name: "鬼火：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 261,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 261, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800100995, 2, 3, 5, 60, { name: "鬼火：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 261, value: 10 }),
+      tile(1800100996, 3, 3, 7, 84, {
+        name: "寶可夢使出變化招式時速度提升Ｇ9", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18099309,
+          triggers: [{ on: "afterMove", cat: "status", do: [{ op: "stat", who: "allies", stat: "spe", n: 1 }] }],
+          notes: "「在寶可夢使出變化招式時」依 afterMove cat status 編碼（寶可夢的變化招式只有鬼火；訓練家招式不算）。"
+        },
+        encoded: true, desc: "在寶可夢使出變化招式時，會提高我方全體拍組的速度１階段。"
+      }),
+      tile(1800100997, 1, 4, 10, 120, {
+        name: "鬼火：首次使出招式時特殊增強Ｇ1", moveLevel: 3, kind: "passive", moveId: 261,
+        effect: {
+          id: 17082801,
+          triggers: [{ on: "afterMove", moveId: 261, firstForTrigger: true, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1 }] }],
+          notes: "這格綁在鬼火上：鬼火首次使出時，我方全體下次特殊招式威力增強 +1 階。"
+        },
+        encoded: true, desc: "首次使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800100998, 2, 4, 10, 120, {
+        name: "攻擊灼傷中的對手時特攻特防↓9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18119709,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6120,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "burn" },
+              do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }, { op: "stat", who: "hitTargets", stat: "spd", n: -1 }]
             }
           ],
-          "notes": "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
+          notes: "尾碼 9 視為 100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800100976,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "name": "攻擊妨害狀態對手時ＨＰ回復9",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014509,
-          "notes": "對手陷入畏縮、混亂或束縛時使出招式攻擊成功會回復自己的 HP，不影響輸出，未編碼。"
+        encoded: true, desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
+      }),
+      tile(1800100999, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800101000, -2, -1, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1800101001, -3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800101002, -1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800101003, -2, -2, 3, 36, { name: "邪惡靈魂暗影球：威力+2", kind: "power", moveId: 6120, value: 2 }),
+      tile(1800101004, -3, -2, 3, 36, { name: "邪惡靈魂暗影球：威力+2", kind: "power", moveId: 6120, value: 2 }),
+      tile(1800101005, -1, -3, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1800101006, -2, -3, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1800101007, -3, -3, 7, 84, {
+        name: "還沒完喔！：招式後附帶回復9", moveLevel: 2, kind: "passive", moveId: 10916,
+        effect: { id: 17042609, notes: "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。" }, encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1800101008, -1, -4, 10, 120, {
+        name: "特攻提升時威力提升3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13018403, power: [{ scope: "move", value: 0.3, cond: { k: "selfStatUp", stat: "spa" } }],
+          notes: "等級 3 → +30%（官方效果資料 13018403）；只加寶可夢招式（含同步招式），條件是自己的特攻處於提高狀態。"
         },
-        "encoded": false,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800100977,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "name": "對手妨害狀態時拍組招式提升9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014509,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "targetInterference"
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 16014509）；對手陷入畏縮、混亂或束縛時。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1800100978,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "name": "對手妨害狀態時威力↑Ｇ2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13081502,
-          "power": [
-            {
-              "scope": "move",
-              "who": "allies",
-              "value": 0.2,
-              "cond": "targetInterference"
-            }
-          ],
-          "notes": "威力提升２ = 階級 2 × 10% = +20%（通用規則）；套用到我方全體的寶可夢招式（含同步招式），不含拍組招式；條件是攻擊對象陷入畏縮、混亂或束縛。"
-        },
-        "encoded": true,
-        "desc": "當攻擊對象陷入畏縮、混亂或束縛狀態時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1800100979,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800100980,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800100981,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "name": "禍不單行：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 506,
-        "value": 2
-      },
-      {
-        "cell": 1800100982,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "name": "禍不單行：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 506,
-        "value": 2
-      },
-      {
-        "cell": 1800100983,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "name": "禍不單行：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 506,
-        "value": 2
-      },
-      {
-        "cell": 1800100984,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "name": "禍不單行：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 506,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 506,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800100985,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1800100986,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "name": "禍不單行：攻擊時同步招式次數回復３２次5",
-        "energy": 12,
-        "orbs": 144,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 506,
-        "effect": {
-          "id": 13062605,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 506,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6120,
-                  "n": 32,
-                  "chance": 0.6
-                }
-              ]
-            }
-          ],
-          "notes": "60% 機率（文字寫明），依「有機率的追加效果」設定；回復的是同步招式（邪惡靈魂暗影球）的使用次數。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有６０％的機率會幫自己的同步招式的使用次數回復３２次。"
-      },
-      {
-        "cell": 1800100987,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "name": "上場時特攻提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1800100988,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800100989,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100990,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800100991,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800100992,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "name": "禍不單行：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 506,
-        "value": 2
-      },
-      {
-        "cell": 1800100993,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "name": "禍不單行：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 506,
-        "value": 2
-      },
-      {
-        "cell": 1800100994,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "name": "鬼火：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 261,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 261,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "尾碼 3 → 40% 機率計量槽 +1（說明寫明 40%），依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800100995,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "name": "鬼火：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 261,
-        "value": 10
-      },
-      {
-        "cell": 1800100996,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "name": "寶可夢使出變化招式時速度提升Ｇ9",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18099309,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「在寶可夢使出變化招式時」依 afterMove cat status 編碼（寶可夢的變化招式只有鬼火；訓練家招式不算）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會提高我方全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1800100997,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "name": "鬼火：首次使出招式時特殊增強Ｇ1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 261,
-        "effect": {
-          "id": 17082801,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 261,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格綁在鬼火上：鬼火首次使出時，我方全體下次特殊招式威力增強 +1 階。"
-        },
-        "encoded": true,
-        "desc": "首次使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800100998,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "name": "攻擊灼傷中的對手時特攻特防↓9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18119709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "尾碼 9 視為 100%。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
-      },
-      {
-        "cell": 1800100999,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800101000,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1800101001,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800101002,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800101003,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "name": "邪惡靈魂暗影球：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6120,
-        "value": 2
-      },
-      {
-        "cell": 1800101004,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "name": "邪惡靈魂暗影球：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6120,
-        "value": 2
-      },
-      {
-        "cell": 1800101005,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1800101006,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1800101007,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "name": "還沒完喔！：招式後附帶回復9",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10916,
-        "effect": {
-          "id": 17042609,
-          "notes": "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1800101008,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "name": "特攻提升時威力提升3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13018403,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spa"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13018403）；只加寶可夢招式（含同步招式），條件是自己的特攻處於提高狀態。"
-        },
-        "encoded": true,
-        "desc": "當自己的特攻提高時，會提高招式的威力。"
-      },
-      {
-        "cell": 1800101009,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "name": "首次上場時計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1800101010,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "name": "一百零八個靈魂共響之 幽靈光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 117700,
-        "value": 25
-      },
-      {
-        "cell": 1800101011,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "name": "一百零八個靈魂共響之 幽靈光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 117700,
-        "value": 25
-      }
+        encoded: true, desc: "當自己的特攻提高時，會提高招式的威力。"
+      }),
+      tile(1800101009, -2, -4, 10, 120, {
+        name: "首次上場時計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1800101010, 0, -3, 5, 60, { name: "一百零八個靈魂共響之 幽靈光線：威力+25", moveLevel: 3, kind: "power", moveId: 117700, value: 25 }),
+      tile(1800101011, 0, 3, 5, 60, { name: "一百零八個靈魂共響之 幽靈光線：威力+25", moveLevel: 3, kind: "power", moveId: 117700, value: 25 })
     ],
     "luckyExclusive": [
       {

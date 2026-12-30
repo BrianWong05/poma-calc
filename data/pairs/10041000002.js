@@ -1,5 +1,6 @@
 /* 捩木＆雷吉奇卡斯 — 來源：brybry 遊戲資料表（trainerId 10041000002，2026-12-14 取得，首次推出 2025-08-28）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10041000002",
     "releaseDate": "2025-08-28",
@@ -249,719 +250,142 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1004100200,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1004100201,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1004100202,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1004100203,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1004100204,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1004100205,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1004100206,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1004100207,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1004100208,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1004100209,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1004100210,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "踩踏：威力+4",
-        "kind": "power",
-        "moveId": 23,
-        "value": 4
-      },
-      {
-        "cell": 1004100211,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "踩踏：威力+4",
-        "kind": "power",
-        "moveId": 23,
-        "value": 4
-      },
-      {
-        "cell": 1004100212,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "踩踏：威力+4",
-        "kind": "power",
-        "moveId": 23,
-        "value": 4
-      },
-      {
-        "cell": 1004100213,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "踩踏：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 23,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 23,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
+      tile(1004100200, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1004100201, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1004100202, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1004100203, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1004100204, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1004100205, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1004100206, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1004100207, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1004100208, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1004100209, 3, -4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1004100210, 2, -4, 3, 36, { name: "踩踏：威力+4", kind: "power", moveId: 23, value: 4 }),
+      tile(1004100211, 1, -4, 3, 36, { moveLevel: 2, name: "踩踏：威力+4", kind: "power", moveId: 23, value: 4 }),
+      tile(1004100212, 3, -5, 3, 36, { name: "踩踏：威力+4", kind: "power", moveId: 23, value: 4 }),
+      tile(1004100213, 2, -5, 7, 84, {
+        moveLevel: 2, name: "踩踏：招式後招式計量槽增加３", kind: "passive", moveId: 23,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 23, do: [{ op: "gauge", n: 1, chance: 0.4 }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1004100214,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "踩踏：寶可夢出招後攻擊↑Ｇ９",
-        "kind": "passive",
-        "moveId": 23,
-        "effect": {
-          "id": 18043009,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 23,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「在寶可夢使出招式時」：這招的任何一次使用都發動，不要求命中；等級 9 沒有機率字樣，編成 100%。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1004100214, 1, -5, 10, 120, {
+        moveLevel: 3, name: "踩踏：寶可夢出招後攻擊↑Ｇ９", kind: "passive", moveId: 23,
+        effect: {
+          id: 18043009,
+          triggers: [{ on: "afterMove", moveId: 23, do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }] }],
+          notes: "「在寶可夢使出招式時」：這招的任何一次使用都發動，不要求命中；等級 9 沒有機率字樣，編成 100%。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高我方全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1004100215,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "被攻擊時招式計量槽增加４",
-        "kind": "passive",
-        "effect": {
-          "id": 12020404,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "在寶可夢使出招式時，會提高我方全體拍組的攻擊１階段。"
+      }),
+      tile(1004100215, 3, -6, 9, 108, {
+        moveLevel: 2, name: "被攻擊時招式計量槽增加４", kind: "passive",
+        effect: { id: 12020404, triggers: [{ on: "hitByMove", do: [{ op: "gauge", n: 1, chance: 0.5 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1004100216, 2, -6, 10, 120, {
+        moveLevel: 3, name: "踩踏：妨害機率提升１", kind: "passive", moveId: 23,
+        effect: {
+          id: 22010201, moveId: 23, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "依官方效果資料 22010201，成功率變成 2 倍。"
         },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1004100216,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "踩踏：妨害機率提升１",
-        "kind": "passive",
-        "moveId": 23,
-        "effect": {
-          "id": 22010201,
-          "moveId": 23,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "依官方效果資料 22010201，成功率變成 2 倍。"
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1004100217, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1004100218, -3, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1004100219, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1004100220, -2, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1004100221, -3, 4, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1004100222, -1, 3, 7, 84, {
+        moveLevel: 2, name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1004100223, -2, 4, 10, 120, {
+        moveLevel: 2, name: "傷藥：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1004100224, -3, 5, 7, 84, {
+        moveLevel: 3, name: "傷藥：招式後招式次數回復３", kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.4 }] }],
+          notes: "道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1004100217,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1004100218,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1004100219,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1004100220,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1004100221,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1004100225, -1, 4, 10, 120, {
+        moveLevel: 3, name: "傷藥：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1004100226, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1004100227, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1004100228, 1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1004100229, 3, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1004100230, 2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1004100231, 1, 3, 9, 108, {
+        moveLevel: 2, name: "幽靈屬性防守", kind: "passive",
+        effect: { id: 24011401, notes: "可減輕受到幽靈屬性招式攻擊時的傷害：只影響我方受傷，未模擬。" }, encoded: false, desc: "可減輕受到幽靈屬性招式攻擊時的傷害。"
+      }),
+      tile(1004100232, 3, 2, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1004100233, 2, 3, 7, 84, {
+        moveLevel: 2, name: "我盯～～～～～！：招式後招式次數回復２", kind: "passive", moveId: 10418,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10418, do: [{ op: "restoreUse", moveId: 10418, n: 1, chance: 0.3 }] }]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1004100222,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1004100234, 1, 4, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後物理增強Ｇ１", kind: "passive",
+        effect: {
+          id: 17072401,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }] }]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1004100223,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1004100235, 3, 3, 9, 108, {
+        moveLevel: 2, name: "我盯～～～～～！：招式後附帶回復９", kind: "passive", moveId: 10418,
+        effect: { id: 17042609, notes: "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。" }, encoded: false, desc: "招式成功時，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1004100236, 2, 4, 7, 84, { moveLevel: 3, name: "HP+40", kind: "stat", stat: "hp", value: 40 }),
+      tile(1004100237, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1004100238, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1004100239, -3, 0, 3, 36, { name: "踩踏：威力+4", kind: "power", moveId: 23, value: 4 }),
+      tile(1004100240, -2, -1, 3, 36, { name: "踩踏：威力+4", kind: "power", moveId: 23, value: 4 }),
+      tile(1004100241, -1, -2, 8, 96, {
+        moveLevel: 2, name: "被攻擊時招式計量槽增加４", kind: "passive",
+        effect: { id: 12020404, triggers: [{ on: "hitByMove", do: [{ op: "gauge", n: 1, chance: 0.5 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1004100242, -3, -1, 4, 48, { moveLevel: 2, name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1004100243, -2, -2, 8, 96, {
+        moveLevel: 2, name: "守住：招式後招式計量槽增加９", kind: "passive", moveId: 182,
+        effect: {
+          id: 12020109,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 182, do: [{ op: "gauge", n: 1, chance: 1 }] }]
         },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1004100224,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "傷藥：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1004100225,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1004100226,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1004100227,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1004100228,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1004100229,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1004100230,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1004100231,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "幽靈屬性防守",
-        "kind": "passive",
-        "effect": {
-          "id": 24011401,
-          "notes": "可減輕受到幽靈屬性招式攻擊時的傷害：只影響我方受傷，未模擬。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到幽靈屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1004100232,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 5,
-        "orbs": 60,
-        "name": "畏縮無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1004100233,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "我盯～～～～～！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10418,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10418,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10418,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1004100234,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後物理增強Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 17072401,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1004100235,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "我盯～～～～～！：招式後附帶回復９",
-        "kind": "passive",
-        "moveId": 10418,
-        "effect": {
-          "id": 17042609,
-          "notes": "附帶回復狀態（持續回復 HP）不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1004100236,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "HP+40",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 40
-      },
-      {
-        "cell": 1004100237,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1004100238,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1004100239,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "踩踏：威力+4",
-        "kind": "power",
-        "moveId": 23,
-        "value": 4
-      },
-      {
-        "cell": 1004100240,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "踩踏：威力+4",
-        "kind": "power",
-        "moveId": 23,
-        "value": 4
-      },
-      {
-        "cell": 1004100241,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "被攻擊時招式計量槽增加４",
-        "kind": "passive",
-        "effect": {
-          "id": 12020404,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1004100242,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "防禦+10",
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1004100243,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "守住：招式後招式計量槽增加９",
-        "kind": "passive",
-        "moveId": 182,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 182,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1004100244,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "被攻擊時防禦提升９",
-        "kind": "passive",
-        "effect": {
-          "id": 18043209,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會提高自己的防禦１階段。"
-      },
-      {
-        "cell": 1004100245,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式後ＨＰ中回復Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 11010701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1004100246,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "累積對戰經驗並學習戰略之一般衝擊：威力+25",
-        "kind": "power",
-        "moveId": 122800,
-        "value": 25
-      },
-      {
-        "cell": 1004100247,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "累積對戰經驗並學習戰略之一般衝擊：威力+25",
-        "kind": "power",
-        "moveId": 122800,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1004100244, -1, -3, 10, 120, {
+        moveLevel: 3, name: "被攻擊時防禦提升９", kind: "passive",
+        effect: { id: 18043209, triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "self", stat: "def", n: 1 }] }] },
+        encoded: true, desc: "受到招式攻擊時，會提高自己的防禦１階段。"
+      }),
+      tile(1004100245, -3, -2, 10, 120, {
+        moveLevel: 3, name: "拍組招式後ＨＰ中回復Ｇ１", kind: "passive",
+        effect: { id: 11010701, triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true, desc: "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
+      }),
+      tile(1004100246, 0, -3, 5, 60, { moveLevel: 3, name: "累積對戰經驗並學習戰略之一般衝擊：威力+25", kind: "power", moveId: 122800, value: 25 }),
+      tile(1004100247, 0, 3, 5, 60, { moveLevel: 3, name: "累積對戰經驗並學習戰略之一般衝擊：威力+25", kind: "power", moveId: 122800, value: 25 })
     ],
     "luckyExclusive": [],
     "notes": [

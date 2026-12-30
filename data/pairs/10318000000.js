@@ -1,5 +1,6 @@
 /* 克拉韋爾＆狂歡浪舞鴨 — 來源：brybry 遊戲資料表（trainerId 10318000000，2026-12-14 取得，首次推出 2024-10-02）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10318000000",
     "releaseDate": "2024-10-02",
@@ -281,884 +282,197 @@
       "notes": "PassiveSkillChild：19052001 首次攻擊時變成下雨（首次使出寶可夢招式攻擊成功時，以 afterAttackHit＋first 表示）、18041804 上場時速度提升４、18050901 拍組招式瞄準要害１（拍組招式容易擊中要害，critStage +1）。"
     },
     "grid": [
-      {
-        "cell": 1031800000,
-        "x": -1, "y": 1, "z": 0,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031800001,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031800002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1031800003,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031800004,
-        "x": 1, "y": 0, "z": -1,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1031800005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1031800006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "拍組招式後附帶回復",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17045501,
-          "notes": "拍組招式後變成附帶回復狀態：附帶回復的持續 HP 效果不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1031800007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "攻擊時攻擊特攻下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18116209,
-          "triggers": [
+      tile(1031800000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031800001, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031800002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1031800003, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031800004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1031800005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1031800006, 0, -2, 7, 84, {
+        name: "拍組招式後附帶回復", moveLevel: 2, kind: "passive",
+        effect: { id: 17045501, notes: "拍組招式後變成附帶回復狀態：附帶回復的持續 HP 效果不影響輸出，未模擬。" }, encoded: false,
+        desc: "使出拍組招式後，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1031800007, 0, -4, 10, 120, {
+        name: "攻擊時攻擊特攻下降９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18116209,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1031800008,
-        "x": 1, "y": 3, "z": -4,
-        "name": "找到只屬於自己的寶物！：招式後速度提升４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 13180,
-        "effect": {
-          "id": 18046204,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13180,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 4
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1031800008, 1, -4, 10, 120, {
+        name: "找到只屬於自己的寶物！：招式後速度提升４", moveLevel: 5, kind: "passive", moveId: 13180,
+        effect: {
+          id: 18046204,
+          triggers: [{ on: "afterTrainer", moveId: 13180, do: [{ op: "stat", who: "self", stat: "spe", n: 4 }] }],
+          notes: "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的速度４階段。"
-      },
-      {
-        "cell": 1031800009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "招式成功時，會提高自己的速度４階段。"
+      }),
+      tile(1031800009, 0, 2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1031800010, 0, 4, 10, 120, {
+        name: "閃避強化：招式後速度提升Ｇ２", moveLevel: 4, kind: "passive", moveId: 19070,
+        effect: {
+          id: 18044102,
+          triggers: [{ on: "afterTrainer", moveId: 19070, do: [{ op: "stat", who: "allies", stat: "spe", n: 2 }] }],
+          notes: "這格掛在道具招式（閃避強化）上，道具招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1031800010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "閃避強化：招式後速度提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 19070,
-        "effect": {
-          "id": 18044102,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19070,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在道具招式（閃避強化）上，道具招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的速度２階段。"
+      }),
+      tile(1031800011, -1, 4, 10, 120, {
+        name: "訓練家出招後賦予物理增強(１)Ｇ９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17073709, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }] }],
+          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的速度２階段。"
-      },
-      {
-        "cell": 1031800011,
-        "x": -1, "y": -3, "z": 4,
-        "name": "訓練家出招後賦予物理增強(１)Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17073709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+        encoded: true, desc: "在訓練家使出招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1031800012, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031800013, 3, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031800014, 2, -2, 3, 36, { name: "流水旋舞：威力+2", kind: "power", moveId: 872, value: 2 }),
+      tile(1031800015, 1, -2, 3, 36, { name: "流水旋舞：威力+2", kind: "power", moveId: 872, value: 2 }),
+      tile(1031800016, 3, -3, 3, 36, { name: "流水旋舞：威力+2", moveLevel: 2, kind: "power", moveId: 872, value: 2 }),
+      tile(1031800017, 2, -3, 7, 84, {
+        name: "流水旋舞：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 872,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 872, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1031800012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031800013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031800014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "流水旋舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 872,
-        "value": 2
-      },
-      {
-        "cell": 1031800015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "流水旋舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 872,
-        "value": 2
-      },
-      {
-        "cell": 1031800016,
-        "x": 3, "y": 0, "z": -3,
-        "name": "流水旋舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 872,
-        "value": 2
-      },
-      {
-        "cell": 1031800017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "流水旋舞：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 872,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 872,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1031800018, 1, -3, 7, 84, {
+        name: "對手失敗時賦予物理增強(２)９", moveLevel: 2, kind: "passive",
+        effect: { id: 17065809, triggers: [{ on: "foeMiss", do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] }] },
+        encoded: true,
+        desc: "當對手使出以自己為對象的攻擊招式失敗時會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1031800019, 3, -4, 10, 120, {
+        name: "上場時攻擊提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045902, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊２階段。"
+      }),
+      tile(1031800020, 2, -4, 10, 120, {
+        name: "流水旋舞：招式後招式計量槽增加９", moveLevel: 3, kind: "passive", moveId: 872,
+        effect: {
+          id: 12020109, triggers: [{ on: "afterMove", requireHit: true, moveId: 872, do: [{ op: "gauge", n: 1 }] }],
+          notes: "等級 9 的「招式後招式計量槽增加」說明沒有寫機率，編成 100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1031800018,
-        "x": 1, "y": 2, "z": -3,
-        "name": "對手失敗時賦予物理增強(２)９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17065809,
-          "triggers": [
-            {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1031800021, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1031800022, -3, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1031800023, -2, 2, 3, 36, { name: "水流裂破森巴：威力+2", kind: "power", moveId: 6083, value: 2 }),
+      tile(1031800024, -1, 2, 3, 36, { name: "水流裂破森巴：威力+2", kind: "power", moveId: 6083, value: 2 }),
+      tile(1031800025, -3, 3, 8, 96, {
+        name: "下雨時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17041501, notes: "下雨時寶可夢每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1031800026, -2, 3, 9, 108, {
+        name: "下雨時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010102, gaugeAccel: [{ n: 2, cond: "rain" }],
+          notes: "下雨時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010102 也是 +50%）。"
         },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1031800019,
-        "x": 3, "y": 1, "z": -4,
-        "name": "上場時攻擊提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045902,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當天氣為下雨時，招式計量槽會累積得較快。"
+      }),
+      tile(1031800027, -1, 3, 7, 84, {
+        name: "下雨時威力提升２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13011602, power: [{ scope: "move", value: 0.2, cond: "rain" }],
+          notes: "等級 2 → 招式威力 +20%（官方效果資料 13011602）。需要下雨天氣。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1031800020,
-        "x": 2, "y": 2, "z": -4,
-        "name": "流水旋舞：招式後招式計量槽增加９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 872,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 872,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的「招式後招式計量槽增加」說明沒有寫機率，編成 100%。"
+        encoded: true, desc: "當天氣為下雨時，會提高招式的威力。"
+      }),
+      tile(1031800028, -3, 4, 10, 120, {
+        name: "首次拍組招式後下次不消耗計量槽Ｇ", moveLevel: 3, kind: "passive",
+        effect: { id: 17047201, triggers: [{ on: "afterSync", first: true, do: [{ op: "freeNext", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
+      }),
+      tile(1031800029, -2, 4, 10, 120, {
+        name: "速度提升時拍組招式威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16015805, power: [{ scope: "sync", value: 0.5, cond: { k: "selfStatUp", stat: "spe" } }],
+          notes: "等級 5 → 拍組招式威力 +50%（官方效果資料 16015805）。條件是自己的速度處於提高狀態。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1031800021,
-        "x": -2, "y": 1, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1031800022,
-        "x": -3, "y": 1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1031800023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "水流裂破森巴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6083,
-        "value": 2
-      },
-      {
-        "cell": 1031800024,
-        "x": -1, "y": -1, "z": 2,
-        "name": "水流裂破森巴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6083,
-        "value": 2
-      },
-      {
-        "cell": 1031800025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "下雨時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17041501,
-          "notes": "下雨時寶可夢每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。"
+        encoded: true, desc: "當自己的速度提高時，會提高拍組招式的威力。"
+      }),
+      tile(1031800030, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1031800031, 2, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031800032, 3, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031800033, 1, 2, 3, 36, { name: "流水旋舞：威力+2", kind: "power", moveId: 872, value: 2 }),
+      tile(1031800034, 2, 2, 3, 36, { name: "流水旋舞：威力+2", kind: "power", moveId: 872, value: 2 }),
+      tile(1031800035, 3, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1031800036, 1, 3, 8, 96, {
+        name: "閃避強化：招式後招式計量槽增加９", moveLevel: 2, kind: "passive", moveId: 19070,
+        effect: {
+          id: 12020109, triggers: [{ on: "afterTrainer", moveId: 19070, do: [{ op: "gauge", n: 1 }] }],
+          notes: "等級 9 的「招式後招式計量槽增加」說明沒有寫機率，編成 100%。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": false,
-        "desc": "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1031800026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "下雨時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010102,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "rain"
-            }
-          ],
-          "notes": "下雨時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12010102 也是 +50%）。"
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1031800037, 2, 3, 7, 84, {
+        name: "閃避強化：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 19070,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19070, do: [{ op: "restoreUse", moveId: 19070, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "當天氣為下雨時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1031800027,
-        "x": -1, "y": -2, "z": 3,
-        "name": "下雨時威力提升２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13011602,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "rain"
-            }
-          ],
-          "notes": "等級 2 → 招式威力 +20%（官方效果資料 13011602）。需要下雨天氣。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1031800038, 3, 3, 7, 84, {
+        name: "首次拍組招式後下次效果絕佳威力提升", moveLevel: 2, kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1031800039, 1, 4, 10, 120, {
+        name: "上場時防禦下降Ｇ２", moveLevel: 3, kind: "passive",
+        effect: { id: 18051102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "def", n: -2 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的防禦２階段。"
+      }),
+      tile(1031800040, 2, 4, 5, 60, { name: "有時嚴格的學院校長之流水旋舞：威力+25", moveLevel: 3, kind: "power", moveId: 106000, value: 25 }),
+      tile(1031800041, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1031800042, -2, -1, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1031800043, -3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1031800044, -1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1031800045, -2, -2, 3, 36, { name: "水流裂破森巴：威力+2", kind: "power", moveId: 6083, value: 2 }),
+      tile(1031800046, -3, -2, 3, 36, { name: "水流裂破森巴：威力+2", kind: "power", moveId: 6083, value: 2 }),
+      tile(1031800047, -1, -3, 3, 36, { name: "水流裂破森巴：威力+2", moveLevel: 2, kind: "power", moveId: 6083, value: 2 }),
+      tile(1031800048, -2, -3, 7, 84, {
+        name: "找到只屬於自己的寶物！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 13180,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 13180, do: [{ op: "restoreUse", moveId: 13180, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "當天氣為下雨時，會提高招式的威力。"
-      },
-      {
-        "cell": 1031800028,
-        "x": -3, "y": -1, "z": 4,
-        "name": "首次拍組招式後下次不消耗計量槽Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17047201,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1031800029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "速度提升時拍組招式威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16015805,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spe"
-              }
-            }
-          ],
-          "notes": "等級 5 → 拍組招式威力 +50%（官方效果資料 16015805）。條件是自己的速度處於提高狀態。"
-        },
-        "encoded": true,
-        "desc": "當自己的速度提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1031800030,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1031800031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031800032,
-        "x": 3, "y": -4, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031800033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "流水旋舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 872,
-        "value": 2
-      },
-      {
-        "cell": 1031800034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "流水旋舞：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 872,
-        "value": 2
-      },
-      {
-        "cell": 1031800035,
-        "x": 3, "y": -5, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1031800036,
-        "x": 1, "y": -4, "z": 3,
-        "name": "閃避強化：招式後招式計量槽增加９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19070,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19070,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的「招式後招式計量槽增加」說明沒有寫機率，編成 100%。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1031800037,
-        "x": 2, "y": -5, "z": 3,
-        "name": "閃避強化：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19070,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19070,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19070,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1031800038,
-        "x": 3, "y": -6, "z": 3,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1031800039,
-        "x": 1, "y": -5, "z": 4,
-        "name": "上場時防禦下降Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18051102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的防禦２階段。"
-      },
-      {
-        "cell": 1031800040,
-        "x": 2, "y": -6, "z": 4,
-        "name": "有時嚴格的學院校長之流水旋舞：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106000,
-        "value": 25
-      },
-      {
-        "cell": 1031800041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1031800042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1031800043,
-        "x": -3, "y": 4, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1031800044,
-        "x": -1, "y": 3, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1031800045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "水流裂破森巴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6083,
-        "value": 2
-      },
-      {
-        "cell": 1031800046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "水流裂破森巴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6083,
-        "value": 2
-      },
-      {
-        "cell": 1031800047,
-        "x": -1, "y": 4, "z": -3,
-        "name": "水流裂破森巴：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6083,
-        "value": 2
-      },
-      {
-        "cell": 1031800048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "找到只屬於自己的寶物！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 13180,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13180,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13180,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1031800049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1031800050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "首次ＨＰ減半時下次傷害防禦",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17045001,
-          "notes": "首次 HP 剩下一半以下時變成下次傷害防禦狀態：引擎不計我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1031800051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "有時嚴格的學院校長之流水旋舞：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106000,
-        "value": 25
-      },
-      {
-        "cell": 1031800052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "有時嚴格的學院校長之流水旋舞：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106000,
-        "value": 25
-      },
-      {
-        "cell": 1031800053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "有時嚴格的學院校長之流水旋舞：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106000,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1031800049, -3, -3, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1031800050, -1, -4, 10, 120, {
+        name: "首次ＨＰ減半時下次傷害防禦", moveLevel: 3, kind: "passive",
+        effect: { id: 17045001, notes: "首次 HP 剩下一半以下時變成下次傷害防禦狀態：引擎不計我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1031800051, -2, -4, 5, 60, { name: "有時嚴格的學院校長之流水旋舞：威力+25", moveLevel: 3, kind: "power", moveId: 106000, value: 25 }),
+      tile(1031800052, 0, -3, 5, 60, { name: "有時嚴格的學院校長之流水旋舞：威力+25", moveLevel: 3, kind: "power", moveId: 106000, value: 25 }),
+      tile(1031800053, 0, 3, 5, 60, { name: "有時嚴格的學院校長之流水旋舞：威力+25", moveLevel: 3, kind: "power", moveId: 106000, value: 25 })
     ],
     "luckyExclusive": [
       {

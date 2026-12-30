@@ -1,5 +1,6 @@
 /* 波琵（2025新春）＆大鋼蛇 — 來源：brybry 遊戲資料表（trainerId 10303400000，2026-12-14 取得，首次推出 2025-01-05）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10303400000",
     "releaseDate": "2025-01-05",
@@ -353,883 +354,202 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1030340000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1030340001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030340002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1030340003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030340004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1030340005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1030340006,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030340007,
-        "x": 3, "y": -1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1030340008,
-        "x": 2, "y": 0, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵尾：威力+3",
-        "kind": "power",
-        "moveId": 231,
-        "value": 3
-      },
-      {
-        "cell": 1030340009,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵尾：威力+3",
-        "kind": "power",
-        "moveId": 231,
-        "value": 3
-      },
-      {
-        "cell": 1030340010,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鐵尾：命中率+15",
-        "kind": "accuracy",
-        "moveId": 231,
-        "value": 15
-      },
-      {
-        "cell": 1030340011,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鐵尾：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 231,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1030340000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1030340001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030340002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1030340003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030340004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1030340005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1030340006, 2, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030340007, 3, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1030340008, 2, -2, 3, 36, { name: "鐵尾：威力+3", kind: "power", moveId: 231, value: 3 }),
+      tile(1030340009, 1, -2, 3, 36, { name: "鐵尾：威力+3", kind: "power", moveId: 231, value: 3 }),
+      tile(1030340010, 1, -3, 7, 84, { moveLevel: 2, name: "鐵尾：命中率+15", kind: "accuracy", moveId: 231, value: 15 }),
+      tile(1030340011, 2, -3, 7, 84, {
+        moveLevel: 2, name: "鐵尾：招式後招式計量槽增加３", kind: "passive", moveId: 231,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 231, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1030340012, 3, -3, 8, 96, {
+        moveLevel: 2, name: "攻擊提升時拍組招式威力提升３", kind: "passive",
+        effect: {
+          id: 16014803, power: [{ scope: "sync", value: 0.3, cond: { k: "selfStatUp", stat: "atk" } }],
+          notes: "等級 3 → 拍組招式威力 +30%（官方效果資料 16014803）；條件是自己的攻擊處於提高狀態。"
+        },
+        encoded: true, desc: "當自己的攻擊提高時，會提高拍組招式的威力。"
+      }),
+      tile(1030340013, 2, -4, 10, 120, {
+        moveLevel: 3, name: "攻擊時能力下降９", kind: "passive",
+        effect: {
+          id: 18041609,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 231,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1030340012,
-        "x": 3, "y": 0, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "攻擊提升時拍組招式威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 16014803,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ],
-          "notes": "等級 3 → 拍組招式威力 +30%（官方效果資料 16014803）；條件是自己的攻擊處於提高狀態。"
+        encoded: true,
+        desc: "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1030340014, 3, -4, 10, 120, {
+        moveLevel: 3, name: "攻擊提升時威力提升５", kind: "passive",
+        effect: {
+          id: 13018305, power: [{ scope: "move", value: 0.5, cond: { k: "selfStatUp", stat: "atk" } }],
+          notes: "等級 5 → 招式威力 +50%（官方效果資料 13018305）；條件是自己的攻擊處於提高狀態。"
         },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1030340013,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊時能力下降９",
-        "kind": "passive",
-        "effect": {
-          "id": 18041609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "當自己的攻擊提高時，會提高招式的威力。"
+      }),
+      tile(1030340015, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1030340016, -2, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1030340017, -1, 3, 3, 36, { name: "金剛之鐵頭：威力+2", kind: "power", moveId: 6099, value: 2 }),
+      tile(1030340018, -3, 4, 3, 36, { name: "金剛之鐵頭：威力+2", kind: "power", moveId: 6099, value: 2 }),
+      tile(1030340019, -2, 4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1030340020, -1, 4, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030340021, -3, 5, 4, 48, { moveLevel: 2, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1030340022, -2, 5, 9, 108, {
+        moveLevel: 2, name: "鋼鐵領域時招式計量槽加速２", kind: "passive",
+        effect: {
+          id: 12011302, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "steel" } }],
+          notes: "鋼鐵領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（沿用其他拍組對同類被動的編碼：加速值 = 等級）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1030340014,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊提升時威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 13018305,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ],
-          "notes": "等級 5 → 招式威力 +50%（官方效果資料 13018305）；條件是自己的攻擊處於提高狀態。"
+        encoded: true, desc: "當領域為鋼鐵領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1030340023, -1, 5, 8, 96, {
+        moveLevel: 2, name: "鋼鐵領域時ＨＰ回復１", kind: "passive",
+        effect: { id: 17060801, notes: "鋼鐵領域時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當領域為鋼鐵領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1030340024, -3, 6, 10, 120, {
+        moveLevel: 3, name: "鋼鐵領域時拍組招式威力提升９", kind: "passive",
+        effect: {
+          id: 16014309, power: [{ scope: "sync", value: 0.9, cond: { k: "zone", type: "steel" } }],
+          notes: "階級 9 × 10% = +90%（官方效果資料 16014309）。"
         },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高招式的威力。"
-      },
-      {
-        "cell": 1030340015,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1030340016,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1030340017,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "金剛之鐵頭：威力+2",
-        "kind": "power",
-        "moveId": 6099,
-        "value": 2
-      },
-      {
-        "cell": 1030340018,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "金剛之鐵頭：威力+2",
-        "kind": "power",
-        "moveId": 6099,
-        "value": 2
-      },
-      {
-        "cell": 1030340019,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1030340020,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030340021,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1030340022,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "鋼鐵領域時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12011302,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "steel"
-              }
-            }
-          ],
-          "notes": "鋼鐵領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（沿用其他拍組對同類被動的編碼：加速值 = 等級）。"
+        encoded: true, desc: "當領域為鋼鐵領域時，會提高拍組招式的威力。"
+      }),
+      tile(1030340025, -2, 6, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後計數加速１", kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1030340026, 1, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030340027, 2, 1, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1030340028, 1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1030340029, 3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1030340030, 2, 2, 3, 36, { name: "金剛之鐵頭：威力+2", kind: "power", moveId: 6099, value: 2 }),
+      tile(1030340031, 1, 3, 3, 36, { name: "金剛之鐵頭：威力+2", kind: "power", moveId: 6099, value: 2 }),
+      tile(1030340032, 3, 2, 3, 36, { moveLevel: 2, name: "金剛之鐵頭：威力+2", kind: "power", moveId: 6099, value: 2 }),
+      tile(1030340033, 2, 3, 7, 84, {
+        moveLevel: 2, name: "金剛之鐵頭：招式後招式計量槽增加３", kind: "passive", moveId: 6099,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6099, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當領域為鋼鐵領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1030340023,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "鋼鐵領域時ＨＰ回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 17060801,
-          "notes": "鋼鐵領域時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1030340034, 1, 4, 7, 84, {
+        moveLevel: 2, name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1030340035, 3, 3, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後樹果次數回復１", kind: "passive",
+        effect: {
+          id: 13061701, triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 18500, n: 1 }] }],
+          notes: "「有樹果效果的招式」是文柚果（唯一的道具類招式），回復其使用次數 1 次。"
         },
-        "encoded": false,
-        "desc": "當領域為鋼鐵領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1030340024,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "鋼鐵領域時拍組招式威力提升９",
-        "kind": "passive",
-        "effect": {
-          "id": 16014309,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "zone",
-                "type": "steel"
-              }
-            }
-          ],
-          "notes": "階級 9 × 10% = +90%（官方效果資料 16014309）。"
+        encoded: true, desc: "首次使出拍組招式時，會幫自己有樹果效果的招式的使用次數回復１次。"
+      }),
+      tile(1030340036, 2, 4, 10, 120, {
+        moveLevel: 3, name: "必中化", kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1030340037, -2, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1030340038, -3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1030340039, -2, 0, 3, 36, { name: "鐵尾：威力+3", kind: "power", moveId: 231, value: 3 }),
+      tile(1030340040, -1, -1, 3, 36, { name: "鐵尾：威力+3", kind: "power", moveId: 231, value: 3 }),
+      tile(1030340041, -3, 0, 4, 48, { moveLevel: 2, name: "HP+20", kind: "stat", stat: "hp", value: 20 }),
+      tile(1030340042, -2, -1, 7, 84, {
+        moveLevel: 2, name: "鐵尾：下降機率提升３", kind: "passive", moveId: 231,
+        effect: {
+          id: 22010303, statDropChanceMultiplier: 4,
+          notes: "下降機率提升３：依官方效果資料 22010303，成功率變成 4 倍。只提高鐵尾本身的追加效果：鐵尾的防禦−1 30% → 100%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當領域為鋼鐵領域時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1030340025,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1030340043, -1, -2, 7, 84, {
+        moveLevel: 2, name: "硬梆梆的～！：我方中招後下次效果絕佳威力↑９", kind: "passive", moveId: 13034,
+        effect: {
+          id: 17078909, triggers: [{ on: "afterTrainer", moveId: 13034, do: [{ op: "seNext", who: "allyTarget" }] }],
+          notes: "階級 9 = 必定發動。對象是受到「硬梆梆的～！」效果影響的我方拍組（allyTarget）；訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1030340026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030340027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "沙暴無效",
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會讓受到該招式效果影響的我方拍組變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1030340044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "硬梆梆的～！：我方中招後攻擊↑２", kind: "passive", moveId: 13034,
+        effect: {
+          id: 18120102,
+          triggers: [{ on: "afterTrainer", moveId: 13034, do: [{ op: "stat", who: "allyTarget", stat: "atk", n: 2 }] }],
+          notes: "提高受到「硬梆梆的～！」效果影響的我方拍組的攻擊 2 階（allyTarget）；訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1030340028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1030340029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1030340030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "金剛之鐵頭：威力+2",
-        "kind": "power",
-        "moveId": 6099,
-        "value": 2
-      },
-      {
-        "cell": 1030340031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "金剛之鐵頭：威力+2",
-        "kind": "power",
-        "moveId": 6099,
-        "value": 2
-      },
-      {
-        "cell": 1030340032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "金剛之鐵頭：威力+2",
-        "kind": "power",
-        "moveId": 6099,
-        "value": 2
-      },
-      {
-        "cell": 1030340033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "金剛之鐵頭：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 6099,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6099,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的攻擊２階段。"
+      }),
+      tile(1030340045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "妨害機率提升１", kind: "passive",
+        effect: {
+          id: 22010201, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：金剛之鐵頭的畏縮 30% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1030340034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除異常狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1030340046, 0, 3, 5, 60, { moveLevel: 3, name: "金閃閃又硬梆梆之鋼之衝擊：威力+25", kind: "power", moveId: 64600, value: 25 }),
+      tile(1030340047, 0, -3, 5, 60, { moveLevel: 3, name: "金閃閃又硬梆梆之鋼之衝擊：威力+25", kind: "power", moveId: 64600, value: 25 }),
+      tile(1800102792, -4, 2, 0, 5, { name: "金閃閃又硬梆梆之鋼之衝擊：威力+30", kind: "power", moveId: 64600, value: 30 }),
+      tile(1800102793, -4, 3, 0, 5, { name: "金閃閃又硬梆梆之鋼之衝擊：威力+30", kind: "power", moveId: 64600, value: 30 }),
+      tile(1800102794, -4, 4, 0, 5, { name: "金閃閃又硬梆梆之鋼之衝擊：威力+30", kind: "power", moveId: 64600, value: 30 }),
+      tile(1030340051, 0, 2, 4, 48, { moveLevel: 2, name: "攻擊+20", kind: "stat", stat: "atk", value: 20 }),
+      tile(1030340052, 0, 4, 10, 120, {
+        moveLevel: 4, name: "上場時物理增強Ｇ２", kind: "passive",
+        effect: { id: 17100102, triggers: [{ on: "battleStart", do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的下次物理招式威力增強２階段。"
+      }),
+      tile(1030340053, 0, 5, 10, 120, {
+        moveLevel: 5, name: "首次樹果次數為０時計數加速２", kind: "passive",
+        effect: {
+          id: 15013302, triggers: [{ on: "firstDepleteMove", moveId: 18500, do: [{ op: "syncCd", n: -2 }] }],
+          notes: "「有樹果效果的招式」＝文柚果；它的使用次數首次變成 0 時（使用它或「攻擊時消耗樹果次數」都算）發動。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1030340035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後樹果次數回復１",
-        "kind": "passive",
-        "effect": {
-          "id": 13061701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 18500,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「有樹果效果的招式」是文柚果（唯一的道具類招式），回復其使用次數 1 次。"
+        encoded: true,
+        desc: "當自己有樹果效果的招式的使用次數首次變成０時，會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1030340054, 0, -2, 4, 48, { moveLevel: 2, name: "速度+20", kind: "stat", stat: "spe", value: 20 }),
+      tile(1030340055, -1, -3, 10, 120, {
+        moveLevel: 4, name: "首次攻擊時變成鋼鐵領域", kind: "passive",
+        effect: { id: 19075001, triggers: [{ on: "afterAttackHit", first: true, do: [{ op: "zone", type: "steel", ex: false }] }] },
+        encoded: true,
+        desc: "首次使出招式攻擊成功時，會將領域變成鋼鐵領域。（鋼鐵領域會提高鋼屬性的攻擊的威力。）"
+      }),
+      tile(1030340056, 1, -4, 10, 120, {
+        moveLevel: 5, name: "攻擊時防禦下降２階段９", kind: "passive",
+        effect: {
+          id: 18100509,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -2 }] }],
+          notes: "階級 9 = 必定發動。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己有樹果效果的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1030340036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "必中化",
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1030340037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1030340038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1030340039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵尾：威力+3",
-        "kind": "power",
-        "moveId": 231,
-        "value": 3
-      },
-      {
-        "cell": 1030340040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵尾：威力+3",
-        "kind": "power",
-        "moveId": 231,
-        "value": 3
-      },
-      {
-        "cell": 1030340041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "HP+20",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1030340042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鐵尾：下降機率提升３",
-        "kind": "passive",
-        "moveId": 231,
-        "effect": {
-          "id": 22010303,
-          "statDropChanceMultiplier": 4,
-          "notes": "下降機率提升３：依官方效果資料 22010303，成功率變成 4 倍。只提高鐵尾本身的追加效果：鐵尾的防禦−1 30% → 100%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1030340043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "硬梆梆的～！：我方中招後下次效果絕佳威力↑９",
-        "kind": "passive",
-        "moveId": 13034,
-        "effect": {
-          "id": 17078909,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13034,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "allyTarget"
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 = 必定發動。對象是受到「硬梆梆的～！」效果影響的我方拍組（allyTarget）；訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會讓受到該招式效果影響的我方拍組變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1030340044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "硬梆梆的～！：我方中招後攻擊↑２",
-        "kind": "passive",
-        "moveId": 13034,
-        "effect": {
-          "id": 18120102,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13034,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allyTarget",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "提高受到「硬梆梆的～！」效果影響的我方拍組的攻擊 2 階（allyTarget）；訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的攻擊２階段。"
-      },
-      {
-        "cell": 1030340045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "妨害機率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 22010201,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：金剛之鐵頭的畏縮 30% → 60%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1030340046,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "金閃閃又硬梆梆之鋼之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 64600,
-        "value": 25
-      },
-      {
-        "cell": 1030340047,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "金閃閃又硬梆梆之鋼之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 64600,
-        "value": 25
-      },
-      {
-        "cell": 1800102792,
-        "x": -4, "y": 2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "name": "金閃閃又硬梆梆之鋼之衝擊：威力+30",
-        "kind": "power",
-        "moveId": 64600,
-        "value": 30
-      },
-      {
-        "cell": 1800102793,
-        "x": -4, "y": 1, "z": 3,
-        "energy": 0,
-        "orbs": 5,
-        "name": "金閃閃又硬梆梆之鋼之衝擊：威力+30",
-        "kind": "power",
-        "moveId": 64600,
-        "value": 30
-      },
-      {
-        "cell": 1800102794,
-        "x": -4, "y": 0, "z": 4,
-        "energy": 0,
-        "orbs": 5,
-        "name": "金閃閃又硬梆梆之鋼之衝擊：威力+30",
-        "kind": "power",
-        "moveId": 64600,
-        "value": 30
-      },
-      {
-        "cell": 1030340051,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "攻擊+20",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20
-      },
-      {
-        "cell": 1030340052,
-        "x": 0, "y": -4, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "name": "上場時物理增強Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 17100102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1030340053,
-        "x": 0, "y": -5, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "name": "首次樹果次數為０時計數加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 15013302,
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 18500,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "「有樹果效果的招式」＝文柚果；它的使用次數首次變成 0 時（使用它或「攻擊時消耗樹果次數」都算）發動。"
-        },
-        "encoded": true,
-        "desc": "當自己有樹果效果的招式的使用次數首次變成０時，會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1030340054,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "速度+20",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20
-      },
-      {
-        "cell": 1030340055,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "name": "首次攻擊時變成鋼鐵領域",
-        "kind": "passive",
-        "effect": {
-          "id": 19075001,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "steel",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出招式攻擊成功時，會將領域變成鋼鐵領域。（鋼鐵領域會提高鋼屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1030340056,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "name": "攻擊時防禦下降２階段９",
-        "kind": "passive",
-        "effect": {
-          "id": 18100509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 = 必定發動。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦２階段。"
-      }
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦２階段。"
+      })
     ],
     "luckyExclusive": [
       {

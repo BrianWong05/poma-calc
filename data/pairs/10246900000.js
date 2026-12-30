@@ -1,5 +1,6 @@
 /* 彼特（冠軍）＆急凍鳥 — 來源：brybry 遊戲資料表（trainerId 10246900000，2026-12-13 取得，首次推出 2023-03-04）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10246900000",
     "releaseDate": "2023-03-04",
@@ -293,904 +294,148 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1024690000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024690001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1024690002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024690003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1024690004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024690005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024690006,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024690007,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024690008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024690009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024690010,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 821,
-        "value": 2,
-        "name": "冰冷視線：威力+2"
-      },
-      {
-        "cell": 1024690011,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 821,
-        "value": 2,
-        "name": "冰冷視線：威力+2"
-      },
-      {
-        "cell": 1024690012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 821,
-        "value": 2,
-        "name": "冰冷視線：威力+2"
-      },
-      {
-        "cell": 1024690013,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 821,
-        "kind": "passive",
-        "name": "冰冷視線：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+      tile(1024690000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024690001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1024690002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024690003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1024690004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024690005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024690006, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024690007, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024690008, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024690009, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024690010, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 821, value: 2, name: "冰冷視線：威力+2" }),
+      tile(1024690011, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 821, value: 2, name: "冰冷視線：威力+2" }),
+      tile(1024690012, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 821, value: 2, name: "冰冷視線：威力+2" }),
+      tile(1024690013, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 821, kind: "passive", name: "冰冷視線：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 821, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024690014, 1, -5, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後下次效果絕佳威力↑Ｇ",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "allies" }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓我方全體拍組變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1024690015, 3, -6, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "異常機率提升２",
+        effect: {
+          statusChanceMultiplier: 3, statusFamily: "abnormal",
+          notes: "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰冷視線的冰凍 10% → 30%、冰冷視線・脅的冰凍 10% → 30%。依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1024690016, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時下次計量槽消耗０",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "freeNext", who: "self" }] }] }, encoded: true,
+        desc: "上場時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1024690017, -2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 93, value: 4, name: "念力：威力+4" }),
+      tile(1024690018, -3, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 93, value: 4, name: "念力：威力+4" }),
+      tile(1024690019, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024690020, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 93, value: 4, name: "念力：威力+4" }),
+      tile(1024690021, -3, 4, 8, 96, {
+        moveLevel: 2, moveId: 821, kind: "passive", name: "冰冷視線：攻擊混亂中的對手時招式計量槽２↑９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 821, if: "targetConfused", do: [{ op: "gauge", n: 2 }] }],
+          notes: "「對手陷入混亂狀態」在招式命中之後才判定。"
+        },
+        encoded: true, desc: "當對手陷入混亂狀態且使出招式攻擊成功時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1024690022, -1, 3, 7, 84, {
+        moveLevel: 2, moveId: 93, kind: "passive", name: "念力：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 93, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024690023, -2, 4, 7, 84, {
+        moveLevel: 2, moveId: 93, kind: "passive", name: "念力：妨害機率提升９",
+        effect: { moveId: 93, statusChanceMultiplier: 10, statusFamily: "interference", notes: "依官方效果資料 22010209，成功率變成 10 倍。" },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1024690024, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後計數加速１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1024690025, -1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊混亂中的對手時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當對手陷入混亂狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
+      }),
+      tile(1024690026, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024690027, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024690028, 1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 93, value: 4, name: "念力：威力+4" }),
+      tile(1024690029, 3, 1, 5, 60, { moveLevel: 1, kind: "passive", name: "冰凍無效", effect: { immune: ["freeze"] }, encoded: true, desc: "不會陷入冰凍狀態。" }),
+      tile(1024690030, 2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024690031, 1, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1024690032, 3, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 821, value: 2, name: "冰冷視線：威力+2" }),
+      tile(1024690033, 2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1024690034, 1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後ＨＰ中回復２",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1024690035, 3, 3, 4, 48, { moveLevel: 2, kind: "stat", stat: "def", value: 10, name: "防禦+10" }),
+      tile(1024690036, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時擊中要害率提升Ｇ１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1024690037, -2, 0, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1024690038, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024690039, -3, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024690040, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6012, value: 2, name: "冰冷視線・脅：威力+2" }),
+      tile(1024690041, -1, -2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6012, value: 2, name: "冰冷視線・脅：威力+2" }),
+      tile(1024690042, -3, -1, 3, 36, { moveLevel: 2, kind: "power", moveId: 6012, value: 2, name: "冰冷視線・脅：威力+2" }),
+      tile(1024690043, -2, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "被攻擊時速度提升２階段３",
+        effect: { triggers: [{ on: "hitByMove", do: [{ op: "stat", who: "self", stat: "spe", n: 2, chance: 0.4 }] }] },
+        encoded: true, desc: "受到招式攻擊時，有４０％的機率會提高自己的速度２階段。"
+      }),
+      tile(1024690044, -1, -3, 8, 96, {
+        moveLevel: 3, moveId: 6012, kind: "passive", name: "冰冷視線・脅：招式後特防提升Ｇ１",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6012, do: [{ op: "stat", who: "allies", stat: "spd", n: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的特防１階段。"
+      }),
+      tile(1024690045, -3, -2, 8, 96, {
+        moveLevel: 3, moveId: 6012, kind: "passive", name: "冰冷視線・脅：招式後防禦提升Ｇ１",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6012, do: [{ op: "stat", who: "allies", stat: "def", n: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的防禦１階段。"
+      }),
+      tile(1024690046, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 95100, value: 25, name: "絕不錯失奪勝良機之冰冷視線：威力+25" }),
+      tile(1024690047, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 95100, value: 25, name: "絕不錯失奪勝良機之冰冷視線：威力+25" }),
+      tile(1024690048, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "首次攻擊時變成精神場地＆精神場地時間延長５",
+        effect: {
+          extends: [{ field: "terrain", key: "psychic", sec: 50 }],
+          triggers: [{ on: "afterAttackHit", first: true, do: [{ op: "terrain", type: "psychic", ex: false }] }]
+        },
+        encoded: true,
+        desc: "首次使出招式攻擊成功時，會將場地變成精神場地。場地變成精神場地的瞬間在場上時，會延長精神場地的持續時間。"
+      }),
+      tile(1024690049, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "招式後賦予物理／特殊增強(１)Ｇ９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 821,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterMoveOrTrainer", requireHit: true,
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024690014,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後下次效果絕佳威力↑Ｇ",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方全體拍組變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1024690015,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "異常機率提升２",
-        "effect": {
-          "statusChanceMultiplier": 3,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升２：依官方效果資料 22010102，成功率變成 3 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：冰冷視線的冰凍 10% → 30%、冰冷視線・脅的冰凍 10% → 30%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1024690016,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時下次計量槽消耗０",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1024690017,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4,
-        "name": "念力：威力+4"
-      },
-      {
-        "cell": 1024690018,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4,
-        "name": "念力：威力+4"
-      },
-      {
-        "cell": 1024690019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024690020,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4,
-        "name": "念力：威力+4"
-      },
-      {
-        "cell": 1024690021,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 821,
-        "kind": "passive",
-        "name": "冰冷視線：攻擊混亂中的對手時招式計量槽２↑９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 821,
-              "if": "targetConfused",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "「對手陷入混亂狀態」在招式命中之後才判定。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1024690022,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 93,
-        "kind": "passive",
-        "name": "念力：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 93,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024690023,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 93,
-        "kind": "passive",
-        "name": "念力：妨害機率提升９",
-        "effect": {
-          "moveId": 93,
-          "statusChanceMultiplier": 10,
-          "statusFamily": "interference",
-          "notes": "依官方效果資料 22010209，成功率變成 10 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1024690024,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1024690025,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊混亂中的對手時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當對手陷入混亂狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1024690026,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024690027,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024690028,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4,
-        "name": "念力：威力+4"
-      },
-      {
-        "cell": 1024690029,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "冰凍無效",
-        "effect": {
-          "immune": [
-            "freeze"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入冰凍狀態。"
-      },
-      {
-        "cell": 1024690030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024690031,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1024690032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 821,
-        "value": 2,
-        "name": "冰冷視線：威力+2"
-      },
-      {
-        "cell": 1024690033,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1024690034,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後ＨＰ中回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1024690035,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10,
-        "name": "防禦+10"
-      },
-      {
-        "cell": 1024690036,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時擊中要害率提升Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1024690037,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1024690038,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024690039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024690040,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6012,
-        "value": 2,
-        "name": "冰冷視線・脅：威力+2"
-      },
-      {
-        "cell": 1024690041,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6012,
-        "value": 2,
-        "name": "冰冷視線・脅：威力+2"
-      },
-      {
-        "cell": 1024690042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6012,
-        "value": 2,
-        "name": "冰冷視線・脅：威力+2"
-      },
-      {
-        "cell": 1024690043,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "被攻擊時速度提升２階段３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 2,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有４０％的機率會提高自己的速度２階段。"
-      },
-      {
-        "cell": 1024690044,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "moveId": 6012,
-        "kind": "passive",
-        "name": "冰冷視線・脅：招式後特防提升Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6012,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的特防１階段。"
-      },
-      {
-        "cell": 1024690045,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 3,
-        "moveId": 6012,
-        "kind": "passive",
-        "name": "冰冷視線・脅：招式後防禦提升Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6012,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的防禦１階段。"
-      },
-      {
-        "cell": 1024690046,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 95100,
-        "value": 25,
-        "name": "絕不錯失奪勝良機之冰冷視線：威力+25"
-      },
-      {
-        "cell": 1024690047,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 95100,
-        "value": 25,
-        "name": "絕不錯失奪勝良機之冰冷視線：威力+25"
-      },
-      {
-        "cell": 1024690048,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次攻擊時變成精神場地＆精神場地時間延長５",
-        "effect": {
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "psychic",
-              "sec": 50
-            }
-          ],
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "first": true,
-              "do": [
-                {
-                  "op": "terrain",
-                  "type": "psychic",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出招式攻擊成功時，會將場地變成精神場地。場地變成精神場地的瞬間在場上時，會延長精神場地的持續時間。"
-      },
-      {
-        "cell": 1024690049,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "招式後賦予物理／特殊增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      }
+        encoded: true,
+        desc: "招式成功時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      })
     ],
     "luckyExclusive": [
       {

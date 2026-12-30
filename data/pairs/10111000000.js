@@ -1,5 +1,6 @@
 /* 阿渡＆快龍 — 來源：brybry 遊戲資料表（trainerId 10111000000，2026-12-14 取得，首次推出 2019-12-26）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10111000000",
     "releaseDate": "2019-12-26",
@@ -231,973 +232,202 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速１、16013305 特攻提升時拍組招式威力提升５（等級 5 → 拍組招式威力 +50%，官方效果資料 16013305）。"
     },
     "grid": [
-      {
-        "cell": 1011100000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011100001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1011100002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011100003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011100004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011100005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011100006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011100007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1011100008,
-        "x": 3, "y": 1, "z": -4,
-        "name": "破壞光線：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 63,
-        "value": 3
-      },
-      {
-        "cell": 1011100009,
-        "x": 1, "y": 2, "z": -3,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011100010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "解除異常狀態",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+      tile(1011100000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011100001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1011100002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011100003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011100004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011100005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011100006, 1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011100007, 2, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1011100008, 3, -4, 4, 48, { name: "破壞光線：威力+3", kind: "power", moveId: 63, value: 3 }),
+      tile(1011100009, 1, -3, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011100010, 2, -4, 5, 60, {
+        name: "解除異常狀態", kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1011100011, 3, -5, 4, 48, { name: "破壞光線：威力+3", kind: "power", moveId: 63, value: 3 }),
+      tile(1011100012, 1, -4, 2, 24, { name: "特攻+5", moveLevel: 2, kind: "stat", stat: "spa", value: 5 }),
+      tile(1011100013, 2, -5, 6, 72, {
+        name: "破壞光線：招式後招式計量槽增加4", moveLevel: 2, kind: "passive", moveId: 63,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 63, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1011100011,
-        "x": 3, "y": 2, "z": -5,
-        "name": "破壞光線：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 63,
-        "value": 3
-      },
-      {
-        "cell": 1011100012,
-        "x": 1, "y": 3, "z": -4,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011100013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "破壞光線：招式後招式計量槽增加4",
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 63,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 63,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011100014, 3, -6, 7, 84, {
+        name: "被攻擊時招式計量槽增加3", moveLevel: 2, kind: "passive",
+        effect: { triggers: [{ on: "hitByMove", do: [{ op: "gauge", n: 1, chance: 0.4 }] }] }, encoded: true,
+        desc: "受到招式攻擊時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011100015, 1, -5, 10, 120, { name: "破壞光線：命中率+10", moveLevel: 3, kind: "accuracy", moveId: 63, value: 10 }),
+      tile(1011100016, 2, -6, 5, 60, { name: "天下第一強之逆鱗：威力+25", moveLevel: 3, kind: "power", moveId: 77200, value: 25 }),
+      tile(1011100017, -1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011100018, -2, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011100019, -3, 4, 3, 36, { name: "龍爪：威力+4", kind: "power", moveId: 337, value: 4 }),
+      tile(1011100020, -1, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1011100021, -2, 4, 6, 72, {
+        name: "龍爪：招式後招式計量槽增加3", kind: "passive", moveId: 337,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 337, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011100014,
-        "x": 3, "y": 3, "z": -6,
-        "name": "被攻擊時招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011100022, -3, 5, 3, 36, { name: "龍爪：威力+4", kind: "power", moveId: 337, value: 4 }),
+      tile(1011100023, -1, 4, 3, 36, { name: "龍爪：威力+4", moveLevel: 2, kind: "power", moveId: 337, value: 4 }),
+      tile(1011100024, -2, 5, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1011100025, -3, 6, 7, 84, {
+        name: "龍爪：攻擊時攻擊提升２", moveLevel: 2, kind: "passive", moveId: 337,
+        effect: {
+          id: 18040602,
+          triggers: [{ on: "afterAttackHit", moveId: 337, do: [{ op: "stat", who: "self", stat: "atk", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有３０％的機率會提高自己的攻擊１階段。"
+      }),
+      tile(1011100026, -1, 5, 10, 120, {
+        name: "上場時下次必中要害", moveLevel: 3, kind: "passive",
+        effect: { id: 17041201, triggers: [{ on: "battleStart", do: [{ op: "critNext", who: "self" }] }] },
+        encoded: true, desc: "上場時，會讓自己變成下次必中要害狀態。"
+      }),
+      tile(1011100027, -2, 6, 5, 60, { name: "天下第一強之逆鱗：威力+25", moveLevel: 3, kind: "power", moveId: 77200, value: 25 }),
+      tile(1011100028, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011100029, 3, -1, 3, 36, { name: "龍爪：威力+4", kind: "power", moveId: 337, value: 4 }),
+      tile(1011100030, 2, 0, 7, 84, {
+        name: "接我一招！：招式後招式次數回復3", kind: "passive", moveId: 11110,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 11110, do: [{ op: "restoreUse", moveId: 11110, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011100031, 1, 1, 4, 48, { name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1011100032, 3, 0, 9, 108, { name: "特攻+20", moveLevel: 2, kind: "stat", stat: "spa", value: 20 }),
+      tile(1011100033, 2, 1, 5, 60, { name: "天下第一強之逆鱗：威力+25", moveLevel: 2, kind: "power", moveId: 77200, value: 25 }),
+      tile(1011100034, 1, 2, 3, 36, { name: "龍爪：威力+4", moveLevel: 2, kind: "power", moveId: 337, value: 4 }),
+      tile(1011100035, 3, 1, 10, 120, {
+        name: "首次危機時特攻提升3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18042003, triggers: [{ on: "firstPinch", do: [{ op: "stat", who: "self", stat: "spa", n: 3 }] }],
+          notes: "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
+        },
+        encoded: true, desc: "首次陷入危機時，會提高自己的特攻３階段。"
+      }),
+      tile(1011100036, 2, 2, 10, 120, {
+        name: "拍組招式後下次必中要害", moveLevel: 3, kind: "passive",
+        effect: { id: 17041401, triggers: [{ on: "afterSync", do: [{ op: "critNext", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會讓自己變成下次必中要害狀態。"
+      }),
+      tile(1011100037, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011100038, -3, 1, 4, 48, { name: "破壞光線：威力+3", kind: "power", moveId: 63, value: 3 }),
+      tile(1011100039, -2, 0, 7, 84, {
+        name: "傷藥：招式後招式次數回復2", kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011100040, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011100041, -3, 0, 7, 84, {
+        name: "傷藥：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011100042, -2, -1, 5, 60, { name: "天下第一強之逆鱗：威力+25", moveLevel: 2, kind: "power", moveId: 77200, value: 25 }),
+      tile(1011100043, -1, -2, 4, 48, { name: "破壞光線：威力+3", moveLevel: 2, kind: "power", moveId: 63, value: 3 }),
+      tile(1011100044, -3, -1, 7, 84, { name: "無傷上場時附帶回復", moveLevel: 3, kind: "passive", effect: null, encoded: false, desc: "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。" }),
+      tile(1011100045, -2, -2, 10, 120, {
+        name: "拍組招式後招式計量槽增加6", moveLevel: 3, kind: "passive",
+        effect: { id: 12020206, triggers: [{ on: "afterSync", do: [{ op: "gauge", n: 6 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會幫自己增加６條招式計量槽。"
+      }),
+      tile(1011100046, 0, -3, 5, 60, { name: "天下第一強之逆鱗：威力+25", moveLevel: 3, kind: "power", moveId: 77200, value: 25 }),
+      tile(1011100047, 0, 3, 5, 60, { name: "天下第一強之逆鱗：威力+25", moveLevel: 3, kind: "power", moveId: 77200, value: 25 }),
+      tile(1011100048, 0, -2, 7, 84, {
+        name: "上場時擊中要害率提升１", moveLevel: 2, kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1011100049, 0, -4, 8, 96, {
+        name: "首次ＨＰ６０％時下次傷害防禦", moveLevel: 4, kind: "passive", effect: null, encoded: false,
+        desc: "在自己的ＨＰ首次剩下６０％以下時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1011100050, -1, -3, 10, 120, {
+        name: "ＨＰ６０％時計數加速至多一次9", moveLevel: 5, kind: "passive",
+        effect: { triggers: [{ on: "hpDrop", if: { k: "hpAtMost", n: 60 }, firstForTrigger: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true,
+        desc: "在自己的ＨＰ剩下６０％以下時，會讓發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1011100051, 0, 2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1011100052, 0, 4, 8, 96, {
+        name: "首次ＨＰ６０％時ＨＰ回復4", moveLevel: 4, kind: "passive",
+        effect: {
+          triggers: [{ on: "hpDrop", if: { k: "hpAtMost", n: 60 }, firstForTrigger: true, do: [{ op: "healMaxHp", percent: 40 }] }]
+        },
+        encoded: true,
+        desc: "在自己的ＨＰ首次剩下６０％以下時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1011100053, 1, 3, 10, 120, {
+        name: "首次ＨＰ６０％時攻擊特攻提升6", moveLevel: 5, kind: "passive",
+        effect: {
+          triggers: [
             {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "hpDrop", if: { k: "hpAtMost", n: 60 }, firstForTrigger: true,
+              do: [{ op: "stat", who: "self", stat: "atk", n: 6 }, { op: "stat", who: "self", stat: "spa", n: 6 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011100015,
-        "x": 1, "y": 4, "z": -5,
-        "name": "破壞光線：命中率+10",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "accuracy",
-        "moveId": 63,
-        "value": 10
-      },
-      {
-        "cell": 1011100016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "天下第一強之逆鱗：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 77200,
-        "value": 25
-      },
-      {
-        "cell": 1011100017,
-        "x": -1, "y": -1, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011100018,
-        "x": -2, "y": -1, "z": 3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011100019,
-        "x": -3, "y": -1, "z": 4,
-        "name": "龍爪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 337,
-        "value": 4
-      },
-      {
-        "cell": 1011100020,
-        "x": -1, "y": -2, "z": 3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1011100021,
-        "x": -2, "y": -2, "z": 4,
-        "name": "龍爪：招式後招式計量槽增加3",
-        "energy": 6,
-        "orbs": 72,
-        "kind": "passive",
-        "moveId": 337,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 337,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "在自己的ＨＰ首次剩下６０％以下時，會提高自己的攻擊和特攻６階段。"
+      }),
+      tile(1011100054, -2, 2, 0, 0, { name: "攻擊+20", kind: "stat", stat: "atk", value: 20 }),
+      tile(1011100055, -3, 2, 5, 60, {
+        name: "依特攻升幅威力提升", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13014901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011100022,
-        "x": -3, "y": -2, "z": 5,
-        "name": "龍爪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 337,
-        "value": 4
-      },
-      {
-        "cell": 1011100023,
-        "x": -1, "y": -3, "z": 4,
-        "name": "龍爪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 337,
-        "value": 4
-      },
-      {
-        "cell": 1011100024,
-        "x": -2, "y": -3, "z": 5,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1011100025,
-        "x": -3, "y": -3, "z": 6,
-        "name": "龍爪：攻擊時攻擊提升２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 337,
-        "effect": {
-          "id": 18040602,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 337,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "自己的特攻提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1011100056, -3, 3, 5, 60, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有３０％的機率會提高自己的攻擊１階段。"
-      },
-      {
-        "cell": 1011100026,
-        "x": -1, "y": -4, "z": 5,
-        "name": "上場時下次必中要害",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17041201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1011100057, 2, -2, 0, 0, { name: "特攻+20", kind: "stat", stat: "spa", value: 20 }),
+      tile(1011100058, 3, -3, 3, 36, {
+        name: "接我一招！：招式後特攻提升2", moveLevel: 2, kind: "passive", moveId: 11110,
+        effect: {
+          id: 18044002,
+          triggers: [{ on: "afterTrainer", moveId: 11110, do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "上場時，會讓自己變成下次必中要害狀態。"
-      },
-      {
-        "cell": 1011100027,
-        "x": -2, "y": -4, "z": 6,
-        "name": "天下第一強之逆鱗：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 77200,
-        "value": 25
-      },
-      {
-        "cell": 1011100028,
-        "x": 2, "y": -1, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011100029,
-        "x": 3, "y": -2, "z": -1,
-        "name": "龍爪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 337,
-        "value": 4
-      },
-      {
-        "cell": 1011100030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "接我一招！：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 11110,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11110,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11110,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，會提高自己的特攻２階段。"
+      }),
+      tile(1011100059, 3, -2, 5, 60, {
+        name: "招式後要害率提升1", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18094401,
+          triggers: [{ on: "afterMoveOrTrainer", requireHit: true, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011100031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1011100032,
-        "x": 3, "y": -3, "z": 0,
-        "name": "特攻+20",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1011100033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "天下第一強之逆鱗：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 77200,
-        "value": 25
-      },
-      {
-        "cell": 1011100034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "龍爪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 337,
-        "value": 4
-      },
-      {
-        "cell": 1011100035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "首次危機時特攻提升3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18042003,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 3
-                }
-              ]
-            }
-          ],
-          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會提高自己的特攻３階段。"
-      },
-      {
-        "cell": 1011100036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "拍組招式後下次必中要害",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17041401,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次必中要害狀態。"
-      },
-      {
-        "cell": 1011100037,
-        "x": -2, "y": 1, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011100038,
-        "x": -3, "y": 2, "z": 1,
-        "name": "破壞光線：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 63,
-        "value": 3
-      },
-      {
-        "cell": 1011100039,
-        "x": -2, "y": 2, "z": 0,
-        "name": "傷藥：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011100040,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011100041,
-        "x": -3, "y": 3, "z": 0,
-        "name": "傷藥：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011100042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "天下第一強之逆鱗：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 77200,
-        "value": 25
-      },
-      {
-        "cell": 1011100043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "破壞光線：威力+3",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 63,
-        "value": 3
-      },
-      {
-        "cell": 1011100044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "無傷上場時附帶回復",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1011100045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "拍組招式後招式計量槽增加6",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12020206,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 6
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己增加６條招式計量槽。"
-      },
-      {
-        "cell": 1011100046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "天下第一強之逆鱗：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 77200,
-        "value": 25
-      },
-      {
-        "cell": 1011100047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "天下第一強之逆鱗：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 77200,
-        "value": 25
-      },
-      {
-        "cell": 1011100048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "上場時擊中要害率提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1011100049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次ＨＰ６０％時下次傷害防禦",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "在自己的ＨＰ首次剩下６０％以下時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1011100050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "ＨＰ６０％時計數加速至多一次9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "triggers": [
-            {
-              "on": "hpDrop",
-              "if": {
-                "k": "hpAtMost",
-                "n": 60
-              },
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在自己的ＨＰ剩下６０％以下時，會讓發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1011100051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1011100052,
-        "x": 0, "y": -4, "z": 4,
-        "name": "首次ＨＰ６０％時ＨＰ回復4",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "triggers": [
-            {
-              "on": "hpDrop",
-              "if": {
-                "k": "hpAtMost",
-                "n": 60
-              },
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在自己的ＨＰ首次剩下６０％以下時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1011100053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "首次ＨＰ６０％時攻擊特攻提升6",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "triggers": [
-            {
-              "on": "hpDrop",
-              "if": {
-                "k": "hpAtMost",
-                "n": 60
-              },
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 6
-                },
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 6
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在自己的ＨＰ首次剩下６０％以下時，會提高自己的攻擊和特攻６階段。"
-      },
-      {
-        "cell": 1011100054,
-        "x": -2, "y": 0, "z": 2,
-        "name": "攻擊+20",
-        "energy": 0,
-        "orbs": 0,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20
-      },
-      {
-        "cell": 1011100055,
-        "x": -3, "y": 1, "z": 2,
-        "name": "依特攻升幅威力提升",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13014901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014901）：自己的特攻每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1011100056,
-        "x": -3, "y": 0, "z": 3,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1011100057,
-        "x": 2, "y": 0, "z": -2,
-        "name": "特攻+20",
-        "energy": 0,
-        "orbs": 0,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1011100058,
-        "x": 3, "y": 0, "z": -3,
-        "name": "接我一招！：招式後特攻提升2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11110,
-        "effect": {
-          "id": 18044002,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11110,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1011100059,
-        "x": 3, "y": -1, "z": -2,
-        "name": "招式後要害率提升1",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18094401,
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的擊中要害率１階段。"
-      }
+        encoded: true, desc: "招式成功時，會提高自己的擊中要害率１階段。"
+      })
     ],
     "luckyExclusive": [
       {

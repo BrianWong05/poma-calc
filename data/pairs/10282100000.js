@@ -1,5 +1,6 @@
 /* 美極套裝阿球＆頑皮雷彈（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10282100000，初登場 v2.64.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10282100000",
     "releaseDate": "2026-01-01",
@@ -369,973 +370,153 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1028210000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028210001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028210002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028210003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028210004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028210005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028210006,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
+      tile(1028210000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028210001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028210002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028210003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028210004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028210005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028210006, 0, 2, 5, 60, { moveLevel: 2, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1028210007, 0, 4, 10, 120, {
+        moveLevel: 4, moveId: 412, kind: "passive", name: "能量球：招式後下次不消耗計量槽９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 412, do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1028210008, 0, 5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "青草場地時拍組極巨化招式威力↑５",
+        effect: { power: [{ scope: "max", value: 0.5, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，會提高拍組極巨化招式的威力。"
+      }),
+      tile(1028210009, 0, -2, 5, 60, { moveLevel: 2, kind: "passive", name: "麻痺無效", effect: { immune: ["paralysis"] }, encoded: true, desc: "不會陷入麻痺狀態。" }),
+      tile(1028210010, -1, -3, 4, 48, {
+        moveLevel: 4, kind: "passive", name: "ＨＰ回復量０", effect: { id: 11016401, noHeal: true }, encoded: true,
+        desc: "ＨＰ回復量變成０。"
+      }),
+      tile(1028210011, 1, -4, 10, 120, {
+        moveLevel: 5, moveId: 835, kind: "passive", name: "葉綠爆震：反衝傷害無效９", effect: { id: 13070101, noRecoil: true },
+        encoded: true, desc: "當使出的招式有反衝效果時，不會受到反衝對自己所造成的傷害。"
+      }),
+      tile(1028210012, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028210013, 3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 835, value: 2, name: "葉綠爆震：威力+2" }),
+      tile(1028210014, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 835, value: 2, name: "葉綠爆震：威力+2" }),
+      tile(1028210015, 1, -2, 3, 36, { moveLevel: 1, kind: "accuracy", moveId: 835, value: 5, name: "葉綠爆震：命中率+5" }),
+      tile(1028210016, 1, -3, 8, 96, {
+        moveLevel: 2, moveId: 835, kind: "passive", name: "葉綠爆震：招式後萬眾矚目", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓對手的目標暫時集中於自己。"
+      }),
+      tile(1028210017, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 12821, kind: "passive", name: "煙火秀啊球～：招式後招式次數回復３",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12821, do: [{ op: "restoreUse", moveId: 12821, n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028210018, 3, -3, 7, 84, {
+        moveLevel: 2, moveId: 835, kind: "passive", name: "葉綠爆震：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 835, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028210019, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手中拍組極巨化招式後特防下降Ｇ２",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "stat", who: "opps", stat: "spd", n: -2 }] }] },
+        encoded: true, desc: "當以對手為對象的拍組極巨化招式成功時，會降低對手全體拍組的特防２階段。"
+      }),
+      tile(1028210020, 3, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "瀕死時拍組招式增強Ｇ１０",
+        effect: { triggers: [{ on: "beforeFaint", do: [{ op: "upNext", who: "allies", cat: "sync", n: 10 }] }] },
+        encoded: true, desc: "陷入瀕死狀態前，會提高我方全體拍組的下次拍組招式威力增強１０階段。"
+      }),
+      tile(1028210021, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028210022, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028210023, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028210024, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028210025, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 412, value: 4, name: "能量球：威力+4" }),
+      tile(1028210026, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 412, value: 4, name: "能量球：威力+4" }),
+      tile(1028210027, -3, 5, 3, 36, { moveLevel: 2, kind: "power", moveId: 412, value: 4, name: "能量球：威力+4" }),
+      tile(1028210028, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 412, kind: "passive", name: "能量球：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 412, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028210029, -1, 5, 9, 108, {
+        moveLevel: 2, moveId: 412, kind: "passive", name: "能量球：下降機率提升９",
+        effect: {
+          statDropChanceMultiplier: 10,
+          notes: "下降機率提升９：依官方效果資料 22010309，成功率變成 10 倍。只提高能量球本身的追加效果：能量球的特防−1 10% → 100%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1028210007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "moveId": 412,
-        "kind": "passive",
-        "name": "能量球：招式後下次不消耗計量槽９",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1028210030, -3, 6, 10, 120, {
+        moveLevel: 3, moveId: 412, kind: "passive", name: "能量球：攻擊時特攻特防↓９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 412,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
+              on: "afterAttackHit", moveId: 412,
+              do: [
+                { op: "stat", who: "hitTargets", stat: "spa", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1028210008,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -5,
-        "z": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "青草場地時拍組極巨化招式威力↑５",
-        "effect": {
-          "power": [
-            {
-              "scope": "max",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
+      }),
+      tile(1028210031, -2, 6, 10, 120, {
+        moveLevel: 3, moveId: 412, kind: "passive", name: "能量球：攻擊時賦予畏縮３",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 412, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.4 }] }]
         },
-        "encoded": true,
-        "desc": "當場地為青草場地時，會提高拍組極巨化招式的威力。"
-      },
-      {
-        "cell": 1028210009,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "麻痺無效",
-        "effect": {
-          "immune": [
-            "paralysis"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1028210010,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "ＨＰ回復量０",
-        "effect": {
-          "id": 11016401,
-          "noHeal": true
-        },
-        "encoded": true,
-        "desc": "ＨＰ回復量變成０。"
-      },
-      {
-        "cell": 1028210011,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 5,
-        "moveId": 835,
-        "kind": "passive",
-        "name": "葉綠爆震：反衝傷害無效９",
-        "effect": {
-          "id": 13070101,
-          "noRecoil": true
-        },
-        "encoded": true,
-        "desc": "當使出的招式有反衝效果時，不會受到反衝對自己所造成的傷害。"
-      },
-      {
-        "cell": 1028210012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028210013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 835,
-        "value": 2,
-        "name": "葉綠爆震：威力+2"
-      },
-      {
-        "cell": 1028210014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 835,
-        "value": 2,
-        "name": "葉綠爆震：威力+2"
-      },
-      {
-        "cell": 1028210015,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 835,
-        "value": 5,
-        "name": "葉綠爆震：命中率+5"
-      },
-      {
-        "cell": 1028210016,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 835,
-        "kind": "passive",
-        "name": "葉綠爆震：招式後萬眾矚目",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓對手的目標暫時集中於自己。"
-      },
-      {
-        "cell": 1028210017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 12821,
-        "kind": "passive",
-        "name": "煙火秀啊球～：招式後招式次數回復３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12821,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12821,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028210018,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 835,
-        "kind": "passive",
-        "name": "葉綠爆震：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 835,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028210019,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中拍組極巨化招式後特防下降Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的拍組極巨化招式成功時，會降低對手全體拍組的特防２階段。"
-      },
-      {
-        "cell": 1028210020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "瀕死時拍組招式增強Ｇ１０",
-        "effect": {
-          "triggers": [
-            {
-              "on": "beforeFaint",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "sync",
-                  "n": 10
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "陷入瀕死狀態前，會提高我方全體拍組的下次拍組招式威力增強１０階段。"
-      },
-      {
-        "cell": 1028210021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028210022,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028210023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028210024,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028210025,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 412,
-        "value": 4,
-        "name": "能量球：威力+4"
-      },
-      {
-        "cell": 1028210026,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 412,
-        "value": 4,
-        "name": "能量球：威力+4"
-      },
-      {
-        "cell": 1028210027,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 412,
-        "value": 4,
-        "name": "能量球：威力+4"
-      },
-      {
-        "cell": 1028210028,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 412,
-        "kind": "passive",
-        "name": "能量球：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 412,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028210029,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 412,
-        "kind": "passive",
-        "name": "能量球：下降機率提升９",
-        "effect": {
-          "statDropChanceMultiplier": 10,
-          "notes": "下降機率提升９：依官方效果資料 22010309，成功率變成 10 倍。只提高能量球本身的追加效果：能量球的特防−1 10% → 100%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1028210030,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 412,
-        "kind": "passive",
-        "name": "能量球：攻擊時特攻特防↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 412,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻和特防１階段。"
-      },
-      {
-        "cell": 1028210031,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 412,
-        "kind": "passive",
-        "name": "能量球：攻擊時賦予畏縮３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 412,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1028210032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028210033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028210034,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028210035,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028210036,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6168,
-        "value": 3,
-        "name": "同步葉綠爆震：威力+3"
-      },
-      {
-        "cell": 1028210037,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6168,
-        "value": 3,
-        "name": "同步葉綠爆震：威力+3"
-      },
-      {
-        "cell": 1028210038,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6168,
-        "value": 3,
-        "name": "同步葉綠爆震：威力+3"
-      },
-      {
-        "cell": 1028210039,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6168,
-        "kind": "passive",
-        "name": "同步葉綠爆震：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6168,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028210040,
-        "energy": 9,
-        "orbs": 108,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "上場時速度提升Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的速度２階段。"
-      },
-      {
-        "cell": 1028210041,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 12821,
-        "kind": "passive",
-        "name": "煙火秀啊球～：我方中招後特攻提升２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12821,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allyTarget",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
-      },
-      {
-        "cell": 1028210042,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依速度升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的速度提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028210043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028210044,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 835,
-        "value": 2,
-        "name": "葉綠爆震：威力+2"
-      },
-      {
-        "cell": 1028210045,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 835,
-        "value": 2,
-        "name": "葉綠爆震：威力+2"
-      },
-      {
-        "cell": 1028210046,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 412,
-        "value": 4,
-        "name": "能量球：威力+4"
-      },
-      {
-        "cell": 1028210047,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6168,
-        "value": 3,
-        "name": "同步葉綠爆震：威力+3"
-      },
-      {
-        "cell": 1028210048,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1028210049,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 412,
-        "kind": "passive",
-        "name": "能量球：ＨＰ減少時威力提升９",
-        "effect": {
-          "power": [{ "scope": "move", "value": 0.9, "cond": "hpReduced", "moveId": 412 }]
-        },
-        "encoded": true,
-        "desc": "當自己的ＨＰ非全滿狀態時，會提高招式的威力。"
-      },
-      {
-        "cell": 1028210050,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7026,
-        "value": 100,
-        "name": "極巨草原：威力+100"
-      },
-      {
-        "cell": 1028210051,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "青草場地時威力提升５",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1028210052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124300,
-        "value": 25,
-        "name": "用煙火慶祝喜慶日子之草之光線：威力+25"
-      },
-      {
-        "cell": 1028210053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124300,
-        "value": 25,
-        "name": "用煙火慶祝喜慶日子之草之光線：威力+25"
-      }
+        encoded: true, desc: "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1028210032, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028210033, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028210034, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028210035, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028210036, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6168, value: 3, name: "同步葉綠爆震：威力+3" }),
+      tile(1028210037, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6168, value: 3, name: "同步葉綠爆震：威力+3" }),
+      tile(1028210038, 3, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6168, value: 3, name: "同步葉綠爆震：威力+3" }),
+      tile(1028210039, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 6168, kind: "passive", name: "同步葉綠爆震：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6168, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028210040, 1, 4, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "上場時速度提升Ｇ２",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "spe", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的速度２階段。"
+      }),
+      tile(1028210041, 3, 3, 10, 120, {
+        moveLevel: 3, moveId: 12821, kind: "passive", name: "煙火秀啊球～：我方中招後特攻提升２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12821, do: [{ op: "stat", who: "allyTarget", stat: "spa", n: 2 }] }] },
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會提高受到該招式效果影響的我方拍組的特攻２階段。"
+      }),
+      tile(1028210042, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依速度升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的速度提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1028210043, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028210044, -3, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 835, value: 2, name: "葉綠爆震：威力+2" }),
+      tile(1028210045, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 835, value: 2, name: "葉綠爆震：威力+2" }),
+      tile(1028210046, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 412, value: 4, name: "能量球：威力+4" }),
+      tile(1028210047, -3, 0, 3, 36, { moveLevel: 2, kind: "power", moveId: 6168, value: 3, name: "同步葉綠爆震：威力+3" }),
+      tile(1028210048, -2, -1, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "青草場地時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1028210049, -1, -2, 10, 120, {
+        moveLevel: 2, moveId: 412, kind: "passive", name: "能量球：ＨＰ減少時威力提升９",
+        effect: { power: [{ scope: "move", value: 0.9, cond: "hpReduced", moveId: 412 }] }, encoded: true,
+        desc: "當自己的ＨＰ非全滿狀態時，會提高招式的威力。"
+      }),
+      tile(1028210050, -3, -1, 8, 96, { moveLevel: 3, kind: "power", moveId: 7026, value: 100, name: "極巨草原：威力+100" }),
+      tile(1028210051, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "青草場地時威力提升５",
+        effect: { power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，會提高招式的威力。"
+      }),
+      tile(1028210052, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124300, value: 25, name: "用煙火慶祝喜慶日子之草之光線：威力+25" }),
+      tile(1028210053, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124300, value: 25, name: "用煙火慶祝喜慶日子之草之光線：威力+25" })
     ],
     "luckyExclusive": [
       {

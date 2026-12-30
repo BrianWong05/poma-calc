@@ -1,5 +1,6 @@
 /* 丹瑜＆來悲粗茶 — 來源：brybry 2.75 遊戲資料表（trainerId 10356000000，初登場 v2.59.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10356000000",
     "releaseDate": "2025-07-29",
@@ -338,988 +339,176 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1035600000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035600001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1035600002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035600003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035600004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035600005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035600006,
-        "energy": 9,
-        "orbs": 108,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1035600007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "隊伍使出拍組招式後ＨＰ回復Ｇ１",
-        "effect": {
-          "triggers": [
+      tile(1035600000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035600001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1035600002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035600003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035600004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035600005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035600006, 0, -2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "青草場地時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1035600007, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "隊伍使出拍組招式後ＨＰ回復Ｇ１",
+        effect: { triggers: [{ on: "teamSync", do: [{ op: "healMaxHp", who: "allies", percent: 10 }] }] },
+        encoded: true, desc: "我方隊伍使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的１０％。"
+      }),
+      tile(1035600008, -2, -3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "我方引發青草場地時賦予物理／特殊增強(１)Ｇ９",
+        effect: {
+          triggers: [
             {
-              "on": "teamSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 10
-                }
+              on: "teamSetTerrain", if: { k: "setField", key: "grass" },
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
+            }
+          ]
+        },
+        encoded: true,
+        desc: "當我方使場地變成青草場地時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1035600009, 0, 2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "青草場地時妨害狀態無效",
+        effect: { immune: ["flinch", "confusion", "trap"], immuneIf: { k: "terrain", type: "grass" } }, encoded: true,
+        desc: "當場地為青草場地時，不會陷入畏縮、混亂或束縛狀態。"
+      }),
+      tile(1035600010, 0, 4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "攻擊灼傷中的對手時防禦特防↓９",
+        effect: {
+          triggers: [
+            {
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "burn" },
+              do: [
+                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "我方隊伍使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的１０％。"
-      },
-      {
-        "cell": 1035600008,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "我方引發青草場地時賦予物理／特殊增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
+      }),
+      tile(1035600011, -2, 5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "隊伍使出拍組招式後賦予物理／特殊增強(１)Ｇ９",
+        effect: {
+          triggers: [
             {
-              "on": "teamSetTerrain",
-              "if": {
-                "k": "setField",
-                "key": "grass"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
+              on: "teamSync",
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當我方使場地變成青草場地時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1035600009,
-        "energy": 9,
-        "orbs": 108,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時妨害狀態無效",
-        "effect": {
-          "immune": ["flinch", "confusion", "trap"],
-          "immuneIf": { "k": "terrain", "type": "grass" }
+        encoded: true,
+        desc: "我方隊伍使出拍組招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1035600012, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035600013, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035600014, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035600015, 3, -4, 5, 60, { moveLevel: 1, kind: "passive", name: "防禦下降無效", effect: { statImmune: ["def"] }, encoded: true, desc: "防禦不會降低。" }),
+      tile(1035600016, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 310, value: 4, name: "驚嚇：威力+4" }),
+      tile(1035600017, 1, -4, 7, 84, {
+        moveLevel: 2, moveId: 310, kind: "passive", name: "驚嚇：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 310, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035600018, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 310, value: 4, name: "驚嚇：威力+4" }),
+      tile(1035600019, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 580, kind: "passive", name: "青草場地：招式後招式次數回復１",
+        effect: {
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 580, do: [{ op: "restoreUse", moveId: 580, n: 1, chance: 0.2 }] }]
         },
-        "encoded": true,
-        "desc": "當場地為青草場地時，不會陷入畏縮、混亂或束縛狀態。"
-      },
-      {
-        "cell": 1035600010,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "攻擊灼傷中的對手時防禦特防↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1035600020, 1, -5, 10, 120, {
+        moveLevel: 3, moveId: 310, kind: "passive", name: "驚嚇：妨害機率提升１",
+        effect: { moveId: 310, statusChanceMultiplier: 2, statusFamily: "interference", notes: "依官方效果資料 22010201，成功率變成 2 倍。" },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1035600021, 3, -6, 4, 48, { moveLevel: 2, kind: "stat", stat: "hp", value: 20, name: "HP+20" }),
+      tile(1035600022, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後寶可夢變化招式次數回復１",
+        effect: {
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 580, n: 1 }] }],
+          notes: "這組有使用次數限制的寶可夢變化招式只有青草場地（580）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
-      },
-      {
-        "cell": 1035600011,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "隊伍使出拍組招式後賦予物理／特殊增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的寶可夢的變化招式的使用次數回復１次。"
+      }),
+      tile(1035600023, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035600024, -3, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035600025, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035600026, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 902, value: 3, name: "刷刷茶炮：威力+3" }),
+      tile(1035600027, -3, 4, 7, 84, {
+        moveLevel: 2, moveId: 902, kind: "passive", name: "刷刷茶炮：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 902, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035600028, -1, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 902, value: 3, name: "刷刷茶炮：威力+3" }),
+      tile(1035600029, -2, 4, 8, 96, {
+        moveLevel: 2, moveId: 902, kind: "passive", name: "刷刷茶炮：異常機率提升４",
+        effect: {
+          statusChanceMultiplier: 5, statusFamily: "abnormal",
+          notes: "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍（刷刷茶炮的灼傷 20% 變 100%）。"
         },
-        "encoded": true,
-        "desc": "我方隊伍使出拍組招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1035600012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035600013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035600014,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035600015,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "防禦下降無效",
-        "effect": {
-          "statImmune": [
-            "def"
-          ]
-        },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1035600016,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 310,
-        "value": 4,
-        "name": "驚嚇：威力+4"
-      },
-      {
-        "cell": 1035600017,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "moveId": 310,
-        "kind": "passive",
-        "name": "驚嚇：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 310,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035600018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 310,
-        "value": 4,
-        "name": "驚嚇：威力+4"
-      },
-      {
-        "cell": 1035600019,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 580,
-        "kind": "passive",
-        "name": "青草場地：招式後招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 580,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 580,
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035600020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "moveId": 310,
-        "kind": "passive",
-        "name": "驚嚇：妨害機率提升１",
-        "effect": {
-          "moveId": 310,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "依官方效果資料 22010201，成功率變成 2 倍。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1035600021,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20,
-        "name": "HP+20"
-      },
-      {
-        "cell": 1035600022,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後寶可夢變化招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 580,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這組有使用次數限制的寶可夢變化招式只有青草場地（580）。"
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的寶可夢的變化招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035600023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035600024,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035600025,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035600026,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 902,
-        "value": 3,
-        "name": "刷刷茶炮：威力+3"
-      },
-      {
-        "cell": 1035600027,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 902,
-        "kind": "passive",
-        "name": "刷刷茶炮：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 902,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035600028,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 902,
-        "value": 3,
-        "name": "刷刷茶炮：威力+3"
-      },
-      {
-        "cell": 1035600029,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 902,
-        "kind": "passive",
-        "name": "刷刷茶炮：異常機率提升４",
-        "effect": {
-          "statusChanceMultiplier": 5,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍（刷刷茶炮的灼傷 20% 變 100%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1035600030,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "僅限一次再次挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
-      },
-      {
-        "cell": 1035600031,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手灼傷時威力↑Ｇ２",
-        "effect": {
-          "power": [{ "scope": "move", "value": 0.2, "cond": { "k": "targetStatusKind", "kind": "burn" }, "who": "allies" }]
-        },
-        "encoded": true,
-        "desc": "當攻擊對象陷入灼傷狀態時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1035600032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1035600033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035600034,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1035600035,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特防下降無效",
-        "effect": {
-          "statImmune": [
-            "spd"
-          ]
-        },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1035600036,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4042,
-        "value": 2,
-        "name": "太晶爆發・翠玉：威力+2"
-      },
-      {
-        "cell": 1035600037,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4042,
-        "value": 2,
-        "name": "太晶爆發・翠玉：威力+2"
-      },
-      {
-        "cell": 1035600038,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4042,
-        "value": 2,
-        "name": "太晶爆發・翠玉：威力+2"
-      },
-      {
-        "cell": 1035600039,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 4042,
-        "kind": "passive",
-        "name": "太晶爆發・翠玉：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4042,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1035600040,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "青草場地時使出招式時ＨＰ回復Ｇ９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地且使出招式時，會回復我方全體拍組的ＨＰ。"
-      },
-      {
-        "cell": 1035600041,
-        "energy": 9,
-        "orbs": 108,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "青草場地時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1035600042,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "青草場地時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "terrain",
-              "key": "grass",
-              "sec": 30
-            }
-          ],
-          "notes": "青草場地時間延長３以 30 秒表示（等級 ３ × 10 秒）。"
-        },
-        "encoded": true,
-        "desc": "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
-      },
-      {
-        "cell": 1035600043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1035600044,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1035600045,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1035600046,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 310,
-        "value": 4,
-        "name": "驚嚇：威力+4"
-      },
-      {
-        "cell": 1035600047,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 902,
-        "value": 3,
-        "name": "刷刷茶炮：威力+3"
-      },
-      {
-        "cell": 1035600048,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 13560,
-        "kind": "passive",
-        "name": "防守、防守！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13560,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13560,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1035600049,
-        "energy": 5,
-        "orbs": 60,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 902,
-        "value": 10,
-        "name": "刷刷茶炮：命中率+10"
-      },
-      {
-        "cell": 1035600050,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "寶可夢出招後要害率↑Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1035600051,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 3,
-        "moveId": 13560,
-        "kind": "passive",
-        "name": "防守、防守！：首次訓練家招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "firstForTrigger": true,
-              "moveId": 13560,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1035600052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200501,
-        "value": 25,
-        "name": "不服輸地刷來刷去之太晶爆發：威力+25"
-      },
-      {
-        "cell": 1035600053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200501,
-        "value": 25,
-        "name": "不服輸地刷來刷去之太晶爆發：威力+25"
-      }
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1035600030, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "僅限一次再次挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
+      }),
+      tile(1035600031, -1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手灼傷時威力↑Ｇ２",
+        effect: { power: [{ scope: "move", value: 0.2, cond: { k: "targetStatusKind", kind: "burn" }, who: "allies" }] },
+        encoded: true, desc: "當攻擊對象陷入灼傷狀態時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1035600032, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1035600033, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035600034, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1035600035, 3, 1, 5, 60, { moveLevel: 1, kind: "passive", name: "特防下降無效", effect: { statImmune: ["spd"] }, encoded: true, desc: "特防不會降低。" }),
+      tile(1035600036, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 4042, value: 2, name: "太晶爆發・翠玉：威力+2" }),
+      tile(1035600037, 1, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 4042, value: 2, name: "太晶爆發・翠玉：威力+2" }),
+      tile(1035600038, 3, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 4042, value: 2, name: "太晶爆發・翠玉：威力+2" }),
+      tile(1035600039, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 4042, kind: "passive", name: "太晶爆發・翠玉：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4042, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1035600040, 1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "青草場地時使出招式時ＨＰ回復Ｇ９", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當場地為青草場地且使出招式時，會回復我方全體拍組的ＨＰ。"
+      }),
+      tile(1035600041, 3, 3, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "青草場地時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }] }, encoded: true,
+        desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1035600042, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "青草場地時間延長３",
+        effect: { extends: [{ field: "terrain", key: "grass", sec: 30 }], notes: "青草場地時間延長３以 30 秒表示（等級 ３ × 10 秒）。" },
+        encoded: true, desc: "場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"
+      }),
+      tile(1035600043, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1035600044, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1035600045, -3, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1035600046, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 310, value: 4, name: "驚嚇：威力+4" }),
+      tile(1035600047, -1, -2, 3, 36, { moveLevel: 2, kind: "power", moveId: 902, value: 3, name: "刷刷茶炮：威力+3" }),
+      tile(1035600048, -3, -1, 7, 84, {
+        moveLevel: 2, moveId: 13560, kind: "passive", name: "防守、防守！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 13560, do: [{ op: "restoreUse", moveId: 13560, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1035600049, -2, -2, 5, 60, { moveLevel: 2, kind: "accuracy", moveId: 902, value: 10, name: "刷刷茶炮：命中率+10" }),
+      tile(1035600050, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "寶可夢出招後要害率↑Ｇ９",
+        effect: { triggers: [{ on: "afterMove", do: [{ op: "stat", who: "allies", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1035600051, -3, -2, 10, 120, {
+        moveLevel: 3, moveId: 13560, kind: "passive", name: "防守、防守！：首次訓練家招式後計數加速１",
+        effect: { triggers: [{ on: "afterTrainer", firstForTrigger: true, moveId: 13560, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1035600052, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200501, value: 25, name: "不服輸地刷來刷去之太晶爆發：威力+25" }),
+      tile(1035600053, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200501, value: 25, name: "不服輸地刷來刷去之太晶爆發：威力+25" })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 美極套裝卡露妮＆蒂安希 — 來源：brybry 遊戲資料表（trainerId 10158100000，2026-12-14 取得，首次推出 2023-01-12）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10158100000",
     "releaseDate": "2023-01-12",
@@ -356,868 +357,200 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、19027601 首次上場時變成岩石領域、17063509 烏拉烏拉的海風（我方使天氣、場地或領域生效時，我方全體下次物理招式威力增強 +1；沿用 10112000002 的 teamSetWeather／teamSetTerrain／teamSetZone 編碼）。「首次上場時」的兩個效果超級進化後不會重新觸發。"
     },
     "grid": [
-      {
-        "cell": 1015810000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015810001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1015810002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015810003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1015810004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015810005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015810006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1015810000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015810001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1015810002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015810003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1015810004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015810005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015810006, 0, -2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1015810007, 0, -4, 10, 120, {
+        name: "上場時擊中要害率提升Ｇ１", moveLevel: 4, kind: "passive",
+        effect: { id: 18096101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1015810008, 0, -5, 10, 120, {
+        name: "拍組招式瞄準要害１", moveLevel: 5, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1015810009, 0, 2, 8, 96, {
+        name: "岩石領域時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17061601, notes: "岩石領域時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1015810010, -1, 4, 10, 120, {
+        name: "岩石祈願：首次招式後計數加速１", moveLevel: 4, kind: "passive", moveId: 19630,
+        effect: {
+          id: 15012401,
+          triggers: [{ on: "afterTrainer", moveId: 19630, firstMoveUse: true, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "「首次招式成功時」掛在岩石祈願上，依規則用 moveId + firstMoveUse（該招式首次成功）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1015810007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "上場時擊中要害率提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18096101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次招式成功時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1015810011, 1, 3, 10, 120, {
+        name: "岩石領域時間延長３", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 19023803, extends: [{ field: "zone", key: "rock", sec: 30 }],
+          notes: "岩石領域的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1015810008,
-        "x": 0, "y": 5, "z": -5,
-        "name": "拍組招式瞄準要害１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
+        encoded: true, desc: "領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
+      }),
+      tile(1015810012, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1015810013, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015810014, 1, -3, 3, 36, { name: "岩石封鎖：威力+4", kind: "power", moveId: 317, value: 4 }),
+      tile(1015810015, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015810016, 2, -4, 3, 36, { name: "岩石封鎖：威力+4", kind: "power", moveId: 317, value: 4 }),
+      tile(1015810017, 1, -4, 3, 36, { name: "岩石封鎖：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 317, value: 5 }),
+      tile(1015810018, 3, -5, 3, 36, { name: "岩石封鎖：威力+4", kind: "power", moveId: 317, value: 4 }),
+      tile(1015810019, 2, -5, 7, 84, {
+        name: "岩石封鎖：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 317,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 317, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1015810009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "岩石領域時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17061601,
-          "notes": "岩石領域時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1015810020, 1, -5, 10, 120, {
+        name: "依對手速度降幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011301,
+          power: [{ scope: "sync", stat: "spe", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": false,
-        "desc": "當領域為岩石領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1015810010,
-        "x": -1, "y": -3, "z": 4,
-        "name": "岩石祈願：首次招式後計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 19630,
-        "effect": {
-          "id": 15012401,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19630,
-              "firstMoveUse": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「首次招式成功時」掛在岩石祈願上，依規則用 moveId + firstMoveUse（該招式首次成功）。"
+        encoded: true, desc: "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1015810021, 3, -6, 8, 96, {
+        name: "上場時速度下降Ｇ１", moveLevel: 2, kind: "passive",
+        effect: { id: 18040201, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "spe", n: -1 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的速度１階段。"
+      }),
+      tile(1015810022, 2, -6, 10, 120, {
+        name: "岩石封鎖：攻擊時速度下降２階段９", moveLevel: 3, kind: "passive", moveId: 317,
+        effect: {
+          id: 18102909,
+          triggers: [{ on: "afterAttackHit", moveId: 317, do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -2 }] }],
+          notes: "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。對手速度不影響傷害。"
         },
-        "encoded": true,
-        "desc": "首次招式成功時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1015810011,
-        "x": 1, "y": -4, "z": 3,
-        "name": "岩石領域時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19023803,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "rock",
-              "sec": 30
-            }
-          ],
-          "notes": "岩石領域的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度２階段。"
+      }),
+      tile(1015810023, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015810024, -3, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015810025, -2, 2, 3, 36, { name: "粉紅鑽石風暴：威力+3", kind: "power", moveId: 6007, value: 3 }),
+      tile(1015810026, -3, 3, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1015810027, -1, 2, 3, 36, { name: "粉紅鑽石風暴：威力+3", kind: "power", moveId: 6007, value: 3 }),
+      tile(1015810028, -2, 3, 7, 84, {
+        name: "揭開序幕吧！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11581,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11581, do: [{ op: "restoreUse", moveId: 11581, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "領域變成岩石領域的瞬間在場上時，會延長岩石領域的持續時間。"
-      },
-      {
-        "cell": 1015810012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1015810013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015810014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 317,
-        "value": 4
-      },
-      {
-        "cell": 1015810015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015810016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 317,
-        "value": 4
-      },
-      {
-        "cell": 1015810017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "岩石封鎖：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 317,
-        "value": 5
-      },
-      {
-        "cell": 1015810018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 317,
-        "value": 4
-      },
-      {
-        "cell": 1015810019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "岩石封鎖：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 317,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 317,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1015810029, -3, 4, 8, 96, {
+        name: "揭開序幕吧！：招式後場地招式計量槽加速９", moveLevel: 2, kind: "passive", moveId: 11581,
+        effect: {
+          id: 19023709, triggers: [{ on: "afterTrainer", moveId: 11581, do: [{ op: "gaugeAccelField" }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1015810020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "依對手速度降幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011301,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spe",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011301），對手速度 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1015810030, -1, 3, 9, 108, {
+        name: "特防提升時拍組招式威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16015905, power: [{ scope: "sync", value: 0.5, cond: { k: "selfStatUp", stat: "spd" } }],
+          notes: "等級 5 → +50%（官方效果資料 16015905）；「自己的特防提高時」用自己特防階段 > 0 判斷。"
         },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1015810021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "上場時速度下降Ｇ１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18040201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當自己的特防提高時，會提高拍組招式的威力。"
+      }),
+      tile(1015810031, -2, 4, 10, 120, {
+        name: "首次拍組招式後下次傷害防禦", moveLevel: 3, kind: "passive",
+        effect: { id: 17046901, notes: "「首次使出拍組招式時，讓自己變成下次傷害防禦狀態」只影響受到的傷害，未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1015810032, 2, -1, 5, 60, {
+        name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1015810033, 3, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1015810034, 2, 0, 3, 36, { name: "岩石封鎖：威力+4", kind: "power", moveId: 317, value: 4 }),
+      tile(1015810035, 1, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1015810036, 3, 0, 2, 24, { name: "特防+5", moveLevel: 2, kind: "stat", stat: "spd", value: 5 }),
+      tile(1015810037, 2, 1, 3, 36, { name: "岩石封鎖：威力+4", moveLevel: 2, kind: "power", moveId: 317, value: 4 }),
+      tile(1015810038, 1, 2, 10, 120, {
+        name: "岩石領域時招式計量槽加速３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 12012003, gaugeAccel: [{ n: 3, cond: { k: "zone", type: "rock" } }],
+          notes: "岩石領域時計量槽累積 ×[1＋3×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
         },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的速度１階段。"
-      },
-      {
-        "cell": 1015810022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "岩石封鎖：攻擊時速度下降２階段９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 317,
-        "effect": {
-          "id": 18102909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 317,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。對手速度不影響傷害。"
+        encoded: true, desc: "當領域為岩石領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1015810039, 3, 1, 9, 108, {
+        name: "岩石領域時異常無效", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17012701, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          immuneIf: { k: "zone", type: "rock" }
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度２階段。"
-      },
-      {
-        "cell": 1015810023,
-        "x": -2, "y": 1, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015810024,
-        "x": -3, "y": 1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015810025,
-        "x": -2, "y": 0, "z": 2,
-        "name": "粉紅鑽石風暴：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6007,
-        "value": 3
-      },
-      {
-        "cell": 1015810026,
-        "x": -3, "y": 0, "z": 3,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1015810027,
-        "x": -1, "y": -1, "z": 2,
-        "name": "粉紅鑽石風暴：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6007,
-        "value": 3
-      },
-      {
-        "cell": 1015810028,
-        "x": -2, "y": -1, "z": 3,
-        "name": "揭開序幕吧！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11581,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11581,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11581,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        encoded: true, desc: "當領域為岩石領域時，不會陷入異常狀態。"
+      }),
+      tile(1015810040, 2, 2, 7, 84, {
+        name: "岩石祈願：招式後招式次數回復２", moveLevel: 3, kind: "passive", moveId: 19630,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19630, do: [{ op: "restoreUse", moveId: 19630, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1015810029,
-        "x": -3, "y": -1, "z": 4,
-        "name": "揭開序幕吧！：招式後場地招式計量槽加速９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11581,
-        "effect": {
-          "id": 19023709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11581,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1015810041, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1015810042, -2, -1, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1015810043, -1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1015810044, -3, -1, 3, 36, { name: "粉紅鑽石風暴：威力+3", kind: "power", moveId: 6007, value: 3 }),
+      tile(1015810045, -2, -2, 3, 36, { name: "粉紅鑽石風暴：威力+3", kind: "power", moveId: 6007, value: 3 }),
+      tile(1015810046, -3, -2, 3, 36, { name: "粉紅鑽石風暴：威力+3", kind: "power", moveId: 6007, value: 3 }),
+      tile(1015810047, -1, -3, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1015810048, -2, -3, 9, 108, {
+        name: "沙暴時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010402, gaugeAccel: [{ n: 2, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "沙暴時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1015810030,
-        "x": -1, "y": -2, "z": 3,
-        "name": "特防提升時拍組招式威力提升５",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16015905,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "spd"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 16015905）；「自己的特防提高時」用自己特防階段 > 0 判斷。"
+        encoded: true, desc: "當天氣為沙暴時，招式計量槽會累積得較快。"
+      }),
+      tile(1015810049, -3, -3, 8, 96, {
+        name: "沙暴時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17040901, notes: "沙暴時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當天氣為沙暴時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1015810050, -1, -4, 10, 120, {
+        name: "依防禦升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13012401, power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "當自己的特防提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1015810031,
-        "x": -2, "y": -2, "z": 4,
-        "name": "首次拍組招式後下次傷害防禦",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17046901,
-          "notes": "「首次使出拍組招式時，讓自己變成下次傷害防禦狀態」只影響受到的傷害，未模擬。"
+        encoded: true, desc: "自己的防禦提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1015810051, -2, -4, 10, 120, {
+        name: "沙暴時全種類下降無效", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18021001, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          immuneIf: { k: "weather", key: "sandstorm" }
         },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1015810032,
-        "x": 2, "y": -1, "z": -1,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1015810033,
-        "x": 3, "y": -2, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1015810034,
-        "x": 2, "y": -2, "z": 0,
-        "name": "岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 317,
-        "value": 4
-      },
-      {
-        "cell": 1015810035,
-        "x": 1, "y": -2, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1015810036,
-        "x": 3, "y": -3, "z": 0,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015810037,
-        "x": 2, "y": -3, "z": 1,
-        "name": "岩石封鎖：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 317,
-        "value": 4
-      },
-      {
-        "cell": 1015810038,
-        "x": 1, "y": -3, "z": 2,
-        "name": "岩石領域時招式計量槽加速３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12012003,
-          "gaugeAccel": [
-            {
-              "n": 3,
-              "cond": {
-                "k": "zone",
-                "type": "rock"
-              }
-            }
-          ],
-          "notes": "岩石領域時計量槽累積 ×[1＋3×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當領域為岩石領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1015810039,
-        "x": 3, "y": -4, "z": 1,
-        "name": "岩石領域時異常無效",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17012701,
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": { "k": "zone", "type": "rock" }
-        },
-        "encoded": true,
-        "desc": "當領域為岩石領域時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1015810040,
-        "x": 2, "y": -4, "z": 2,
-        "name": "岩石祈願：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19630,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19630,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19630,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1015810041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1015810042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1015810043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1015810044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "粉紅鑽石風暴：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6007,
-        "value": 3
-      },
-      {
-        "cell": 1015810045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "粉紅鑽石風暴：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6007,
-        "value": 3
-      },
-      {
-        "cell": 1015810046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "粉紅鑽石風暴：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6007,
-        "value": 3
-      },
-      {
-        "cell": 1015810047,
-        "x": -1, "y": 4, "z": -3,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1015810048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "沙暴時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "沙暴時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1015810049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "沙暴時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17040901,
-          "notes": "沙暴時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當天氣為沙暴時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1015810050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依防禦升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13012401,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的防禦提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1015810051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "沙暴時全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18021001,
-          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
-          "immuneIf": { "k": "weather", "key": "sandstorm" }
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，所有的能力都不會降低。"
-      },
-      {
-        "cell": 1015810052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "世界第一美麗高貴之鑽石風暴：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 63700,
-        "value": 25
-      },
-      {
-        "cell": 1015810053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "世界第一美麗高貴之鑽石風暴：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 63700,
-        "value": 25
-      },
-      {
-        "cell": 1800102780,
-        "x": -4, "y": 4, "z": 0,
-        "name": "世界第一美麗高貴之鑽石風暴：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 63700,
-        "value": 30
-      },
-      {
-        "cell": 1800102781,
-        "x": -4, "y": 3, "z": 1,
-        "name": "世界第一美麗高貴之鑽石風暴：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 63700,
-        "value": 30
-      },
-      {
-        "cell": 1800102782,
-        "x": -4, "y": 2, "z": 2,
-        "name": "世界第一美麗高貴之鑽石風暴：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 63700,
-        "value": 30
-      }
+        encoded: true, desc: "當天氣為沙暴時，所有的能力都不會降低。"
+      }),
+      tile(1015810052, 0, -3, 5, 60, { name: "世界第一美麗高貴之鑽石風暴：威力+25", moveLevel: 3, kind: "power", moveId: 63700, value: 25 }),
+      tile(1015810053, 0, 3, 5, 60, { name: "世界第一美麗高貴之鑽石風暴：威力+25", moveLevel: 3, kind: "power", moveId: 63700, value: 25 }),
+      tile(1800102780, -4, 0, 0, 5, { name: "世界第一美麗高貴之鑽石風暴：威力+30", kind: "power", moveId: 63700, value: 30 }),
+      tile(1800102781, -4, 1, 0, 5, { name: "世界第一美麗高貴之鑽石風暴：威力+30", kind: "power", moveId: 63700, value: 30 }),
+      tile(1800102782, -4, 2, 0, 5, { name: "世界第一美麗高貴之鑽石風暴：威力+30", kind: "power", moveId: 63700, value: 30 })
     ],
     "luckyExclusive": [
       {

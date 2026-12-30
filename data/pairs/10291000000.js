@@ -1,5 +1,6 @@
 /* 小照＆大劍鬼（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10291000000，2026-12-14 取得，首次推出 2023-09-29）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10291000000",
     "releaseDate": "2023-09-29",
@@ -290,869 +291,195 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、13081202 對手惡傷害場地時威力提升Ｇ２（我方全體拍組的招式 +20%，等級 2 × 10%，條件以 hazard: dark 判斷）、13023102 對手惡傷害場地時攻擊招式威力↓Ｇ２。"
     },
     "grid": [
-      {
-        "cell": 1029100000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029100001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029100002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029100003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029100004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029100005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029100006,
-        "x": 0, "y": -2, "z": 2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+      tile(1029100000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029100001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029100002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029100003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029100004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029100005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029100006, 0, 2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1029100007, 0, 4, 10, 120, {
+        name: "上場時下次計量槽消耗０", moveLevel: 4, kind: "passive",
+        effect: { id: 17043101, triggers: [{ on: "battleStart", do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "上場時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1029100008, 0, 5, 10, 120, {
+        name: "拍組招式後賦予物理增強(１)9", moveLevel: 5, kind: "passive",
+        effect: { id: 17046609, triggers: [{ on: "afterSync", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1029100009, 0, -2, 7, 84, {
+        name: "對手惡傷害場地時攻擊時速度提升9", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18111409,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "spe", n: 1 }], if: { k: "hazard", type: "dark" } }],
+          notes: "條件「對手場地為惡傷害場地」以 hazard: dark 判斷，惡傷害場地由秘劍・千重濤設定。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1029100007,
-        "x": 0, "y": -4, "z": 4,
-        "name": "上場時下次計量槽消耗０",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17043101,
-          "triggers": [
+        encoded: true, desc: "當對手場地為惡傷害場地且使出招式攻擊成功時，會提高自己的速度１階段。"
+      }),
+      tile(1029100010, -1, -3, 10, 120, {
+        name: "拍組招式瞄準要害１", moveLevel: 4, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1029100011, 1, -4, 10, 120, {
+        name: "對手惡傷害場地時攻擊時防禦特防下降9", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18111309,
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1029100008,
-        "x": 0, "y": -5, "z": 5,
-        "name": "拍組招式後賦予物理增強(１)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17046609,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1029100009,
-        "x": 0, "y": 2, "z": -2,
-        "name": "對手惡傷害場地時攻擊時速度提升9",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18111409,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ],
-              "if": {
-                "k": "hazard",
-                "type": "dark"
-              }
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }, { op: "stat", who: "hitTargets", stat: "spd", n: -1 }],
+              if: { k: "hazard", type: "dark" }
             }
           ],
-          "notes": "條件「對手場地為惡傷害場地」以 hazard: dark 判斷，惡傷害場地由秘劍・千重濤設定。"
+          notes: "條件「對手場地為惡傷害場地」以 hazard: dark 判斷，惡傷害場地由秘劍・千重濤設定。"
         },
-        "encoded": true,
-        "desc": "當對手場地為惡傷害場地且使出招式攻擊成功時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1029100010,
-        "x": -1, "y": 4, "z": -3,
-        "name": "拍組招式瞄準要害１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
+        encoded: true,
+        desc: "當對手場地為惡傷害場地且使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
+      }),
+      tile(1029100012, 2, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029100013, 3, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029100014, 2, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029100015, 1, -2, 3, 36, { name: "秘劍・千重濤：威力+3", kind: "power", moveId: 845, value: 3 }),
+      tile(1029100016, 1, -3, 3, 36, { name: "秘劍・千重濤：威力+3", moveLevel: 2, kind: "power", moveId: 845, value: 3 }),
+      tile(1029100017, 2, -3, 5, 60, { name: "秘劍・千重濤：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 845, value: 10 }),
+      tile(1029100018, 3, -3, 9, 108, {
+        name: "惡顏領域時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12011202, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dark" } }],
+          notes: "惡顏領域時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12011202 也是 +50%）。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1029100011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "對手惡傷害場地時攻擊時防禦特防下降9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18111309,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ],
-              "if": {
-                "k": "hazard",
-                "type": "dark"
-              }
-            }
-          ],
-          "notes": "條件「對手場地為惡傷害場地」以 hazard: dark 判斷，惡傷害場地由秘劍・千重濤設定。"
+        encoded: true, desc: "當領域為惡顏領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1029100019, 2, -4, 10, 120, {
+        name: "對手惡傷害場地時間延長3", moveLevel: 3, kind: "passive",
+        effect: { id: 19026103, notes: "延長對手惡傷害場地的持續時間：引擎的 hazard 只記種類，不模擬持續時間，未編碼。" }, encoded: false,
+        desc: "對手場地變成惡傷害場地的瞬間在場上時，會延長惡傷害場地的持續時間。"
+      }),
+      tile(1029100020, 3, -4, 10, 120, {
+        name: "惡顏領域時拍組招式威力提升5", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16016805, power: [{ scope: "sync", value: 0.5, cond: { k: "zone", type: "dark" } }],
+          notes: "等級 5 → 拍組招式威力 +50%（官方效果資料 16016805）。"
         },
-        "encoded": true,
-        "desc": "當對手場地為惡傷害場地且使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
-      },
-      {
-        "cell": 1029100012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029100013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029100014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029100015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 845,
-        "value": 3
-      },
-      {
-        "cell": 1029100016,
-        "x": 1, "y": 2, "z": -3,
-        "name": "秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 845,
-        "value": 3
-      },
-      {
-        "cell": 1029100017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "秘劍・千重濤：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 845,
-        "value": 10
-      },
-      {
-        "cell": 1029100018,
-        "x": 3, "y": 0, "z": -3,
-        "name": "惡顏領域時招式計量槽加速2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011202,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dark"
-              }
-            }
-          ],
-          "notes": "惡顏領域時計量槽累積 ×[1＋2×25%÷拍組數]（等級 N × 25%，官方效果資料 12011202 也是 +50%）。"
+        encoded: true, desc: "當領域為惡顏領域時，會提高拍組招式的威力。"
+      }),
+      tile(1029100021, -1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029100022, -2, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029100023, -1, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1029100024, -3, 4, 3, 36, { name: "秘劍・千重濤：威力+3", kind: "power", moveId: 845, value: 3 }),
+      tile(1029100025, -2, 4, 3, 36, { name: "秘劍・千重濤：威力+3", kind: "power", moveId: 845, value: 3 }),
+      tile(1029100026, -1, 4, 3, 36, { name: "秘劍・千重濤：威力+3", kind: "power", moveId: 845, value: 3 }),
+      tile(1029100027, -3, 5, 7, 84, {
+        name: "秘劍・千重濤：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 845,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", do: [{ op: "gauge", n: 1, chance: 0.4 }], requireHit: true, moveId: 845 }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當領域為惡顏領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1029100019,
-        "x": 2, "y": 2, "z": -4,
-        "name": "對手惡傷害場地時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19026103,
-          "notes": "延長對手惡傷害場地的持續時間：引擎的 hazard 只記種類，不模擬持續時間，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1029100028, -2, 5, 7, 84, {
+        name: "傷藥：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }], moveId: 19000 }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": false,
-        "desc": "對手場地變成惡傷害場地的瞬間在場上時，會延長惡傷害場地的持續時間。"
-      },
-      {
-        "cell": 1029100020,
-        "x": 3, "y": 1, "z": -4,
-        "name": "惡顏領域時拍組招式威力提升5",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16016805,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "zone",
-                "type": "dark"
-              }
-            }
-          ],
-          "notes": "等級 5 → 拍組招式威力 +50%（官方效果資料 16016805）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029100029, -1, 5, 10, 120, {
+        name: "傷藥：ＨＰ回復招式回復量增加1", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1029100030, -3, 6, 10, 120, {
+        name: "首次拍組招式後招式次數回復1", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16020101, triggers: [{ on: "afterSync", do: [{ op: "restoreUse", n: 1 }], first: true }],
+          notes: "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
         },
-        "encoded": true,
-        "desc": "當領域為惡顏領域時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1029100021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029100022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029100023,
-        "x": -1, "y": -2, "z": 3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1029100024,
-        "x": -3, "y": -1, "z": 4,
-        "name": "秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 845,
-        "value": 3
-      },
-      {
-        "cell": 1029100025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 845,
-        "value": 3
-      },
-      {
-        "cell": 1029100026,
-        "x": -1, "y": -3, "z": 4,
-        "name": "秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 845,
-        "value": 3
-      },
-      {
-        "cell": 1029100027,
-        "x": -3, "y": -2, "z": 5,
-        "name": "秘劍・千重濤：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 845,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ],
-              "requireHit": true,
-              "moveId": 845
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
+      }),
+      tile(1029100031, -2, 6, 10, 120, {
+        name: "上場時攻擊提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045902, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊２階段。"
+      }),
+      tile(1029100032, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029100033, 2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1029100034, 1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1029100035, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029100036, 2, 2, 3, 36, { name: "真打秘劍・千重濤：威力+3", kind: "power", moveId: 6031, value: 3 }),
+      tile(1029100037, 1, 3, 3, 36, { name: "真打秘劍・千重濤：威力+3", kind: "power", moveId: 6031, value: 3 }),
+      tile(1029100038, 3, 2, 3, 36, { name: "真打秘劍・千重濤：威力+3", moveLevel: 2, kind: "power", moveId: 6031, value: 3 }),
+      tile(1029100039, 2, 3, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1029100040, 1, 4, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true,
+        desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1029100041, 3, 3, 10, 120, {
+        name: "對手惡傷害場地時攻擊時下次不消耗計量槽4", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17067104,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "freeNext", who: "self", chance: 0.5 }], if: { k: "hazard", type: "dark" } }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。條件「對手場地為惡傷害場地」以 hazard: dark 判斷。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1029100028,
-        "x": -2, "y": -3, "z": 5,
-        "name": "傷藥：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ],
-              "moveId": 19000
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        encoded: true,
+        desc: "當對手場地為惡傷害場地且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1029100042, 2, 4, 7, 84, {
+        name: "心意相通！：招式後招式次數回復2", moveLevel: 3, kind: "passive", moveId: 12910,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", do: [{ op: "restoreUse", moveId: 12910, n: 1, chance: 0.3 }], moveId: 12910 }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029100029,
-        "x": -1, "y": -4, "z": 5,
-        "name": "傷藥：ＨＰ回復招式回復量增加1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1029100043, -2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1029100044, -3, 1, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1029100045, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1029100046, -1, -1, 3, 36, { name: "真打秘劍・千重濤：威力+3", kind: "power", moveId: 6031, value: 3 }),
+      tile(1029100047, -3, 0, 3, 36, { name: "真打秘劍・千重濤：威力+3", moveLevel: 2, kind: "power", moveId: 6031, value: 3 }),
+      tile(1029100048, -2, -1, 8, 96, {
+        name: "攻擊時賦予混亂4", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17047404,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1029100030,
-        "x": -3, "y": -3, "z": 6,
-        "name": "首次拍組招式後招式次數回復1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16020101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "n": 1
-                }
-              ],
-              "first": true
-            }
-          ],
-          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1029100049, -1, -2, 7, 84, {
+        name: "惡顏領域時攻擊招式威力↓2", moveLevel: 2, kind: "passive",
+        effect: { id: 13022102, notes: "惡顏領域時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "當領域為惡顏領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1029100050, -3, -1, 8, 96, {
+        name: "對手惡傷害場地時威力提升3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13019903, power: [{ scope: "move", value: 0.3, cond: { k: "hazard", type: "dark" } }],
+          notes: "等級 3 → 招式威力 +30%（官方效果資料 13019903）；條件「對手場地為惡傷害場地」以 hazard: dark 判斷。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029100031,
-        "x": -2, "y": -4, "z": 6,
-        "name": "上場時攻擊提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045902,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當對手場地為惡傷害場地時，會提高招式的威力。"
+      }),
+      tile(1029100051, -2, -2, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1029100032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029100033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1029100034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1029100035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029100036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "真打秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6031,
-        "value": 3
-      },
-      {
-        "cell": 1029100037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "真打秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6031,
-        "value": 3
-      },
-      {
-        "cell": 1029100038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "真打秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6031,
-        "value": 3
-      },
-      {
-        "cell": 1029100039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1029100040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1029100041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "對手惡傷害場地時攻擊時下次不消耗計量槽4",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17067104,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ],
-              "if": {
-                "k": "hazard",
-                "type": "dark"
-              }
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。條件「對手場地為惡傷害場地」以 hazard: dark 判斷。"
-        },
-        "encoded": true,
-        "desc": "當對手場地為惡傷害場地且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1029100042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "心意相通！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12910,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12910,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ],
-              "moveId": 12910
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1029100043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1029100044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1029100045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1029100046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "真打秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6031,
-        "value": 3
-      },
-      {
-        "cell": 1029100047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "真打秘劍・千重濤：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6031,
-        "value": 3
-      },
-      {
-        "cell": 1029100048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "攻擊時賦予混亂4",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17047404,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1029100049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "惡顏領域時攻擊招式威力↓2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13022102,
-          "notes": "惡顏領域時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當領域為惡顏領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1029100050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "對手惡傷害場地時威力提升3",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13019903,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "hazard",
-                "type": "dark"
-              }
-            }
-          ],
-          "notes": "等級 3 → 招式威力 +30%（官方效果資料 13019903）；條件「對手場地為惡傷害場地」以 hazard: dark 判斷。"
-        },
-        "encoded": true,
-        "desc": "當對手場地為惡傷害場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1029100051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1029100052,
-        "x": 0, "y": -3, "z": 3,
-        "name": "工藝製作高手之秘劍・千重濤：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98100,
-        "value": 25
-      },
-      {
-        "cell": 1029100053,
-        "x": 0, "y": 3, "z": -3,
-        "name": "工藝製作高手之秘劍・千重濤：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 98100,
-        "value": 25
-      }
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1029100052, 0, 3, 5, 60, { name: "工藝製作高手之秘劍・千重濤：威力+25", moveLevel: 3, kind: "power", moveId: 98100, value: 25 }),
+      tile(1029100053, 0, -3, 5, 60, { name: "工藝製作高手之秘劍・千重濤：威力+25", moveLevel: 3, kind: "power", moveId: 98100, value: 25 })
     ],
     "luckyExclusive": [
       {

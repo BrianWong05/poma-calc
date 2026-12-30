@@ -1,5 +1,6 @@
 /* 梧桐＆鬃岩狼人（黃昏的樣子） — 來源：brybry 遊戲資料表（trainerId 10064010000，2026-12-14 取得，首次推出 2023-09-04）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10064010000",
     "releaseDate": "2023-09-04",
@@ -371,850 +372,175 @@
       "notes": "PassiveSkillChild：13082602 沙暴時威力↑Ｇ２（沙暴時我方全體招式威力 +20%，等級 2 × 10%）、19052501 極巨岩石後變成岩石領域（lsd 說明裡的招式名是 MoveId 7013（極巨岩石，原文的招式名標籤未展開，說明已改寫成招式名））、17065509 快攻招式後賦予物理增強(１)９（和被動第三項同 ID，兩項各自獨立、都會觸發，沿用 10133100000 的寫法；用衝岩 662 限定）。"
     },
     "grid": [
-      {
-        "cell": 1006401000,
-        "x": -1, "y": 1, "z": 0,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006401001,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006401002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006401003,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006401004,
-        "x": 1, "y": 0, "z": -1,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006401005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1006401006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "沙暴時威力提升２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13010202,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13010202）。"
+      tile(1006401000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006401001, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006401002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006401003, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006401004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006401005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1006401006, 0, -2, 8, 96, {
+        name: "沙暴時威力提升２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13010202, power: [{ scope: "move", value: 0.2, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "等級 2 → +20%（官方效果資料 13010202）。"
         },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，會提高招式的威力。"
-      },
-      {
-        "cell": 1006401007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次上場時計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當天氣為沙暴時，會提高招式的威力。"
+      }),
+      tile(1006401007, 0, -4, 10, 120, {
+        name: "首次上場時計數加速１", moveLevel: 4, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1006401008, 1, -4, 10, 120, {
+        name: "衝岩：攻擊時防禦下降２階段９", moveLevel: 5, kind: "passive", moveId: 662,
+        effect: {
+          id: 18100509,
+          triggers: [{ on: "afterAttackHit", moveId: 662, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -2 }] }],
+          notes: "說明沒有寫機率，編成 100%。"
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1006401008,
-        "x": 1, "y": 3, "z": -4,
-        "name": "衝岩：攻擊時防禦下降２階段９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 662,
-        "effect": {
-          "id": 18100509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 662,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫機率，編成 100%。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦２階段。"
+      }),
+      tile(1006401009, 0, 2, 5, 60, {
+        name: "攻擊下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1006401010, 0, 4, 10, 120, {
+        name: "衝岩：招式後下次不消耗計量槽９", moveLevel: 4, kind: "passive", moveId: 662,
+        effect: {
+          id: 17046509,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 662, do: [{ op: "freeNext", who: "self" }] }]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦２階段。"
-      },
-      {
-        "cell": 1006401009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1006401011, -1, 4, 10, 120, {
+        name: "拍組極巨化招式後下次不消耗計量槽Ｇ", moveLevel: 5, kind: "passive",
+        effect: { id: 17066501, triggers: [{ on: "afterMax", do: [{ op: "freeNext", who: "allies" }] }] },
+        encoded: true, desc: "使出拍組極巨化招式後，會讓我方全體拍組變成下次計量槽消耗０狀態。"
+      }),
+      tile(1006401012, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1006401013, 3, -2, 5, 60, { name: "尖石攻擊：命中率+10", kind: "accuracy", moveId: 444, value: 10 }),
+      tile(1006401014, 2, -2, 3, 36, { name: "尖石攻擊：威力+3", kind: "power", moveId: 444, value: 3 }),
+      tile(1006401015, 1, -2, 3, 36, { name: "尖石攻擊：威力+3", kind: "power", moveId: 444, value: 3 }),
+      tile(1006401016, 3, -3, 8, 96, {
+        name: "沙暴時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17040901, notes: "沙暴時每次行動後回復自己的 HP：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當天氣為沙暴時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1006401017, 2, -3, 5, 60, { name: "尖石攻擊：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 444, value: 10 }),
+      tile(1006401018, 1, -3, 9, 108, {
+        name: "沙暴時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010402, gaugeAccel: [{ n: 2, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "沙暴時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1006401010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "衝岩：招式後下次不消耗計量槽９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "moveId": 662,
-        "effect": {
-          "id": 17046509,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 662,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當天氣為沙暴時，招式計量槽會累積得較快。"
+      }),
+      tile(1006401019, 3, -4, 10, 120, {
+        name: "沙暴時威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13010205, power: [{ scope: "move", value: 0.5, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "等級 5 → +50%（官方效果資料 13010205）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1006401011,
-        "x": -1, "y": -3, "z": 4,
-        "name": "拍組極巨化招式後下次不消耗計量槽Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17066501,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當天氣為沙暴時，會提高招式的威力。"
+      }),
+      tile(1006401020, 2, -4, 10, 120, {
+        name: "上場時擊中要害率提升１", moveLevel: 3, kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1006401021, -2, 1, 5, 60, {
+        name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1006401022, -3, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006401023, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006401024, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006401025, -3, 3, 3, 36, { name: "衝岩：威力+3", moveLevel: 2, kind: "power", moveId: 662, value: 3 }),
+      tile(1006401026, -2, 3, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1006401027, -1, 3, 3, 36, { name: "衝岩：威力+3", moveLevel: 2, kind: "power", moveId: 662, value: 3 }),
+      tile(1006401028, -3, 4, 10, 120, {
+        name: "上場時攻擊提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045902, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊２階段。"
+      }),
+      tile(1006401029, -2, 4, 10, 120, {
+        name: "攻擊提升時拍組招式威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014805, power: [{ scope: "sync", value: 0.5, cond: { k: "selfStatUp", stat: "atk" } }],
+          notes: "等級 5 → +50%（官方效果資料 16014805）。"
         },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會讓我方全體拍組變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1006401012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1006401013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "尖石攻擊：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "accuracy",
-        "moveId": 444,
-        "value": 10
-      },
-      {
-        "cell": 1006401014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "尖石攻擊：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 444,
-        "value": 3
-      },
-      {
-        "cell": 1006401015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "尖石攻擊：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 444,
-        "value": 3
-      },
-      {
-        "cell": 1006401016,
-        "x": 3, "y": 0, "z": -3,
-        "name": "沙暴時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17040901,
-          "notes": "沙暴時每次行動後回復自己的 HP：沒有公布回復量，未編碼。"
+        encoded: true, desc: "當自己的攻擊提高時，會提高拍組招式的威力。"
+      }),
+      tile(1006401030, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1006401031, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006401032, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006401033, 1, 2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006401034, 2, 2, 3, 36, { name: "衝岩：威力+3", kind: "power", moveId: 662, value: 3 }),
+      tile(1006401035, 3, 2, 3, 36, { name: "衝岩：威力+3", kind: "power", moveId: 662, value: 3 }),
+      tile(1006401036, 1, 3, 3, 36, { name: "衝岩：威力+3", moveLevel: 2, kind: "power", moveId: 662, value: 3 }),
+      tile(1006401037, 2, 3, 7, 84, {
+        name: "動腦思考……！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 10640,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10640, do: [{ op: "restoreUse", moveId: 10640, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": false,
-        "desc": "當天氣為沙暴時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1006401017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "尖石攻擊：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 444,
-        "value": 10
-      },
-      {
-        "cell": 1006401018,
-        "x": 1, "y": 2, "z": -3,
-        "name": "沙暴時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "沙暴時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1006401038, 3, 3, 10, 120, {
+        name: "首次拍組招式後場地招式計量槽加速", moveLevel: 2, kind: "passive",
+        effect: { id: 19020501, triggers: [{ on: "afterSync", first: true, do: [{ op: "gaugeAccelField" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1006401039, 1, 4, 10, 120, {
+        name: "動腦思考……！：招式後速度提升Ｇ２", moveLevel: 3, kind: "passive", moveId: 10640,
+        effect: {
+          id: 18044102,
+          triggers: [{ on: "afterTrainer", moveId: 10640, do: [{ op: "stat", who: "allies", stat: "spe", n: 2 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1006401019,
-        "x": 3, "y": 1, "z": -4,
-        "name": "沙暴時威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010205,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13010205）。"
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的速度２階段。"
+      }),
+      tile(1006401040, 2, 4, 10, 120, {
+        name: "首次拍組招式後快攻次數回復１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16020701,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 662, n: 1, who: "self" }] }],
+          notes: "「有快攻效果的招式」只有衝岩（662，Move 標籤 QuickMove），所以用 moveId 662 限定。"
         },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，會提高招式的威力。"
-      },
-      {
-        "cell": 1006401020,
-        "x": 2, "y": 2, "z": -4,
-        "name": "上場時擊中要害率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次使出拍組招式時，會幫自己有快攻效果的招式的使用次數回復１次。"
+      }),
+      tile(1006401041, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006401042, -2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1006401043, -3, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1006401044, -1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1006401045, -2, -2, 3, 36, { name: "尖石攻擊：威力+3", kind: "power", moveId: 444, value: 3 }),
+      tile(1006401046, -3, -2, 3, 36, { name: "尖石攻擊：威力+3", kind: "power", moveId: 444, value: 3 }),
+      tile(1006401047, -1, -3, 3, 36, { name: "尖石攻擊：威力+3", moveLevel: 2, kind: "power", moveId: 444, value: 3 }),
+      tile(1006401048, -2, -3, 7, 84, {
+        name: "尖石攻擊：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 444,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 444, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1006401021,
-        "x": -2, "y": 1, "z": 1,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1006401049, -3, -3, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1006401050, -1, -4, 8, 96, { name: "極巨岩石：威力+100", moveLevel: 3, kind: "power", moveId: 7013, value: 100 }),
+      tile(1006401051, -2, -4, 10, 120, {
+        name: "沙暴時拍組招式提升９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011809, power: [{ scope: "sync", value: 0.9, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "等級 9 → +90%（官方效果資料 16011809）。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1006401022,
-        "x": -3, "y": 1, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006401023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006401024,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006401025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "衝岩：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 662,
-        "value": 3
-      },
-      {
-        "cell": 1006401026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1006401027,
-        "x": -1, "y": -2, "z": 3,
-        "name": "衝岩：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 662,
-        "value": 3
-      },
-      {
-        "cell": 1006401028,
-        "x": -3, "y": -1, "z": 4,
-        "name": "上場時攻擊提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045902,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1006401029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "攻擊提升時拍組招式威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014805,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 16014805）。"
-        },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1006401030,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1006401031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006401032,
-        "x": 3, "y": -4, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006401033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006401034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "衝岩：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 662,
-        "value": 3
-      },
-      {
-        "cell": 1006401035,
-        "x": 3, "y": -5, "z": 2,
-        "name": "衝岩：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 662,
-        "value": 3
-      },
-      {
-        "cell": 1006401036,
-        "x": 1, "y": -4, "z": 3,
-        "name": "衝岩：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 662,
-        "value": 3
-      },
-      {
-        "cell": 1006401037,
-        "x": 2, "y": -5, "z": 3,
-        "name": "動腦思考……！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10640,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10640,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10640,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1006401038,
-        "x": 3, "y": -6, "z": 3,
-        "name": "首次拍組招式後場地招式計量槽加速",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 19020501,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1006401039,
-        "x": 1, "y": -5, "z": 4,
-        "name": "動腦思考……！：招式後速度提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 10640,
-        "effect": {
-          "id": 18044102,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10640,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的速度２階段。"
-      },
-      {
-        "cell": 1006401040,
-        "x": 2, "y": -6, "z": 4,
-        "name": "首次拍組招式後快攻次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16020701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 662,
-                  "n": 1,
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "「有快攻效果的招式」只有衝岩（662，Move 標籤 QuickMove），所以用 moveId 662 限定。"
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己有快攻效果的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1006401041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006401042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1006401043,
-        "x": -3, "y": 4, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1006401044,
-        "x": -1, "y": 3, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1006401045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "尖石攻擊：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 444,
-        "value": 3
-      },
-      {
-        "cell": 1006401046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "尖石攻擊：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 444,
-        "value": 3
-      },
-      {
-        "cell": 1006401047,
-        "x": -1, "y": 4, "z": -3,
-        "name": "尖石攻擊：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 444,
-        "value": 3
-      },
-      {
-        "cell": 1006401048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "尖石攻擊：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 444,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 444,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1006401049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1006401050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "極巨岩石：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7013,
-        "value": 100
-      },
-      {
-        "cell": 1006401051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "沙暴時拍組招式提升９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011809,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 16011809）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1006401052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "共同邁步該走的路途之岩石衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 100200,
-        "value": 25
-      },
-      {
-        "cell": 1006401053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "共同邁步該走的路途之岩石衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 100200,
-        "value": 25
-      }
+        encoded: true, desc: "當天氣為沙暴時，會提高拍組招式的威力。"
+      }),
+      tile(1006401052, 0, -3, 5, 60, { name: "共同邁步該走的路途之岩石衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 100200, value: 25 }),
+      tile(1006401053, 0, 3, 5, 60, { name: "共同邁步該走的路途之岩石衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 100200, value: 25 })
     ],
     "luckyExclusive": [
       {

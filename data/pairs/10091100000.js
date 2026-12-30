@@ -1,5 +1,6 @@
 /* 美極套裝竹蘭（異裝２）＆路卡利歐 — 來源：brybry 遊戲資料表（trainerId 10091100000，2026-12-13 取得，首次推出 2022-08-30）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10091100000",
     "releaseDate": "2022-08-30",
@@ -306,856 +307,190 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1009110000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009110001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009110002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009110003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009110004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009110005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009110006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009110007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "真空波：威力+4",
-        "kind": "power",
-        "moveId": 410,
-        "value": 4
-      },
-      {
-        "cell": 1009110008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009110009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 5,
-        "orbs": 60,
-        "name": "沙暴無效",
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
+      tile(1009110000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009110001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009110002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009110003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009110004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009110005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009110006, 1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009110007, 2, -3, 3, 36, { name: "真空波：威力+4", kind: "power", moveId: 410, value: 4 }),
+      tile(1009110008, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009110009, 3, -4, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1009110010, 2, -4, 3, 36, { name: "真空波：威力+4", kind: "power", moveId: 410, value: 4 }),
+      tile(1009110011, 1, -4, 4, 48, { moveLevel: 2, name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1009110012, 3, -5, 3, 36, { name: "真空波：威力+4", kind: "power", moveId: 410, value: 4 }),
+      tile(1009110013, 2, -5, 10, 120, {
+        moveLevel: 2, name: "傷藥：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1009110014, 1, -5, 7, 84, {
+        moveLevel: 3, name: "傷藥：招式後招式次數回復２", kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1009110010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "真空波：威力+4",
-        "kind": "power",
-        "moveId": 410,
-        "value": 4
-      },
-      {
-        "cell": 1009110011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "防禦+10",
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1009110012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "真空波：威力+4",
-        "kind": "power",
-        "moveId": 410,
-        "value": 4
-      },
-      {
-        "cell": 1009110013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009110015, 3, -6, 7, 84, {
+        moveLevel: 2, name: "傷藥：招式後招式次數回復２", kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1009110014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "傷藥：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009110016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "傷藥：ＨＰ回復招式回復量增加１", kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1009110017, -2, 2, 5, 60, { name: "速度下降無效", kind: "passive", effect: { id: 18020501, statImmune: ["spe"] }, encoded: true, desc: "速度不會降低。" }),
+      tile(1009110018, -3, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009110019, -1, 2, 3, 36, { name: "超波導彈：威力+4", kind: "power", moveId: 6002, value: 4 }),
+      tile(1009110020, -2, 3, 3, 36, { name: "超波導彈：威力+4", kind: "power", moveId: 6002, value: 4 }),
+      tile(1009110021, -3, 4, 7, 84, {
+        moveLevel: 2, name: "依防禦升幅威力提升", kind: "passive",
+        effect: {
+          id: 13012401, power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
+        },
+        encoded: true, desc: "自己的防禦提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1009110022, -1, 3, 3, 36, { moveLevel: 2, name: "超波導彈：威力+4", kind: "power", moveId: 6002, value: 4 }),
+      tile(1009110023, -2, 4, 7, 84, {
+        moveLevel: 2, name: "還沒完呢！：招式後招式次數回復２", kind: "passive", moveId: 10919,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10919, do: [{ op: "restoreUse", moveId: 10919, n: 1, chance: 0.3 }] }],
+          notes: "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009110024, -3, 5, 8, 96, { moveLevel: 3, name: "HP+50", kind: "stat", stat: "hp", value: 50 }),
+      tile(1009110025, -1, 4, 10, 120, {
+        moveLevel: 3, name: "全種類下降無效", kind: "passive",
+        effect: { id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"] }, encoded: true,
+        desc: "所有的能力都不會降低。"
+      }),
+      tile(1009110026, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009110027, 2, 1, 5, 60, {
+        name: "中毒無效", kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1009110028, 1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009110029, 3, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009110030, 2, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009110031, 1, 3, 3, 36, { moveLevel: 2, name: "超波導彈：威力+4", kind: "power", moveId: 6002, value: 4 }),
+      tile(1009110032, 3, 2, 3, 36, { name: "超波導彈：威力+4", kind: "power", moveId: 6002, value: 4 }),
+      tile(1009110033, 2, 3, 7, 84, {
+        moveLevel: 2, name: "真空波：招式後招式計量槽增加３", kind: "passive", moveId: 410,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 410, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009110034, 1, 4, 10, 120, {
+        moveLevel: 3, name: "首次拍組招式後下次不消耗計量槽Ｇ", kind: "passive",
+        effect: { id: 17047201, triggers: [{ on: "afterSync", first: true, do: [{ op: "freeNext", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
+      }),
+      tile(1009110035, 3, 3, 8, 96, {
+        moveLevel: 2, name: "畏縮無效Ｇ", kind: "passive", effect: { id: 17012201, teamImmune: ["flinch"] }, encoded: true,
+        desc: "我方全體拍組不會陷入畏縮狀態。"
+      }),
+      tile(1009110036, 2, 4, 10, 120, {
+        moveLevel: 3, name: "真空波：寶可夢出招後要害率↑Ｇ９", kind: "passive", moveId: 410,
+        effect: {
+          id: 18043109,
+          triggers: [{ on: "afterMove", moveId: 410, do: [{ op: "stat", who: "allies", stat: "crit", n: 1 }] }]
+        },
+        encoded: true, desc: "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1009110037, -2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009110038, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009110039, -3, 0, 3, 36, { name: "真空波：威力+4", kind: "power", moveId: 410, value: 4 }),
+      tile(1009110040, -2, -1, 3, 36, { name: "真空波：威力+4", kind: "power", moveId: 410, value: 4 }),
+      tile(1009110041, -1, -2, 8, 96, {
+        moveLevel: 2, name: "真空波：攻擊時賦予混亂４", kind: "passive", moveId: 410,
+        effect: {
+          id: 17047404,
+          triggers: [{ on: "afterAttackHit", moveId: 410, do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1009110042, -3, -1, 9, 108, {
+        moveLevel: 2, name: "拳頭領域時招式計量槽加速２", kind: "passive",
+        effect: { id: 12011702, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "fighting" } }], notes: "拳頭領域時計量槽累積 ×[1＋2×25%÷拍組數]。" },
+        encoded: true, desc: "當領域為拳頭領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1009110043, -2, -2, 7, 84, {
+        moveLevel: 2, name: "拳頭領域時被攻擊時ＨＰ回復４", kind: "passive",
+        effect: {
+          id: 11012304,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
+              on: "hitByMove", if: { k: "zone", type: "fighting" },
+              do: [{ op: "healMaxHp", who: "self", percent: 6.25, chance: 0.5 }]
             }
           ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+          notes: "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009110015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "傷藥：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
+        encoded: true, desc: "當領域為拳頭領域且受到招式攻擊時，有５０％的機率會回復自己的ＨＰ。"
+      }),
+      tile(1009110044, -1, -3, 8, 96, {
+        moveLevel: 3, name: "真空波：攻擊時賦予麻痺４", kind: "passive", moveId: 410,
+        effect: {
+          id: 17049704,
+          triggers: [{ on: "afterAttackHit", moveId: 410, do: [{ op: "status", who: "hitTargets", kind: "paralysis", chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入麻痺狀態。"
+      }),
+      tile(1009110045, -3, -2, 10, 120, {
+        moveLevel: 3, name: "首次上場時計數加速１", kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1009110046, 0, -3, 5, 60, { moveLevel: 3, name: "對戰見分曉之波導彈：威力+25", kind: "power", moveId: 63400, value: 25 }),
+      tile(1009110047, 0, 3, 5, 60, { moveLevel: 3, name: "對戰見分曉之波導彈：威力+25", kind: "power", moveId: 63400, value: 25 }),
+      tile(1009110051, 0, -2, 0, 5, {
+        moveLevel: 5, name: "引領鬥志的力量", kind: "passive",
+        effect: {
+          id: 99036701, power: [{ scope: "sync", who: "allies", value: 0.2, cond: { k: "zone", type: "fighting" } }],
+          extends: [{ field: "zone", key: "fighting", sec: 50 }],
+          notes: "PassiveSkillChild：16031202 拳頭領域時拍組招式↑Ｇ２（我方全體拍組招式威力 +20%，每階 10%）、19056505 拳頭領域時間延長５（5 × 10 = 50 秒）。"
+        },
+        encoded: true,
+        desc: "當領域為拳頭領域時，會提高我方全體拍組的拍組招式的威力。領域變成拳頭領域的瞬間在場上時，會延長拳頭領域的持續時間。"
+      }),
+      tile(1009110052, 0, 2, 0, 5, {
+        moveLevel: 4, name: "登場時物理／特殊增強Ｇ２", kind: "passive",
+        effect: {
+          id: 17089802,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009110016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1009110017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 5,
-        "orbs": 60,
-        "name": "速度下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020501,
-          "statImmune": [
-            "spe"
-          ]
-        },
-        "encoded": true,
-        "desc": "速度不會降低。"
-      },
-      {
-        "cell": 1009110018,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009110019,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "超波導彈：威力+4",
-        "kind": "power",
-        "moveId": 6002,
-        "value": 4
-      },
-      {
-        "cell": 1009110020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "超波導彈：威力+4",
-        "kind": "power",
-        "moveId": 6002,
-        "value": 4
-      },
-      {
-        "cell": 1009110021,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "依防禦升幅威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 13012401,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的防禦提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009110022,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "超波導彈：威力+4",
-        "kind": "power",
-        "moveId": 6002,
-        "value": 4
-      },
-      {
-        "cell": 1009110023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "還沒完呢！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 10919,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10919,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10919,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009110024,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "HP+50",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 50
-      },
-      {
-        "cell": 1009110025,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "全種類下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ]
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1009110026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009110027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 5,
-        "orbs": 60,
-        "name": "中毒無效",
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1009110028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009110029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009110030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009110031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "超波導彈：威力+4",
-        "kind": "power",
-        "moveId": 6002,
-        "value": 4
-      },
-      {
-        "cell": 1009110032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "超波導彈：威力+4",
-        "kind": "power",
-        "moveId": 6002,
-        "value": 4
-      },
-      {
-        "cell": 1009110033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "真空波：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 410,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 410,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009110034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次拍組招式後下次不消耗計量槽Ｇ",
-        "kind": "passive",
-        "effect": {
-          "id": 17047201,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
+              on: "battleStart",
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }, { op: "upNext", who: "allies", cat: "spec", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1009110035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "畏縮無效Ｇ",
-        "kind": "passive",
-        "effect": {
-          "id": 17012201,
-          "teamImmune": ["flinch"]
-        },
-        "encoded": true,
-        "desc": "我方全體拍組不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1009110036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "真空波：寶可夢出招後要害率↑Ｇ９",
-        "kind": "passive",
-        "moveId": 410,
-        "effect": {
-          "id": 18043109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 410,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1009110037,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009110038,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009110039,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "真空波：威力+4",
-        "kind": "power",
-        "moveId": 410,
-        "value": 4
-      },
-      {
-        "cell": 1009110040,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "真空波：威力+4",
-        "kind": "power",
-        "moveId": 410,
-        "value": 4
-      },
-      {
-        "cell": 1009110041,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "真空波：攻擊時賦予混亂４",
-        "kind": "passive",
-        "moveId": 410,
-        "effect": {
-          "id": 17047404,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 410,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1009110042,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "name": "拳頭領域時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12011702,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "fighting"
-              }
-            }
-          ],
-          "notes": "拳頭領域時計量槽累積 ×[1＋2×25%÷拍組數]。"
-        },
-        "encoded": true,
-        "desc": "當領域為拳頭領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1009110043,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "拳頭領域時被攻擊時ＨＰ回復４",
-        "kind": "passive",
-        "effect": {
-          "id": 11012304,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "if": {
-                "k": "zone",
-                "type": "fighting"
-              },
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "self",
-                  "percent": 6.25,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
-        },
-        "encoded": true,
-        "desc": "當領域為拳頭領域且受到招式攻擊時，有５０％的機率會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1009110044,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "真空波：攻擊時賦予麻痺４",
-        "kind": "passive",
-        "moveId": 410,
-        "effect": {
-          "id": 17049704,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 410,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "paralysis",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入麻痺狀態。"
-      },
-      {
-        "cell": 1009110045,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次上場時計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1009110046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "對戰見分曉之波導彈：威力+25",
-        "kind": "power",
-        "moveId": 63400,
-        "value": 25
-      },
-      {
-        "cell": 1009110047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "對戰見分曉之波導彈：威力+25",
-        "kind": "power",
-        "moveId": 63400,
-        "value": 25
-      },
-      {
-        "cell": 1009110051,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "引領鬥志的力量",
-        "kind": "passive",
-        "effect": {
-          "id": 99036701,
-          "power": [
-            {
-              "scope": "sync",
-              "who": "allies",
-              "value": 0.2,
-              "cond": {
-                "k": "zone",
-                "type": "fighting"
-              }
-            }
-          ],
-          "extends": [
-            {
-              "field": "zone",
-              "key": "fighting",
-              "sec": 50
-            }
-          ],
-          "notes": "PassiveSkillChild：16031202 拳頭領域時拍組招式↑Ｇ２（我方全體拍組招式威力 +20%，每階 10%）、19056505 拳頭領域時間延長５（5 × 10 = 50 秒）。"
-        },
-        "encoded": true,
-        "desc": "當領域為拳頭領域時，會提高我方全體拍組的拍組招式的威力。領域變成拳頭領域的瞬間在場上時，會延長拳頭領域的持續時間。"
-      },
-      {
-        "cell": 1009110052,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "登場時物理／特殊增強Ｇ２",
-        "kind": "passive",
-        "effect": {
-          "id": 17089802,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1800102771,
-        "x": -4, "y": 3, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "對戰見分曉之波導彈：威力+30",
-        "kind": "power",
-        "moveId": 63400,
-        "value": 30
-      },
-      {
-        "cell": 1800102772,
-        "x": -4, "y": 2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "name": "對戰見分曉之波導彈：威力+30",
-        "kind": "power",
-        "moveId": 63400,
-        "value": 30
-      },
-      {
-        "cell": 1800102773,
-        "x": -4, "y": 1, "z": 3,
-        "energy": 0,
-        "orbs": 5,
-        "name": "對戰見分曉之波導彈：威力+30",
-        "kind": "power",
-        "moveId": 63400,
-        "value": 30
-      }
+        encoded: true,
+        desc: "上場時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
+      }),
+      tile(1800102771, -4, 1, 0, 5, { name: "對戰見分曉之波導彈：威力+30", kind: "power", moveId: 63400, value: 30 }),
+      tile(1800102772, -4, 2, 0, 5, { name: "對戰見分曉之波導彈：威力+30", kind: "power", moveId: 63400, value: 30 }),
+      tile(1800102773, -4, 3, 0, 5, { name: "對戰見分曉之波導彈：威力+30", kind: "power", moveId: 63400, value: 30 })
     ],
     "luckyExclusive": [
       {

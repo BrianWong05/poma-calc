@@ -1,5 +1,6 @@
 /* 小遙（2022週年慶）＆拉帝亞斯 — 來源：brybry 遊戲資料表（trainerId 10126500000，2026-12-14 取得，首次推出 2022-02-28）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10126500000",
     "releaseDate": "2022-02-28",
@@ -316,924 +317,193 @@
       "notes": "PassiveSkillChild：15010102 首次上場時計數加速２、19051703 精神場地時間延長３（階級 × 10 秒＝30 秒）、17077409 使出精神祈禱時賦予特殊增強(１)Ｇ９（afterTrainer 加 moveId 19720；９ → 100%）。"
     },
     "grid": [
-      {
-        "cell": 1012650000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012650001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012650002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012650003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012650004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012650005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012650006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012650007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012650008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012650009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012650010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "薄霧球：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 296,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 296,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1012650000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012650001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012650002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012650003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012650004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012650005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012650006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012650007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012650008, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012650009, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012650010, 2, -4, 7, 84, {
+        name: "薄霧球：招式後招式計量槽增加3", kind: "passive", moveId: 296,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 296, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012650011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "薄霧球：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 296,
-        "value": 3
-      },
-      {
-        "cell": 1012650012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012650013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "薄霧球：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 296,
-        "value": 3
-      },
-      {
-        "cell": 1012650014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "依對手特攻降幅拍組招式威力↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16012801,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012650011, 1, -4, 3, 36, { name: "薄霧球：威力+3", moveLevel: 2, kind: "power", moveId: 296, value: 3 }),
+      tile(1012650012, 3, -5, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012650013, 2, -5, 3, 36, { name: "薄霧球：威力+3", moveLevel: 2, kind: "power", moveId: 296, value: 3 }),
+      tile(1012650014, 1, -5, 10, 120, {
+        name: "依對手特攻降幅拍組招式威力↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16012801,
+          power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012650015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "首次拍組招式後場地招式計量槽加速",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 19020501,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1012650015, 3, -6, 9, 108, {
+        name: "首次拍組招式後場地招式計量槽加速", moveLevel: 2, kind: "passive",
+        effect: { id: 19020501, triggers: [{ on: "afterSync", first: true, do: [{ op: "gaugeAccelField" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1012650016, 2, -6, 10, 120, {
+        name: "依對手特攻降幅威力↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13011901, power: [{ scope: "move", stat: "spa", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13011901）：對手特攻每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1012650016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "依對手特攻降幅威力↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13011901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spa",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13011901）：對手特攻每降低 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "對手的特攻降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1012650017, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012650018, -3, 2, 5, 60, { name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1012650019, -2, 2, 3, 36, { name: "薄霧球：威力+3", kind: "power", moveId: 296, value: 3 }),
+      tile(1012650020, -3, 3, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1012650021, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012650022, -2, 3, 7, 84, {
+        name: "特攻強化Ｇ：招式後招式次數回復3", moveLevel: 2, kind: "passive", moveId: 19031,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19031, do: [{ op: "restoreUse", moveId: 19031, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "對手的特攻降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012650017,
-        "x": -2, "y": 1, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012650018,
-        "x": -3, "y": 1, "z": 2,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012650023, -3, 4, 7, 84, {
+        name: "訓練家出招後特攻提升4", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18098704,
+          triggers: [{ on: "afterTrainer", do: [{ op: "stat", who: "self", stat: "spa", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1012650019,
-        "x": -2, "y": 0, "z": 2,
-        "name": "薄霧球：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 296,
-        "value": 3
-      },
-      {
-        "cell": 1012650020,
-        "x": -3, "y": 0, "z": 3,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1012650021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012650022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "特攻強化Ｇ：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19031,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19031,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19031,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "在訓練家使出招式時，有５０％的機率會提高自己的特攻１階段。"
+      }),
+      tile(1012650024, -1, 3, 10, 120, {
+        name: "首次上場時特攻下降Ｇ2", moveLevel: 3, kind: "passive",
+        effect: { id: 18098902, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "spa", n: -2 }] }] },
+        encoded: true, desc: "首次上場時，會降低對手全體拍組的特攻２階段。"
+      }),
+      tile(1012650025, -2, 4, 9, 108, {
+        name: "首次拍組招式後下次效果絕佳威力提升", moveLevel: 3, kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1012650026, 2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012650027, 3, -1, 5, 60, { name: "特防下降無效", kind: "passive", effect: { id: 18020401, statImmune: ["spd"] }, encoded: true, desc: "特防不會降低。" }),
+      tile(1012650028, 2, 0, 3, 36, { name: "薄霧球：威力+3", kind: "power", moveId: 296, value: 3 }),
+      tile(1012650029, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012650030, 3, 0, 4, 48, { name: "特防+10", moveLevel: 2, kind: "stat", stat: "spd", value: 10 }),
+      tile(1012650031, 2, 1, 6, 72, {
+        name: "精神場地時異常無效", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17011801, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          immuneIf: { k: "terrain", type: "psychic" }
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012650023,
-        "x": -3, "y": -1, "z": 4,
-        "name": "訓練家出招後特攻提升4",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18098704,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "當場地為精神場地時，不會陷入異常狀態。"
+      }),
+      tile(1012650032, 1, 2, 7, 84, {
+        name: "精神祈禱：招式後招式次數回復3", moveLevel: 3, kind: "passive", moveId: 19720,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19720, do: [{ op: "restoreUse", moveId: 19720, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，有５０％的機率會提高自己的特攻１階段。"
-      },
-      {
-        "cell": 1012650024,
-        "x": -1, "y": -2, "z": 3,
-        "name": "首次上場時特攻下降Ｇ2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18098902,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spa",
-                  "n": -2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012650033, 3, 1, 7, 84, {
+        name: "訓練家出招後特防提升4", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18098804,
+          triggers: [{ on: "afterTrainer", do: [{ op: "stat", who: "self", stat: "spd", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "首次上場時，會降低對手全體拍組的特攻２階段。"
-      },
-      {
-        "cell": 1012650025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "在訓練家使出招式時，有５０％的機率會提高自己的特防１階段。"
+      }),
+      tile(1012650034, 2, 2, 12, 144, {
+        name: "精神祈禱：招式後計數加速9", moveLevel: 3, kind: "passive", moveId: 19720,
+        effect: { id: 15010609, triggers: [{ on: "afterTrainer", moveId: 19720, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1012650035, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012650036, -2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012650037, -1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012650038, -3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012650039, -2, -2, 7, 84, {
+        name: "我們感情超好的！：招式後招式計量槽增加3", kind: "passive", moveId: 11269,
+        effect: {
+          id: 12020103, triggers: [{ on: "afterTrainer", moveId: 11269, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1012650026,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012650027,
-        "x": 3, "y": -2, "z": -1,
-        "name": "特防下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020401,
-          "statImmune": [
-            "spd"
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012650040, -3, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012650041, -1, -3, 3, 36, { name: "薄霧球：威力+3", moveLevel: 2, kind: "power", moveId: 296, value: 3 }),
+      tile(1012650042, -2, -3, 3, 36, { name: "薄霧球：威力+3", moveLevel: 2, kind: "power", moveId: 296, value: 3 }),
+      tile(1012650043, -3, -3, 7, 84, {
+        name: "我們感情超好的！：招式後招式次數回復3", moveLevel: 2, kind: "passive", moveId: 11269,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 11269, do: [{ op: "restoreUse", moveId: 11269, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1012650028,
-        "x": 2, "y": -2, "z": 0,
-        "name": "薄霧球：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 296,
-        "value": 3
-      },
-      {
-        "cell": 1012650029,
-        "x": 1, "y": -2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012650030,
-        "x": 3, "y": -3, "z": 0,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1012650031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "精神場地時異常無效",
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17011801,
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": { "k": "terrain", "type": "psychic" }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012650044, -1, -4, 10, 120, {
+        name: "依對手特防降幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011601,
+          power: [{ scope: "sync", stat: "spd", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當場地為精神場地時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1012650032,
-        "x": 1, "y": -3, "z": 2,
-        "name": "精神祈禱：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19720,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19720,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19720,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1012650045, -2, -4, 10, 120, {
+        name: "依對手特防降幅威力↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013901, power: [{ scope: "move", stat: "spd", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012650033,
-        "x": 3, "y": -4, "z": 1,
-        "name": "訓練家出招後特防提升4",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18098804,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spd",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，有５０％的機率會提高自己的特防１階段。"
-      },
-      {
-        "cell": 1012650034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "精神祈禱：招式後計數加速9",
-        "energy": 12,
-        "orbs": 144,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19720,
-        "effect": {
-          "id": 15010609,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19720,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1012650035,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012650036,
-        "x": -2, "y": 3, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012650037,
-        "x": -1, "y": 3, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012650038,
-        "x": -3, "y": 4, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012650039,
-        "x": -2, "y": 4, "z": -2,
-        "name": "我們感情超好的！：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 11269,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11269,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012650040,
-        "x": -3, "y": 5, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012650041,
-        "x": -1, "y": 4, "z": -3,
-        "name": "薄霧球：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 296,
-        "value": 3
-      },
-      {
-        "cell": 1012650042,
-        "x": -2, "y": 5, "z": -3,
-        "name": "薄霧球：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 296,
-        "value": 3
-      },
-      {
-        "cell": 1012650043,
-        "x": -3, "y": 6, "z": -3,
-        "name": "我們感情超好的！：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11269,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11269,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11269,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012650044,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依對手特防降幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spd",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011601），對手特防 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012650045,
-        "x": -2, "y": 6, "z": -4,
-        "name": "依對手特防降幅威力↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013901,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spd",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013901）：對手特防每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的特防降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1012650046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "感情還能越來越好之薄霧球：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 62700,
-        "value": 25
-      },
-      {
-        "cell": 1012650047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "感情還能越來越好之薄霧球：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 62700,
-        "value": 25
-      },
-      {
-        "cell": 1012650048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1012650049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "上場時附帶回復Ｇ",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17063001,
-          "notes": "「上場時讓我方全體變成附帶回復狀態」只影響 HP 回復，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "上場時，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1012650050,
-        "x": 0, "y": 5, "z": -5,
-        "name": "上場時下次效果絕佳威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17043701,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1012650051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "命中率下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020601,
-          "statImmune": [
-            "acc"
-          ]
-        },
-        "encoded": true,
-        "desc": "命中率不會降低。"
-      },
-      {
-        "cell": 1012650052,
-        "x": -1, "y": -3, "z": 4,
-        "name": "上場時特防下降Ｇ１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18046701,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的特防１階段。"
-      },
-      {
-        "cell": 1012650053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "精神祈禱：招式後下次不消耗計量槽9",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 19720,
-        "effect": {
-          "id": 17046509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19720,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1800102759,
-        "x": -4, "y": 4, "z": 0,
-        "name": "感情還能越來越好之薄霧球：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 62700,
-        "value": 30
-      },
-      {
-        "cell": 1800102760,
-        "x": -4, "y": 3, "z": 1,
-        "name": "感情還能越來越好之薄霧球：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 62700,
-        "value": 30
-      },
-      {
-        "cell": 1800102761,
-        "x": -4, "y": 2, "z": 2,
-        "name": "感情還能越來越好之薄霧球：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 62700,
-        "value": 30
-      }
+        encoded: true, desc: "對手的特防降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1012650046, 0, -3, 5, 60, { name: "感情還能越來越好之薄霧球：威力+25", moveLevel: 3, kind: "power", moveId: 62700, value: 25 }),
+      tile(1012650047, 0, 3, 5, 60, { name: "感情還能越來越好之薄霧球：威力+25", moveLevel: 3, kind: "power", moveId: 62700, value: 25 }),
+      tile(1012650048, 0, -2, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true,
+        desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1012650049, 0, -4, 8, 96, {
+        name: "上場時附帶回復Ｇ", moveLevel: 4, kind: "passive",
+        effect: { id: 17063001, notes: "「上場時讓我方全體變成附帶回復狀態」只影響 HP 回復，不影響輸出，未編碼。" }, encoded: false,
+        desc: "上場時，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1012650050, 0, -5, 10, 120, {
+        name: "上場時下次效果絕佳威力提升", moveLevel: 5, kind: "passive",
+        effect: { id: 17043701, triggers: [{ on: "battleStart", do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "上場時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1012650051, 0, 2, 5, 60, {
+        name: "命中率下降無效", moveLevel: 2, kind: "passive", effect: { id: 18020601, statImmune: ["acc"] }, encoded: true,
+        desc: "命中率不會降低。"
+      }),
+      tile(1012650052, -1, 4, 8, 96, {
+        name: "上場時特防下降Ｇ１", moveLevel: 4, kind: "passive",
+        effect: { id: 18046701, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "spd", n: -1 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的特防１階段。"
+      }),
+      tile(1012650053, 1, 3, 8, 96, {
+        name: "精神祈禱：招式後下次不消耗計量槽9", moveLevel: 5, kind: "passive", moveId: 19720,
+        effect: { id: 17046509, triggers: [{ on: "afterTrainer", moveId: 19720, do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1800102759, -4, 0, 0, 5, { name: "感情還能越來越好之薄霧球：威力+30", kind: "power", moveId: 62700, value: 30 }),
+      tile(1800102760, -4, 1, 0, 5, { name: "感情還能越來越好之薄霧球：威力+30", kind: "power", moveId: 62700, value: 30 }),
+      tile(1800102761, -4, 2, 0, 5, { name: "感情還能越來越好之薄霧球：威力+30", kind: "power", moveId: 62700, value: 30 })
     ],
     "luckyExclusive": [
       {

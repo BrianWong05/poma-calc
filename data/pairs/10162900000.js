@@ -1,5 +1,6 @@
 /* 明輝（冠軍）＆帝牙盧卡（起源形態） — 來源：brybry 遊戲資料表（trainerId 10162900000，初登場 v2.72.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10162900000",
     "releaseDate": "2026-09-14",
@@ -395,878 +396,154 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1016291000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1016291001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1016291002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1016291003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1016291004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1016291005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1016291006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "現世時間的流動",
-        "effect": {
-          "triggers": [
+      tile(1016291000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1016291001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1016291002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1016291003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1016291004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1016291005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1016291006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "現世時間的流動",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 2,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 2,
-                  "chance": 1
-                },
-                {
-                  "op": "syncCd",
-                  "n": -3
-                }
+              on: "battleStart",
+              do: [
+                { op: "stat", who: "allies", stat: "def", n: 2, chance: 1 },
+                { op: "stat", who: "allies", stat: "spd", n: 2, chance: 1 }, { op: "syncCd", n: -3 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少３次。首次上場時，會提高我方全體拍組的防禦和特防２階段。"
-      },
-      {
-        "cell": 1016291007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次神奧的團結次數為０時招式次數回復１",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少３次。首次上場時，會提高我方全體拍組的防禦和特防２階段。"
+      }),
+      tile(1016291007, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "首次神奧的團結次數為０時招式次數回復１",
+        effect: { triggers: [{ on: "firstDepleteMove", moveId: 8211, do: [{ op: "restoreUse", moveId: 8211, n: 1 }] }] },
+        encoded: true, desc: "當「神奧的團結」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1016291008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1016291009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1016291010, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1016291011, 3, -4, 5, 60, {
+        moveLevel: 1, kind: "passive", name: "中毒無效", effect: { immune: ["poison", "toxic"] }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1016291012, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6223, value: 3, name: "龍息・破鑽：威力+3" }),
+      tile(1016291013, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6223, value: 3, name: "龍息・破鑽：威力+3" }),
+      tile(1016291014, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6223, value: 3, name: "龍息・破鑽：威力+3" }),
+      tile(1016291015, 2, -5, 7, 84, {
+        moveLevel: 2, moveId: 6223, kind: "passive", name: "龍息・破鑽：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6223, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1016291016, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時攻擊特攻↑Ｇ２",
+        effect: {
+          triggers: [
             {
-              "on": "firstDepleteMove",
-              "moveId": 8211,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 8211,
-                  "n": 1
-                }
+              on: "battleStart",
+              do: [
+                { op: "stat", who: "allies", stat: "atk", n: 2, chance: 1 },
+                { op: "stat", who: "allies", stat: "spa", n: 2, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當「神奧的團結」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1016291008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1016291009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1016291010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1016291011,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "中毒無效",
-        "effect": {
-          "immune": [
-            "poison",
-            "toxic"
-          ]
+        encoded: true, desc: "上場時，會提高我方全體拍組的攻擊和特攻２階段。"
+      }),
+      tile(1016291017, 3, -6, 8, 96, {
+        moveLevel: 2, moveId: 6223, kind: "passive", name: "龍息・破鑽：攻擊時特防下降９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 6223, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1016291012,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6223,
-        "value": 3,
-        "name": "龍息・破鑽：威力+3"
-      },
-      {
-        "cell": 1016291013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6223,
-        "value": 3,
-        "name": "龍息・破鑽：威力+3"
-      },
-      {
-        "cell": 1016291014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6223,
-        "value": 3,
-        "name": "龍息・破鑽：威力+3"
-      },
-      {
-        "cell": 1016291015,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 6223,
-        "kind": "passive",
-        "name": "龍息・破鑽：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防１階段。"
+      }),
+      tile(1016291018, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時挺住Ｇ", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "首次上場時，會讓我方全體拍組變成挺住狀態。"
+      }),
+      tile(1016291019, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1016291020, -3, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1016291021, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1016291022, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6224, value: 3, name: "時光咆哮・耀石：威力+3" }),
+      tile(1016291023, -3, 4, 3, 36, { moveLevel: 2, kind: "power", moveId: 6224, value: 3, name: "時光咆哮・耀石：威力+3" }),
+      tile(1016291024, -1, 3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1016291025, -2, 4, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "鬥陣時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1016291026, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "鬥陣時拍組招式↑Ｇ３",
+        effect: { power: [{ scope: "sync", value: 0.3, cond: "anyCircle", who: "allies" }] }, encoded: true,
+        desc: "當我方場地為任一鬥陣時，會提高我方全體拍組的拍組招式的威力。"
+      }),
+      tile(1016291027, -1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "鬥陣時擊中要害無效Ｇ", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，對手的攻擊不會擊中我方全體拍組的要害。"
+      }),
+      tile(1016291028, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1016291029, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1016291030, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1016291031, 3, 1, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1016291032, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6224, value: 3, name: "時光咆哮・耀石：威力+3" }),
+      tile(1016291033, 1, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 6224, value: 3, name: "時光咆哮・耀石：威力+3" }),
+      tile(1016291034, 3, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6224, value: 3, name: "時光咆哮・耀石：威力+3" }),
+      tile(1016291035, 2, 3, 8, 96, {
+        moveLevel: 2, moveId: 6223, kind: "passive", name: "龍息・破鑽：攻擊時防禦下降９",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 6223, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 1 }] }]
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
+      }),
+      tile(1016291036, 1, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時擊中要害率提升Ｇ３",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 3, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率３階段。"
+      }),
+      tile(1016291037, 3, 3, 8, 96, {
+        moveLevel: 2, moveId: 11627, kind: "passive", name: "掌管時間的榮耀：回復招式後附帶回復Ｇ", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當使出有回復效果的招式時，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1016291038, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次危機時ＨＰ回復４",
+        effect: { triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1016291039, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1016291040, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1016291041, -3, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1016291042, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6223, value: 3, name: "龍息・破鑽：威力+3" }),
+      tile(1016291043, -1, -2, 4, 48, { moveLevel: 2, kind: "stat", stat: "hp", value: 20, name: "HP+20" }),
+      tile(1016291044, -3, -1, 3, 36, { moveLevel: 2, kind: "power", moveId: 6223, value: 3, name: "龍息・破鑽：威力+3" }),
+      tile(1016291045, -2, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "龍之領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dragon" } }] }, encoded: true,
+        desc: "當領域為龍之領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1016291046, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "龍之領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "dragon", sec: 30 }] }, encoded: true,
+        desc: "領域變成龍之領域的瞬間在場上時，會延長龍之領域的持續時間。"
+      }),
+      tile(1016291047, -3, -2, 10, 120, {
+        moveLevel: 3, moveId: 11627, kind: "passive", name: "掌管時間的榮耀：首次招式後招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6223,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterTrainer", firstMoveUse: true, moveId: 11627,
+              do: [{ op: "restoreUse", moveId: 11627, n: 1, chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1016291016,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時攻擊特攻↑Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 2,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的攻擊和特攻２階段。"
-      },
-      {
-        "cell": 1016291017,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "moveId": 6223,
-        "kind": "passive",
-        "name": "龍息・破鑽：攻擊時特防下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 6223,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1016291018,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時挺住Ｇ",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "首次上場時，會讓我方全體拍組變成挺住狀態。"
-      },
-      {
-        "cell": 1016291019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1016291020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1016291021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1016291022,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6224,
-        "value": 3,
-        "name": "時光咆哮・耀石：威力+3"
-      },
-      {
-        "cell": 1016291023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6224,
-        "value": 3,
-        "name": "時光咆哮・耀石：威力+3"
-      },
-      {
-        "cell": 1016291024,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1016291025,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "鬥陣時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1016291026,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "鬥陣時拍組招式↑Ｇ３",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": "anyCircle",
-              "who": "allies"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，會提高我方全體拍組的拍組招式的威力。"
-      },
-      {
-        "cell": 1016291027,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "鬥陣時擊中要害無效Ｇ",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，對手的攻擊不會擊中我方全體拍組的要害。"
-      },
-      {
-        "cell": 1016291028,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1016291029,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1016291030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1016291031,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1016291032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6224,
-        "value": 3,
-        "name": "時光咆哮・耀石：威力+3"
-      },
-      {
-        "cell": 1016291033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6224,
-        "value": 3,
-        "name": "時光咆哮・耀石：威力+3"
-      },
-      {
-        "cell": 1016291034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6224,
-        "value": 3,
-        "name": "時光咆哮・耀石：威力+3"
-      },
-      {
-        "cell": 1016291035,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6223,
-        "kind": "passive",
-        "name": "龍息・破鑽：攻擊時防禦下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 6223,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1016291036,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時擊中要害率提升Ｇ３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 3,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率３階段。"
-      },
-      {
-        "cell": 1016291037,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 11627,
-        "kind": "passive",
-        "name": "掌管時間的榮耀：回復招式後附帶回復Ｇ",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當使出有回復效果的招式時，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1016291038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次危機時ＨＰ回復４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1016291039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1016291040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1016291041,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1016291042,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6223,
-        "value": 3,
-        "name": "龍息・破鑽：威力+3"
-      },
-      {
-        "cell": 1016291043,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20,
-        "name": "HP+20"
-      },
-      {
-        "cell": 1016291044,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6223,
-        "value": 3,
-        "name": "龍息・破鑽：威力+3"
-      },
-      {
-        "cell": 1016291045,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "龍之領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dragon"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為龍之領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1016291046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "龍之領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "dragon",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成龍之領域的瞬間在場上時，會延長龍之領域的持續時間。"
-      },
-      {
-        "cell": 1016291047,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 3,
-        "moveId": 11627,
-        "kind": "passive",
-        "name": "掌管時間的榮耀：首次招式後招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "firstMoveUse": true,
-              "moveId": 11627,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11627,
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1016291048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124900,
-        "value": 25,
-        "name": "創造真正時間之時光咆哮：威力+25"
-      },
-      {
-        "cell": 1016291049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 124900,
-        "value": 25,
-        "name": "創造真正時間之時光咆哮：威力+25"
-      }
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1016291048, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124900, value: 25, name: "創造真正時間之時光咆哮：威力+25" }),
+      tile(1016291049, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 124900, value: 25, name: "創造真正時間之時光咆哮：威力+25" })
     ],
     "luckyExclusive": [
       {

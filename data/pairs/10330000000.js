@@ -1,5 +1,6 @@
 /* 枇琶＆棄世猴 — 來源：brybry 遊戲資料表（trainerId 10330000000，2026-12-14 取得，首次推出 2024-11-09）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10330000000",
     "releaseDate": "2024-11-09",
@@ -298,852 +299,189 @@
       "notes": "PassiveSkillChild：15010102 首次上場時計數加速２、13081802 帕底亞鬥陣（防禦）時威力↑Ｇ２（我方全體招式 +20%，等級 2 → 20%，官方效果資料 13081802）、11010106 首次危機時ＨＰ回復６（firstPinch，回復最大 HP 的 60％）。"
     },
     "grid": [
-      {
-        "cell": 1033000000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1033000001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1033000002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1033000003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1033000004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1033000005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1033000006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "束縛無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010901,
-          "immune": [
-            "trap"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1033000000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1033000001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1033000002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1033000003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1033000004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1033000005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1033000006, 0, -2, 5, 60, {
+        name: "束縛無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010901, immune: ["trap"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入束縛狀態。"
+      }),
+      tile(1033000007, 0, -4, 10, 120, {
+        name: "首次拍組招式後下次傷害防禦", moveLevel: 4, kind: "passive",
+        effect: { id: 17046901, notes: "「首次使出拍組招式時，讓自己變成下次傷害防禦狀態」只影響受到的傷害，未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1033000008, -2, -3, 10, 120, {
+        name: "首次拍組招式後招式次數回復１", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 16020101, triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", n: 1 }] }],
+          notes: "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
         },
-        "encoded": true,
-        "desc": "不會陷入束縛狀態。"
-      },
-      {
-        "cell": 1033000007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "首次拍組招式後下次傷害防禦",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17046901,
-          "notes": "「首次使出拍組招式時，讓自己變成下次傷害防禦狀態」只影響受到的傷害，未模擬。"
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
+      }),
+      tile(1033000009, 0, 2, 5, 60, {
+        name: "中毒無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1033000010, 0, 4, 10, 120, {
+        name: "訓練家出招後賦予物理增強(１)Ｇ９", moveLevel: 4, kind: "passive",
+        effect: { id: 17073709, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      }),
+      tile(1033000011, -2, 5, 10, 120, {
+        name: "帕底亞鬥陣（防禦）時拍組招式↑Ｇ３", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 16018603,
+          power: [{ scope: "sync", who: "allies", value: 0.3, cond: { k: "circle", key: "paldea_def" } }],
+          notes: "等級 3 → 我方全體拍組招式威力 +30%（官方效果資料 16018603）。需要帕底亞鬥陣（防禦）。"
         },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1033000008,
-        "x": -2, "y": 5, "z": -3,
-        "name": "首次拍組招式後招式次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 16020101,
-          "triggers": [
+        encoded: true, desc: "當我方場地為帕底亞鬥陣（防禦）時，會提高我方全體拍組的拍組招式的威力。"
+      }),
+      tile(1033000012, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1033000013, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1033000014, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1033000015, 3, -4, 5, 60, {
+        name: "特防下降無效", kind: "passive", effect: { id: 18020401, statImmune: ["spd"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "特防不會降低。"
+      }),
+      tile(1033000016, 2, -4, 3, 36, { name: "吸取拳：威力+3", kind: "power", moveId: 409, value: 3 }),
+      tile(1033000017, 1, -4, 3, 36, { name: "吸取拳：威力+3", moveLevel: 2, kind: "power", moveId: 409, value: 3 }),
+      tile(1033000018, 3, -5, 3, 36, { name: "吸取拳：威力+3", kind: "power", moveId: 409, value: 3 }),
+      tile(1033000019, 2, -5, 9, 108, {
+        name: "訓練家出招後下次不消耗計量槽９", moveLevel: 2, kind: "passive",
+        effect: { id: 17046309, triggers: [{ on: "afterTrainer", do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1033000020, 1, -5, 10, 120, {
+        name: "攻擊時攻擊提升Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18111509, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
+      }),
+      tile(1033000021, 3, -6, 7, 84, {
+        name: "鬥陣時攻擊招式威力↓２", moveLevel: 2, kind: "passive",
+        effect: { id: 13022402, notes: "我方場地為任一鬥陣時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1033000022, 2, -6, 10, 120, {
+        name: "攻擊時防禦下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18040709,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }],
+          notes: "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
+      }),
+      tile(1033000023, -2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1033000024, -3, 3, 3, 36, { name: "吸取拳：威力+3", kind: "power", moveId: 409, value: 3 }),
+      tile(1033000025, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1033000026, -2, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1033000027, -3, 4, 7, 84, {
+        name: "吸取拳：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 409,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 409, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1033000028, -1, 3, 3, 36, { name: "吸取拳：威力+3", moveLevel: 2, kind: "power", moveId: 409, value: 3 }),
+      tile(1033000029, -2, 4, 7, 84, {
+        name: "我不會逃避的！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 13300,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 13300, do: [{ op: "restoreUse", moveId: 13300, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1033000030, -3, 5, 10, 120, {
+        name: "帕底亞鬥陣（防禦）時間延長３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19051103, extends: [{ field: "circle", key: "paldea_def", sec: 30 }],
+          notes: "帕底亞鬥陣（防禦）的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
+        },
+        encoded: true,
+        desc: "我方場地變成帕底亞鬥陣（防禦）的瞬間在場上時，會延長帕底亞鬥陣（防禦）的持續時間。"
+      }),
+      tile(1033000031, -1, 4, 10, 120, {
+        name: "首次拍組招式後物理增強Ｇ２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17072402,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }] }]
+        },
+        encoded: true, desc: "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強２階段。"
+      }),
+      tile(1033000032, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1033000033, 2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1033000034, 1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1033000035, 3, 1, 5, 60, {
+        name: "防禦下降無效", kind: "passive", effect: { id: 18020201, statImmune: ["def"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "防禦不會降低。"
+      }),
+      tile(1033000036, 2, 2, 3, 36, { name: "友愛之憤怒之拳：威力+3", kind: "power", moveId: 6090, value: 3 }),
+      tile(1033000037, 1, 3, 3, 36, { name: "友愛之憤怒之拳：威力+3", moveLevel: 2, kind: "power", moveId: 6090, value: 3 }),
+      tile(1033000038, 3, 2, 3, 36, { name: "友愛之憤怒之拳：威力+3", kind: "power", moveId: 6090, value: 3 }),
+      tile(1033000039, 2, 3, 8, 96, {
+        name: "格鬥屬性防守", moveLevel: 2, kind: "passive",
+        effect: { id: 24010701, notes: "可減輕受到特定屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "可減輕受到格鬥屬性招式攻擊時的傷害。"
+      }),
+      tile(1033000040, 1, 4, 10, 120, {
+        name: "我不會逃避的！：招式後攻擊提升Ｇ２", moveLevel: 3, kind: "passive", moveId: 13300,
+        effect: {
+          id: 18045702,
+          triggers: [{ on: "afterTrainer", moveId: 13300, do: [{ op: "stat", who: "allies", stat: "atk", n: 2 }] }],
+          notes: "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的攻擊２階段。"
+      }),
+      tile(1033000041, 3, 3, 8, 96, {
+        name: "帕底亞的團結：招式後場地招式計量槽加速９", moveLevel: 2, kind: "passive", moveId: 8226,
+        effect: { id: 19023709, triggers: [{ on: "afterTrainer", moveId: 8226, do: [{ op: "gaugeAccelField" }] }] },
+        encoded: true, desc: "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1033000042, 2, 4, 10, 120, {
+        name: "帕底亞鬥陣（防禦）時擊中要害無效Ｇ", moveLevel: 3, kind: "passive",
+        effect: { id: 21010501, notes: "帕底亞鬥陣（防禦）時對手的攻擊不會擊中我方全體拍組的要害：只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "當我方場地為帕底亞鬥陣（防禦）時，對手的攻擊不會擊中我方全體拍組的要害。"
+      }),
+      tile(1033000043, -2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1033000044, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1033000045, -3, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1033000046, -2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1033000047, -1, -2, 3, 36, { name: "友愛之憤怒之拳：威力+3", moveLevel: 2, kind: "power", moveId: 6090, value: 3 }),
+      tile(1033000048, -3, -1, 3, 36, { name: "友愛之憤怒之拳：威力+3", moveLevel: 2, kind: "power", moveId: 6090, value: 3 }),
+      tile(1033000049, -2, -2, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1033000050, -1, -3, 10, 120, {
+        name: "被攻擊時ＨＰ回復Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 11011109, triggers: [{ on: "hitByMove", do: [{ op: "healMaxHp", who: "allies", percent: 6.25 }] }],
+          notes: "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
+        },
+        encoded: true, desc: "受到招式攻擊時，會回復我方全體拍組的ＨＰ。"
+      }),
+      tile(1033000051, -3, -2, 10, 120, {
+        name: "被攻擊時對手攻擊＆特攻下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18116809,
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「自己的招式」沒有指定哪一招：有使用次數限制的招式（寶可夢招式、道具、同步招式、訓練家招式）各回復 1 次，和 PasioNavi 一樣（restoreUse 不寫 moveId）。"
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1033000009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1033000010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "訓練家出招後賦予物理增強(１)Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17073709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1033000011,
-        "x": -2, "y": -3, "z": 5,
-        "name": "帕底亞鬥陣（防禦）時拍組招式↑Ｇ３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 16018603,
-          "power": [
-            {
-              "scope": "sync",
-              "who": "allies",
-              "value": 0.3,
-              "cond": {
-                "k": "circle",
-                "key": "paldea_def"
-              }
-            }
-          ],
-          "notes": "等級 3 → 我方全體拍組招式威力 +30%（官方效果資料 16018603）。需要帕底亞鬥陣（防禦）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為帕底亞鬥陣（防禦）時，會提高我方全體拍組的拍組招式的威力。"
-      },
-      {
-        "cell": 1033000012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1033000013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1033000014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1033000015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特防下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020401,
-          "statImmune": [
-            "spd"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1033000016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "吸取拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 409,
-        "value": 3
-      },
-      {
-        "cell": 1033000017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "吸取拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 409,
-        "value": 3
-      },
-      {
-        "cell": 1033000018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "吸取拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 409,
-        "value": 3
-      },
-      {
-        "cell": 1033000019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "訓練家出招後下次不消耗計量槽９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17046309,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
+              on: "hitByMove",
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1033000020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "攻擊時攻擊提升Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18111509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1033000021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "鬥陣時攻擊招式威力↓２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13022402,
-          "notes": "我方場地為任一鬥陣時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1033000022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "攻擊時防禦下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18040709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的「攻擊時…」說明沒有寫機率，編成 100%。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1033000023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1033000024,
-        "x": -3, "y": 0, "z": 3,
-        "name": "吸取拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 409,
-        "value": 3
-      },
-      {
-        "cell": 1033000025,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1033000026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1033000027,
-        "x": -3, "y": -1, "z": 4,
-        "name": "吸取拳：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 409,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 409,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1033000028,
-        "x": -1, "y": -2, "z": 3,
-        "name": "吸取拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 409,
-        "value": 3
-      },
-      {
-        "cell": 1033000029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "我不會逃避的！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 13300,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13300,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13300,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1033000030,
-        "x": -3, "y": -2, "z": 5,
-        "name": "帕底亞鬥陣（防禦）時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19051103,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "paldea_def",
-              "sec": 30
-            }
-          ],
-          "notes": "帕底亞鬥陣（防禦）的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
-        },
-        "encoded": true,
-        "desc": "我方場地變成帕底亞鬥陣（防禦）的瞬間在場上時，會延長帕底亞鬥陣（防禦）的持續時間。"
-      },
-      {
-        "cell": 1033000031,
-        "x": -1, "y": -3, "z": 4,
-        "name": "首次拍組招式後物理增強Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17072402,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高我方全體拍組的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1033000032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1033000033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1033000034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1033000035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "防禦下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020201,
-          "statImmune": [
-            "def"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1033000036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "友愛之憤怒之拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6090,
-        "value": 3
-      },
-      {
-        "cell": 1033000037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "友愛之憤怒之拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6090,
-        "value": 3
-      },
-      {
-        "cell": 1033000038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "友愛之憤怒之拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6090,
-        "value": 3
-      },
-      {
-        "cell": 1033000039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "格鬥屬性防守",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 24010701,
-          "notes": "可減輕受到特定屬性招式攻擊時的傷害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到格鬥屬性招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1033000040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "我不會逃避的！：招式後攻擊提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 13300,
-        "effect": {
-          "id": 18045702,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13300,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的攻擊２階段。"
-      },
-      {
-        "cell": 1033000041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "帕底亞的團結：招式後場地招式計量槽加速９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 8226,
-        "effect": {
-          "id": 19023709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8226,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1033000042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "帕底亞鬥陣（防禦）時擊中要害無效Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 21010501,
-          "notes": "帕底亞鬥陣（防禦）時對手的攻擊不會擊中我方全體拍組的要害：只影響我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為帕底亞鬥陣（防禦）時，對手的攻擊不會擊中我方全體拍組的要害。"
-      },
-      {
-        "cell": 1033000043,
-        "x": -2, "y": 2, "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1033000044,
-        "x": -1, "y": 2, "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1033000045,
-        "x": -3, "y": 3, "z": 0,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1033000046,
-        "x": -2, "y": 3, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1033000047,
-        "x": -1, "y": 3, "z": -2,
-        "name": "友愛之憤怒之拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6090,
-        "value": 3
-      },
-      {
-        "cell": 1033000048,
-        "x": -3, "y": 4, "z": -1,
-        "name": "友愛之憤怒之拳：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6090,
-        "value": 3
-      },
-      {
-        "cell": 1033000049,
-        "x": -2, "y": 4, "z": -2,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1033000050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "被攻擊時ＨＰ回復Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11011109,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 6.25
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會回復我方全體拍組的ＨＰ。"
-      },
-      {
-        "cell": 1033000051,
-        "x": -3, "y": 5, "z": -2,
-        "name": "被攻擊時對手攻擊＆特攻下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18116809,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會降低剛才來攻擊自己的對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1033000052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "地獄偶像的絕招之十字劈：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 107600,
-        "value": 25
-      },
-      {
-        "cell": 1033000053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "地獄偶像的絕招之十字劈：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 107600,
-        "value": 25
-      }
+        encoded: true, desc: "受到招式攻擊時，會降低剛才來攻擊自己的對手的攻擊和特攻１階段。"
+      }),
+      tile(1033000052, 0, -3, 5, 60, { name: "地獄偶像的絕招之十字劈：威力+25", moveLevel: 3, kind: "power", moveId: 107600, value: 25 }),
+      tile(1033000053, 0, 3, 5, 60, { name: "地獄偶像的絕招之十字劈：威力+25", moveLevel: 3, kind: "power", moveId: 107600, value: 25 })
     ],
     "luckyExclusive": [
       {

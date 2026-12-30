@@ -1,5 +1,6 @@
 /* 瑪奧（2023春季）＆豐蜜龍 — 來源：brybry 遊戲資料表（trainerId 10124400000，2026-12-14 取得，首次推出 2023-01-31）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10124400000",
     "releaseDate": "2023-01-31",
@@ -241,753 +242,165 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1012440000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012440001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012440002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012440003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1012440004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012440005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012440006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012440007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012440008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012440009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012440010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "龍之波動：威力+3",
-        "kind": "power",
-        "moveId": 406,
-        "value": 3
-      },
-      {
-        "cell": 1012440011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "龍之波動：威力+3",
-        "kind": "power",
-        "moveId": 406,
-        "value": 3
-      },
-      {
-        "cell": 1012440012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "龍之波動：威力+3",
-        "kind": "power",
-        "moveId": 406,
-        "value": 3
-      },
-      {
-        "cell": 1012440013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "龍之波動：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 406,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1012440000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012440001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012440002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012440003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1012440004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012440005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012440006, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012440007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012440008, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012440009, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012440010, 2, -4, 3, 36, { name: "龍之波動：威力+3", kind: "power", moveId: 406, value: 3 }),
+      tile(1012440011, 1, -4, 3, 36, { moveLevel: 2, name: "龍之波動：威力+3", kind: "power", moveId: 406, value: 3 }),
+      tile(1012440012, 3, -5, 3, 36, { name: "龍之波動：威力+3", kind: "power", moveId: 406, value: 3 }),
+      tile(1012440013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "龍之波動：招式後招式計量槽增加３", kind: "passive", moveId: 406,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 406, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（說明文寫明 40%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012440014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "寶可夢出招後特攻↑Ｇ９", kind: "passive",
+        effect: {
+          id: 18045209, triggers: [{ on: "afterMove", do: [{ op: "stat", who: "allies", stat: "spa", n: 1 }] }],
+          notes: "等級 9 的機率依說明文沒有寫機率，當作 100%；「寶可夢使出招式時」編為 afterMove（訓練家招式和道具招式不觸發）。"
+        },
+        encoded: true, desc: "在寶可夢使出招式時，會提高我方全體拍組的特攻１階段。"
+      }),
+      tile(1012440015, 3, -6, 7, 84, { moveLevel: 2, name: "HP+40", kind: "stat", stat: "hp", value: 40 }),
+      tile(1012440016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "龍之波動：攻擊時賦予畏縮４", kind: "passive", moveId: 406,
+        effect: {
+          id: 17041304,
+          triggers: [{ on: "afterAttackHit", moveId: 406, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率（說明文寫明）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1012440017, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012440018, -3, 3, 3, 36, { name: "蘋果酸：威力+3", kind: "power", moveId: 787, value: 3 }),
+      tile(1012440019, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012440020, -2, 3, 3, 36, { name: "蘋果酸：威力+3", kind: "power", moveId: 787, value: 3 }),
+      tile(1012440021, -3, 4, 7, 84, { moveLevel: 2, name: "防禦+20", kind: "stat", stat: "def", value: 20 }),
+      tile(1012440022, -1, 3, 7, 84, {
+        moveLevel: 2, name: "減輕物理傷害２", kind: "passive",
+        effect: { id: 13020102, notes: "減輕受到物理招式攻擊時的傷害（官方效果資料 13020102：傷害 −20%）：引擎不計我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "可減輕受到物理招式攻擊時的傷害。"
+      }),
+      tile(1012440023, -2, 4, 7, 84, {
+        moveLevel: 2, name: "久等了！：招式後招式次數回復２", kind: "passive", moveId: 11244,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11244, do: [{ op: "restoreUse", moveId: 11244, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012440024, -3, 5, 10, 120, {
+        moveLevel: 3, name: "久等了！：招式後場地招式計量槽加速９", kind: "passive", moveId: 11244,
+        effect: {
+          id: 19023709, triggers: [{ on: "afterTrainer", moveId: 11244, do: [{ op: "gaugeAccelField" }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。等級 9 的「招式成功時」沒有寫機率，當作必定發動。"
+        },
+        encoded: true, desc: "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1012440025, -1, 4, 10, 120, {
+        moveLevel: 3, name: "全種類下降無效", kind: "passive",
+        effect: {
+          id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          notes: "對手的招式或被動造成這個效果時會擋下來。"
+        },
+        encoded: true, desc: "所有的能力都不會降低。"
+      }),
+      tile(1012440026, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012440027, 2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012440028, 1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1012440029, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1012440030, 2, 2, 3, 36, { name: "蘋果酸：威力+3", kind: "power", moveId: 787, value: 3 }),
+      tile(1012440031, 1, 3, 3, 36, { moveLevel: 2, name: "蘋果酸：威力+3", kind: "power", moveId: 787, value: 3 }),
+      tile(1012440032, 3, 2, 3, 36, { name: "蘋果酸：威力+3", kind: "power", moveId: 787, value: 3 }),
+      tile(1012440033, 2, 3, 8, 96, {
+        moveLevel: 2, name: "蘋果酸：對手中招後賦予混亂４", kind: "passive", moveId: 787,
+        effect: {
+          id: 17040704,
+          triggers: [{ on: "afterAttackHit", moveId: 787, do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率（說明文寫明）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1012440034, 1, 4, 10, 120, {
+        moveLevel: 3, name: "蘋果酸：攻擊時速度下降９", kind: "passive", moveId: 787,
+        effect: {
+          id: 18049709,
+          triggers: [{ on: "afterAttackHit", moveId: 787, do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1 }] }],
+          notes: "等級 9 的「使出招式攻擊成功時」沒有寫機率，當作 100%。對手速度不影響我方輸出。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1012440035, 3, 3, 8, 96, {
+        moveLevel: 2, name: "被攻擊時ＨＰ回復４", kind: "passive",
+        effect: {
+          id: 11012904,
+          triggers: [{ on: "hitByMove", do: [{ op: "healMaxHp", who: "self", percent: 6.25, chance: 0.5 }] }],
+          notes: "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
+        },
+        encoded: true, desc: "受到招式攻擊時，有５０％的機率會回復自己的ＨＰ。"
+      }),
+      tile(1012440036, 2, 4, 10, 120, {
+        moveLevel: 3, name: "蘋果酸：招式後招式計量槽增加９", kind: "passive", moveId: 787,
+        effect: {
+          id: 12020109, triggers: [{ on: "afterMove", requireHit: true, moveId: 787, do: [{ op: "gauge", n: 1 }] }],
+          notes: "階級 9 → 必定發動（說明文沒有寫機率；沿用既有拍組檔對「招式後招式計量槽增加９」的寫法）。"
+        },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012440037, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1012440038, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1012440039, -3, 0, 3, 36, { name: "龍之波動：威力+3", kind: "power", moveId: 406, value: 3 }),
+      tile(1012440040, -2, -1, 3, 36, { name: "龍之波動：威力+3", kind: "power", moveId: 406, value: 3 }),
+      tile(1012440041, -1, -2, 7, 84, {
+        moveLevel: 2, name: "解除妨害狀態", kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1012440042, -3, -1, 7, 84, {
+        moveLevel: 2, name: "要害攻擊Ｇ＋：招式後招式次數回復２", kind: "passive", moveId: 19083,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19083, do: [{ op: "restoreUse", moveId: 19083, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具招式（要害攻擊Ｇ＋）只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1012440043, -2, -2, 10, 120, {
+        moveLevel: 2, name: "拍組招式後解除異常狀態Ｇ９", kind: "passive",
+        effect: {
+          id: 17031009,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 406,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（說明文寫明 40%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012440014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "寶可夢出招後特攻↑Ｇ９",
-        "kind": "passive",
-        "effect": {
-          "id": 18045209,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的機率依說明文沒有寫機率，當作 100%；「寶可夢使出招式時」編為 afterMove（訓練家招式和道具招式不觸發）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高我方全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1012440015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "HP+40",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 40
-      },
-      {
-        "cell": 1012440016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "龍之波動：攻擊時賦予畏縮４",
-        "kind": "passive",
-        "moveId": 406,
-        "effect": {
-          "id": 17041304,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 406,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率（說明文寫明）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1012440017,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012440018,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "蘋果酸：威力+3",
-        "kind": "power",
-        "moveId": 787,
-        "value": 3
-      },
-      {
-        "cell": 1012440019,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012440020,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "蘋果酸：威力+3",
-        "kind": "power",
-        "moveId": 787,
-        "value": 3
-      },
-      {
-        "cell": 1012440021,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "防禦+20",
-        "kind": "stat",
-        "stat": "def",
-        "value": 20
-      },
-      {
-        "cell": 1012440022,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "減輕物理傷害２",
-        "kind": "passive",
-        "effect": {
-          "id": 13020102,
-          "notes": "減輕受到物理招式攻擊時的傷害（官方效果資料 13020102：傷害 −20%）：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到物理招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1012440023,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "久等了！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 11244,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11244,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11244,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012440024,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "久等了！：招式後場地招式計量槽加速９",
-        "kind": "passive",
-        "moveId": 11244,
-        "effect": {
-          "id": 19023709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11244,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。等級 9 的「招式成功時」沒有寫機率，當作必定發動。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1012440025,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "全種類下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1012440026,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012440027,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012440028,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1012440029,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1012440030,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "蘋果酸：威力+3",
-        "kind": "power",
-        "moveId": 787,
-        "value": 3
-      },
-      {
-        "cell": 1012440031,
-        "x": 1, "y": -4, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "蘋果酸：威力+3",
-        "kind": "power",
-        "moveId": 787,
-        "value": 3
-      },
-      {
-        "cell": 1012440032,
-        "x": 3, "y": -5, "z": 2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "蘋果酸：威力+3",
-        "kind": "power",
-        "moveId": 787,
-        "value": 3
-      },
-      {
-        "cell": 1012440033,
-        "x": 2, "y": -5, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "蘋果酸：對手中招後賦予混亂４",
-        "kind": "passive",
-        "moveId": 787,
-        "effect": {
-          "id": 17040704,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 787,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率（說明文寫明）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1012440034,
-        "x": 1, "y": -5, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "蘋果酸：攻擊時速度下降９",
-        "kind": "passive",
-        "moveId": 787,
-        "effect": {
-          "id": 18049709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 787,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 的「使出招式攻擊成功時」沒有寫機率，當作 100%。對手速度不影響我方輸出。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1012440035,
-        "x": 3, "y": -6, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "被攻擊時ＨＰ回復４",
-        "kind": "passive",
-        "effect": {
-          "id": 11012904,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "self",
-                  "percent": 6.25,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "說明沒有寫回復多少；最大 HP 的 6.25%（1/16）來自 PasioNavi，沒有在遊戲裡實測。"
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，有５０％的機率會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1012440036,
-        "x": 2, "y": -6, "z": 4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "蘋果酸：招式後招式計量槽增加９",
-        "kind": "passive",
-        "moveId": 787,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 787,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "階級 9 → 必定發動（說明文沒有寫機率；沿用既有拍組檔對「招式後招式計量槽增加９」的寫法）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012440037,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1012440038,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1012440039,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "龍之波動：威力+3",
-        "kind": "power",
-        "moveId": 406,
-        "value": 3
-      },
-      {
-        "cell": 1012440040,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "龍之波動：威力+3",
-        "kind": "power",
-        "moveId": 406,
-        "value": 3
-      },
-      {
-        "cell": 1012440041,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "解除妨害狀態",
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1012440042,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "要害攻擊Ｇ＋：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19083,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19083,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19083,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具招式（要害攻擊Ｇ＋）只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1012440043,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "拍組招式後解除異常狀態Ｇ９",
-        "kind": "passive",
-        "effect": {
-          "id": 17031009,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "cure",
-                  "who": "allies",
-                  "kinds": [
-                    "paralysis",
-                    "poison",
-                    "toxic",
-                    "burn",
-                    "sleep",
-                    "freeze"
-                  ]
-                }
-              ]
+              on: "afterSync",
+              do: [{ op: "cure", who: "allies", kinds: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"] }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會解除我方全體拍組的異常狀態。"
-      },
-      {
-        "cell": 1012440044,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "被攻擊時招式計量槽增加９",
-        "kind": "passive",
-        "effect": {
-          "id": 12020409,
-          "triggers": [
-            {
-              "on": "hitByMove",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "受到招式攻擊時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1012440045,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "擊中要害無效",
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1012440046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "材料潛力閃閃發光最強之龍之光線：威力+25",
-        "kind": "power",
-        "moveId": 95800,
-        "value": 25
-      },
-      {
-        "cell": 1012440047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "材料潛力閃閃發光最強之龍之光線：威力+25",
-        "kind": "power",
-        "moveId": 95800,
-        "value": 25
-      }
+        encoded: true, desc: "使出拍組招式後，會解除我方全體拍組的異常狀態。"
+      }),
+      tile(1012440044, -1, -3, 10, 120, {
+        moveLevel: 3, name: "被攻擊時招式計量槽增加９", kind: "passive",
+        effect: { id: 12020409, triggers: [{ on: "hitByMove", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        desc: "受到招式攻擊時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1012440045, -3, -2, 10, 120, {
+        moveLevel: 3, name: "擊中要害無效", kind: "passive", effect: { id: 21010101, notes: "對手的攻擊不會擊中要害：引擎不計我方受到的傷害，未編碼。" },
+        encoded: false, desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1012440046, 0, -3, 5, 60, { moveLevel: 3, name: "材料潛力閃閃發光最強之龍之光線：威力+25", kind: "power", moveId: 95800, value: 25 }),
+      tile(1012440047, 0, 3, 5, 60, { moveLevel: 3, name: "材料潛力閃閃發光最強之龍之光線：威力+25", kind: "power", moveId: 95800, value: 25 })
     ],
     "luckyExclusive": [
       {

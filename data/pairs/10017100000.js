@@ -1,5 +1,6 @@
 /* 美極套裝葉子＆妙蛙花 — 來源：brybry 遊戲資料表（trainerId 10017100000，2026-12-14 取得，首次推出 2020-08-28）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10017100000",
     "releaseDate": "2020-08-28",
@@ -308,1035 +309,197 @@
       "notes": "PassiveSkillChild：13081402 對手中毒時威力提升Ｇ2（我方全體拍組的招式 +20％，等級 2 × 10％）、13030101 必中化、17074201 首次攻擊時草屬性抵抗↓。"
     },
     "grid": [
-      {
-        "cell": 1001710000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001710001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001710002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001710003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001710004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001710005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001710006,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1001710007,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001710008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001710009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001710010,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "accuracy",
-        "moveId": 338,
-        "value": 10,
-        "name": "瘋狂植物：命中率+10"
-      },
-      {
-        "cell": 1001710011,
-        "energy": 4,
-        "orbs": 48,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 338,
-        "value": 3,
-        "name": "瘋狂植物：威力+3"
-      },
-      {
-        "cell": 1001710012,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 338,
-        "value": 3,
-        "name": "瘋狂植物：威力+3"
-      },
-      {
-        "cell": 1001710013,
-        "energy": 6,
-        "orbs": 72,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 338,
-        "kind": "passive",
-        "name": "瘋狂植物：招式後招式計量槽增加４",
-        "effect": {
-          "triggers": [
+      tile(1001710000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001710001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001710002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001710003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001710004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001710005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001710006, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1001710007, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001710008, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001710009, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001710010, 2, -4, 7, 84, { moveLevel: 1, kind: "accuracy", moveId: 338, value: 10, name: "瘋狂植物：命中率+10" }),
+      tile(1001710011, 1, -4, 4, 48, { moveLevel: 2, kind: "power", moveId: 338, value: 3, name: "瘋狂植物：威力+3" }),
+      tile(1001710012, 3, -5, 4, 48, { moveLevel: 1, kind: "power", moveId: 338, value: 3, name: "瘋狂植物：威力+3" }),
+      tile(1001710013, 2, -5, 6, 72, {
+        moveLevel: 2, moveId: 338, kind: "passive", name: "瘋狂植物：招式後招式計量槽增加４",
+        effect: {
+          triggers: [{ on: "afterMove", moveId: 338, requireHit: true, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001710014, 1, -5, 10, 120, {
+        moveLevel: 3, moveId: 19000, kind: "passive", name: "傷藥：ＨＰ回復招式回復量增加２",
+        effect: { notes: "官方效果資料 11010202 的數值是 20（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1001710015, 3, -6, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "對手中毒傷害增加２", effect: { notes: "增加對手受到的中毒及劇毒傷害：引擎不模擬持續傷害，未模擬。" },
+        encoded: false, desc: "增加對手受到的中毒及劇毒傷害。"
+      }),
+      tile(1001710016, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手中毒時威力↑５",
+        effect: {
+          power: [{ scope: "move", value: 0.5, cond: { k: "targetStatusKind", kind: "poison" } }],
+          notes: "等級 5 → 招式威力 +50％（通用規則：等級 × 10％）。"
+        },
+        encoded: true, desc: "當對手陷入中毒或劇毒狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1001710017, -2, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 75, value: 3, name: "飛葉快刀：威力+3" }),
+      tile(1001710018, -3, 2, 3, 36, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001710019, -2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 75, value: 3, name: "飛葉快刀：威力+3" }),
+      tile(1001710020, -3, 3, 4, 48, { moveLevel: 2, kind: "stat", stat: "def", value: 10, name: "防禦+10" }),
+      tile(1001710021, -1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 75, value: 3, name: "飛葉快刀：威力+3" }),
+      tile(1001710022, -2, 3, 7, 84, {
+        moveLevel: 2, moveId: 10171, kind: "passive", name: "我來保護大家！：招式後招式次數回復３",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 10171, do: [{ op: "restoreUse", moveId: 10171, n: 1, chance: 0.4 }] }],
+          notes: "40％機率該招式的使用次數回復１，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001710023, -3, 4, 4, 48, { moveLevel: 2, kind: "stat", stat: "spd", value: 10, name: "特防+10" }),
+      tile(1001710024, -1, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時特攻下降Ｇ１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "spa", n: -1 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的特攻１階段。"
+      }),
+      tile(1001710025, -2, 4, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "依對手防禦降幅拍組招式↑",
+        effect: {
+          power: [{ scope: "sync", stat: "def", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16012201），對手防禦 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1001710026, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001710027, 3, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 75, value: 3, name: "飛葉快刀：威力+3" }),
+      tile(1001710028, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 75, value: 3, name: "飛葉快刀：威力+3" }),
+      tile(1001710029, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 75, value: 3, name: "飛葉快刀：威力+3" }),
+      tile(1001710030, 3, 0, 6, 72, {
+        moveLevel: 2, moveId: 75, kind: "passive", name: "飛葉快刀：招式後招式計量槽增加３",
+        effect: {
+          triggers: [{ on: "afterMove", moveId: 75, requireHit: true, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001710031, 2, 1, 10, 120, {
+        moveLevel: 2, moveId: 75, kind: "passive", name: "飛葉快刀：擊中要害時威力提升２",
+        effect: { power: [{ scope: "move", value: 0.2, cond: "crit", moveId: 75 }], notes: "等級 2 → +20％（通用規則：等級 × 10％）。" },
+        encoded: true, desc: "擊中對手要害時，會提高當下該攻擊的威力。"
+      }),
+      tile(1001710032, 1, 2, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "攻擊時閃避率下降２",
+        effect: {
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "eva", n: -1, chance: 0.3 }] }],
+          notes: "30％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有３０％的機率會降低對手的閃避率１階段。"
+      }),
+      tile(1001710033, 3, 1, 8, 96, { moveLevel: 2, kind: "stat", stat: "spa", value: 20, name: "特攻+20" }),
+      tile(1001710034, 2, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "威力隨ＨＰ提升４",
+        effect: {
+          id: 13011004, power: [{ scope: "move", value: 0.2, byOwnHp: true }],
+          notes: "「自己所剩ＨＰ的比例越高，招式的威力就提高得越多」：HP 全滿時 +20%（等級 ４ × 5%），HP 超過 50% 加一半，34%～50% 加四分之一，不到 34% 不加。依據：Bulbapedia（HP Advantage）、brybry-pokemas-enhancer 和 PoMaTools 一致；官方效果資料 13011004 三段是 +20%／+10%／+5%。只加寶可夢招式（含同步招式）。"
+        },
+        encoded: true, desc: "自己所剩ＨＰ的比例越高，招式的威力就提高得越多。"
+      }),
+      tile(1001710035, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001710036, -2, -1, 3, 36, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001710037, -1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001710038, -3, -1, 4, 48, { moveLevel: 1, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1001710039, -2, -2, 7, 84, {
+        moveLevel: 1, moveId: 19000, kind: "passive", name: "傷藥：招式後招式次數回復３",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.4 }] }],
+          notes: "40％機率該招式的使用次數回復１，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001710040, -3, -2, 4, 48, { moveLevel: 1, kind: "power", moveId: 338, value: 3, name: "瘋狂植物：威力+3" }),
+      tile(1001710041, -1, -3, 4, 48, { moveLevel: 2, kind: "power", moveId: 338, value: 3, name: "瘋狂植物：威力+3" }),
+      tile(1001710042, -2, -3, 4, 48, { moveLevel: 2, kind: "power", moveId: 338, value: 3, name: "瘋狂植物：威力+3" }),
+      tile(1001710043, -3, -3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "晴天時招式計量槽加速２", effect: { gaugeAccel: [{ n: 2, cond: "sunny" }] },
+        encoded: true, desc: "當天氣為日照強烈時，招式計量槽會累積得較快。"
+      }),
+      tile(1001710044, -1, -4, 7, 84, {
+        moveLevel: 3, kind: "passive", name: "晴天時ＨＰ回復１", effect: { notes: "晴天時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。" },
+        encoded: false, desc: "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1001710045, -2, -4, 10, 120, {
+        moveLevel: 3, moveId: 338, kind: "passive", name: "瘋狂植物：攻擊時命中率下降４",
+        effect: {
+          triggers: [{ on: "afterAttackHit", moveId: 338, do: [{ op: "stat", who: "hitTargets", stat: "acc", n: -1, chance: 0.5 }] }],
+          notes: "50％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會降低對手的命中率１階段。"
+      }),
+      tile(1001710046, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 61700, value: 25, name: "治癒與戰鬥之瘋狂植物：威力+25" }),
+      tile(1001710047, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 61700, value: 25, name: "治癒與戰鬥之瘋狂植物：威力+25" }),
+      tile(1001710048, 0, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "對手中毒時威力↑１",
+        effect: {
+          power: [{ scope: "move", value: 0.1, cond: { k: "targetStatusKind", kind: "poison" } }],
+          notes: "等級 1 → 招式威力 +10％（通用規則：等級 × 10％）。"
+        },
+        encoded: true, desc: "當對手陷入中毒或劇毒狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1001710049, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "攻擊中毒中的對手時下次不消耗計量槽４",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "moveId": 338,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
+              on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" },
+              do: [{ op: "freeNext", who: "self", chance: 0.5 }]
             }
           ],
-          "notes": "50％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "50％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001710014,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：ＨＰ回復招式回復量增加２",
-        "effect": {
-          "notes": "官方效果資料 11010202 的數值是 20（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1001710015,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手中毒傷害增加２",
-        "effect": {
-          "notes": "增加對手受到的中毒及劇毒傷害：引擎不模擬持續傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "增加對手受到的中毒及劇毒傷害。"
-      },
-      {
-        "cell": 1001710016,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中毒時威力↑５",
-        "effect": {
-          "power": [
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1001710050, 0, -5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "攻擊中毒中的對手時攻擊特攻下降９",
+        effect: {
+          triggers: [
             {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              }
-            }
-          ],
-          "notes": "等級 5 → 招式威力 +50％（通用規則：等級 × 10％）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1001710017,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 75,
-        "value": 3,
-        "name": "飛葉快刀：威力+3"
-      },
-      {
-        "cell": 1001710018,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001710019,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 75,
-        "value": 3,
-        "name": "飛葉快刀：威力+3"
-      },
-      {
-        "cell": 1001710020,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10,
-        "name": "防禦+10"
-      },
-      {
-        "cell": 1001710021,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 75,
-        "value": 3,
-        "name": "飛葉快刀：威力+3"
-      },
-      {
-        "cell": 1001710022,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 10171,
-        "kind": "passive",
-        "name": "我來保護大家！：招式後招式次數回復３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10171,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10171,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率該招式的使用次數回復１，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001710023,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10,
-        "name": "特防+10"
-      },
-      {
-        "cell": 1001710024,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時特攻下降Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "poison" },
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1001710025,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手防禦降幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "def",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16012201），對手防禦 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1001710051, 0, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "上場時命中率提升１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "acc", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的命中率１階段。"
+      }),
+      tile(1001710052, -1, 4, 8, 96, {
+        moveLevel: 4, kind: "passive", name: "對手中招後賦予劇毒２",
+        effect: {
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "toxic", chance: 0.3 }] }],
+          notes: "30％機率讓對手陷入劇毒，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001710026,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001710027,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 75,
-        "value": 3,
-        "name": "飛葉快刀：威力+3"
-      },
-      {
-        "cell": 1001710028,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 75,
-        "value": 3,
-        "name": "飛葉快刀：威力+3"
-      },
-      {
-        "cell": 1001710029,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 75,
-        "value": 3,
-        "name": "飛葉快刀：威力+3"
-      },
-      {
-        "cell": 1001710030,
-        "energy": 6,
-        "orbs": 72,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 75,
-        "kind": "passive",
-        "name": "飛葉快刀：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 75,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "當以對手為對象的招式成功時，有３０％的機率會讓對手陷入劇毒狀態。"
+      }),
+      tile(1001710053, 1, 3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "依對手能力降幅拍組招式威力提升",
+        effect: {
+          power: [{ scope: "sync", perTotalStage: 0.067, cap: 1.2, target: "enemy", value: 0 }],
+          notes: "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001710031,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 75,
-        "kind": "passive",
-        "name": "飛葉快刀：擊中要害時威力提升２",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "crit",
-              "moveId": 75
-            }
-          ],
-          "notes": "等級 2 → +20％（通用規則：等級 × 10％）。"
-        },
-        "encoded": true,
-        "desc": "擊中對手要害時，會提高當下該攻擊的威力。"
-      },
-      {
-        "cell": 1001710032,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時閃避率下降２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "eva",
-                  "n": -1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有３０％的機率會降低對手的閃避率１階段。"
-      },
-      {
-        "cell": 1001710033,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20,
-        "name": "特攻+20"
-      },
-      {
-        "cell": 1001710034,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "威力隨ＨＰ提升４",
-        "effect": {
-          "id": 13011004,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "byOwnHp": true
-            }
-          ],
-          "notes": "「自己所剩ＨＰ的比例越高，招式的威力就提高得越多」：HP 全滿時 +20%（等級 ４ × 5%），HP 超過 50% 加一半，34%～50% 加四分之一，不到 34% 不加。依據：Bulbapedia（HP Advantage）、brybry-pokemas-enhancer 和 PoMaTools 一致；官方效果資料 13011004 三段是 +20%／+10%／+5%。只加寶可夢招式（含同步招式）。"
-        },
-        "encoded": true,
-        "desc": "自己所剩ＨＰ的比例越高，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001710035,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001710036,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001710037,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001710038,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1001710039,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 1,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：招式後招式次數回復３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率該招式的使用次數回復１，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001710040,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 338,
-        "value": 3,
-        "name": "瘋狂植物：威力+3"
-      },
-      {
-        "cell": 1001710041,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 338,
-        "value": 3,
-        "name": "瘋狂植物：威力+3"
-      },
-      {
-        "cell": 1001710042,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 338,
-        "value": 3,
-        "name": "瘋狂植物：威力+3"
-      },
-      {
-        "cell": 1001710043,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "晴天時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "sunny"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1001710044,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "晴天時ＨＰ回復１",
-        "effect": {
-          "notes": "晴天時寶可夢每次行動後回復自己的 HP：不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1001710045,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "moveLevel": 3,
-        "moveId": 338,
-        "kind": "passive",
-        "name": "瘋狂植物：攻擊時命中率下降４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 338,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "acc",
-                  "n": -1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會降低對手的命中率１階段。"
-      },
-      {
-        "cell": 1001710046,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 61700,
-        "value": 25,
-        "name": "治癒與戰鬥之瘋狂植物：威力+25"
-      },
-      {
-        "cell": 1001710047,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 61700,
-        "value": 25,
-        "name": "治癒與戰鬥之瘋狂植物：威力+25"
-      },
-      {
-        "cell": 1001710048,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手中毒時威力↑１",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              }
-            }
-          ],
-          "notes": "等級 1 → 招式威力 +10％（通用規則：等級 × 10％）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1001710049,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "攻擊中毒中的對手時下次不消耗計量槽４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1001710050,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "攻擊中毒中的對手時攻擊特攻下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1001710051,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "上場時命中率提升１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的命中率１階段。"
-      },
-      {
-        "cell": 1001710052,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "對手中招後賦予劇毒２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "toxic",
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率讓對手陷入劇毒，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有３０％的機率會讓對手陷入劇毒狀態。"
-      },
-      {
-        "cell": 1001710053,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "依對手能力降幅拍組招式威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "cap": 1.2,
-              "target": "enemy",
-              "value": 0
-            }
-          ],
-          "notes": "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
-        },
-        "encoded": true,
-        "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800102723,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 4,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 61700,
-        "value": 30,
-        "name": "治癒與戰鬥之瘋狂植物：威力+30"
-      },
-      {
-        "cell": 1800102724,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 61700,
-        "value": 30,
-        "name": "治癒與戰鬥之瘋狂植物：威力+30"
-      },
-      {
-        "cell": 1800102725,
-        "energy": 0,
-        "orbs": 5,
-        "x": -4,
-        "y": 2,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 61700,
-        "value": 30,
-        "name": "治癒與戰鬥之瘋狂植物：威力+30"
-      }
+        encoded: true, desc: "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1800102723, -4, 0, 0, 5, { moveLevel: 1, kind: "power", moveId: 61700, value: 30, name: "治癒與戰鬥之瘋狂植物：威力+30" }),
+      tile(1800102724, -4, 1, 0, 5, { moveLevel: 1, kind: "power", moveId: 61700, value: 30, name: "治癒與戰鬥之瘋狂植物：威力+30" }),
+      tile(1800102725, -4, 2, 0, 5, { moveLevel: 1, kind: "power", moveId: 61700, value: 30, name: "治癒與戰鬥之瘋狂植物：威力+30" })
     ],
     "luckyExclusive": [
       {

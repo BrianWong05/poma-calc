@@ -1,5 +1,6 @@
 /* 鬥子＆葉伊布 — 來源：brybry 遊戲資料表（trainerId 10004000008，2026-12-14 取得，首次推出 2024-11-21）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10004000008",
     "releaseDate": "2024-11-21",
@@ -306,1012 +307,206 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1000400800,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000400801,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1000400802,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000400803,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1000400804,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000400805,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000400806,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000400807,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000400808,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000400809,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "name": "束縛無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010901,
-          "immune": [
-            "trap"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1000400800, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000400801, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1000400802, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000400803, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1000400804, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000400805, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000400806, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000400807, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000400808, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000400809, 3, -4, 5, 60, {
+        name: "束縛無效", kind: "passive", effect: { id: 17010901, immune: ["trap"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入束縛狀態。"
+      }),
+      tile(1000400810, 2, -4, 3, 36, { name: "飛葉快刀：威力+4", kind: "power", moveId: 75, value: 4 }),
+      tile(1000400811, 1, -4, 3, 36, { name: "飛葉快刀：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 75, value: 5 }),
+      tile(1000400812, 3, -5, 3, 36, { name: "飛葉快刀：威力+4", kind: "power", moveId: 75, value: 4 }),
+      tile(1000400813, 2, -5, 7, 84, {
+        name: "光合作用：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 235,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 235, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "不會陷入束縛狀態。"
-      },
-      {
-        "cell": 1000400810,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1000400811,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "name": "飛葉快刀：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 75,
-        "value": 5
-      },
-      {
-        "cell": 1000400812,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1000400813,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "name": "光合作用：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 235,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000400814, 1, -5, 10, 120, {
+        name: "寶可夢使出變化招式時賦予物理增強(２)9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17065009,
+          triggers: [{ on: "afterMove", cat: "status", do: [{ op: "upNext", who: "self", cat: "phys", n: 2 }] }],
+          notes: "寶可夢每次使出變化招式（光合作用）都會發動；「首次使出變化招式」的另一格是 17100502，兩者分開計算。"
+        },
+        encoded: true, desc: "在寶可夢使出變化招式時，會提高自己的下次物理招式威力增強２階段。"
+      }),
+      tile(1000400815, 3, -6, 7, 84, {
+        name: "光合作用：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 235,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 235, do: [{ op: "restoreUse", moveId: 235, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1000400816, 2, -6, 10, 120, {
+        name: "光合作用：ＨＰ回復招式回復量增加1", moveLevel: 3, kind: "passive", moveId: 235,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1000400817, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000400818, -3, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000400819, -2, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000400820, -3, 3, 3, 36, { name: "飛葉快刀：威力+4", moveLevel: 2, kind: "power", moveId: 75, value: 4 }),
+      tile(1000400821, -1, 2, 3, 36, { name: "飛葉快刀：威力+4", kind: "power", moveId: 75, value: 4 }),
+      tile(1000400822, -2, 3, 3, 36, { name: "飛葉快刀：威力+4", moveLevel: 2, kind: "power", moveId: 75, value: 4 }),
+      tile(1000400823, -3, 4, 7, 84, {
+        name: "飛葉快刀：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 75,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 75, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000400824, -1, 3, 10, 120, {
+        name: "對手中寶可夢招式及拍組招式後防禦下降9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18117909,
+          triggers: [
+            { on: "afterMoveAtFoe", do: [{ op: "stat", who: "moveTargets", stat: "def", n: -1 }] },
+            { on: "afterSync", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }
+          ]
+        },
+        encoded: true,
+        desc: "當使出以對手為對象的寶可夢招式時，會降低對手的防禦１階段。在使出以對手為對象的拍組招式後，會降低對手的防禦１階段。"
+      }),
+      tile(1000400825, -2, 4, 10, 120, {
+        name: "上場時攻擊提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045902, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊２階段。"
+      }),
+      tile(1000400826, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000400827, 3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1000400828, 2, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1000400829, 1, 1, 3, 36, { name: "青草滑梯：威力+3", kind: "power", moveId: 803, value: 3 }),
+      tile(1000400830, 3, 0, 3, 36, { name: "青草滑梯：威力+3", moveLevel: 2, kind: "power", moveId: 803, value: 3 }),
+      tile(1000400831, 2, 1, 8, 96, {
+        name: "青草場地時ＨＰ回復1", moveLevel: 2, kind: "passive",
+        effect: { id: 17048901, notes: "青草場地時每次行動後回復自己的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1000400832, 1, 2, 10, 120, {
+        name: "青草場地時威力提升5", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13018505, power: [{ scope: "move", value: 0.5, cond: { k: "terrain", type: "grass" } }],
+          notes: "等級 5 → +50%（官方效果資料 13018505）；文字只寫「招式」，只算寶可夢招式。"
+        },
+        encoded: true, desc: "當場地為青草場地時，會提高招式的威力。"
+      }),
+      tile(1000400833, 3, 1, 9, 108, {
+        name: "青草場地時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12011602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }],
+          notes: "青草場地時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+        },
+        encoded: true, desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1000400834, 2, 2, 10, 120, {
+        name: "對手中寶可夢招式及拍組招式後攻擊↓9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18104209,
+          triggers: [
+            { on: "afterMoveAtFoe", do: [{ op: "stat", who: "moveTargets", stat: "atk", n: -1 }] },
+            { on: "afterSync", do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }] }
+          ]
+        },
+        encoded: true,
+        desc: "當使出以對手為對象的寶可夢招式時，會降低對手的攻擊１階段。在使出以對手為對象的拍組招式後，會降低對手的攻擊１階段。"
+      }),
+      tile(1000400835, -1, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1000400836, -2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1000400837, -1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1000400838, -3, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1000400839, -2, -2, 3, 36, { name: "青草滑梯：威力+3", kind: "power", moveId: 803, value: 3 }),
+      tile(1000400840, -3, -2, 3, 36, { name: "青草滑梯：威力+3", kind: "power", moveId: 803, value: 3 }),
+      tile(1000400841, -1, -3, 3, 36, { name: "青草滑梯：威力+3", moveLevel: 2, kind: "power", moveId: 803, value: 3 }),
+      tile(1000400842, -2, -3, 7, 84, {
+        name: "青草滑梯：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 803,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 803, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1000400843, -3, -3, 7, 84, {
+        name: "越來越熱血囉！：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 10047,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10047, do: [{ op: "restoreUse", moveId: 10047, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1000400844, -1, -4, 10, 120, {
+        name: "首次拍組招式後計數加速1", moveLevel: 3, kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1000400845, -2, -4, 10, 120, {
+        name: "依對手防禦降幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16012201,
+          power: [{ scope: "sync", stat: "def", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16012201），對手防禦 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1000400846, 0, -3, 5, 60, { name: "沐浴陽光茁壯鬥志之 草之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 112600, value: 25 }),
+      tile(1000400847, 0, 3, 5, 60, { name: "沐浴陽光茁壯鬥志之 草之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 112600, value: 25 }),
+      tile(1000400848, -2, 0, 0, 5, { name: "防禦+20", kind: "stat", stat: "def", value: 20 }),
+      tile(1000400849, -3, 0, 3, 36, {
+        name: "攻擊時能力下降９", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18041609,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 235,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000400814,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "name": "寶可夢使出變化招式時賦予物理增強(２)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17065009,
-          "triggers": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1000400850, -3, 1, 5, 60, {
+        name: "首次上場時計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1000400851, 2, -2, 0, 5, { name: "特防+20", kind: "stat", stat: "spd", value: 20 }),
+      tile(1000400852, 3, -3, 3, 36, {
+        name: "寶可夢首次使出變化招式時物理／特殊增強Ｇ2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17100502,
+          triggers: [
             {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "寶可夢每次使出變化招式（光合作用）都會發動；「首次使出變化招式」的另一格是 17100502，兩者分開計算。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會提高自己的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1000400815,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "name": "光合作用：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 235,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 235,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 235,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000400816,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "name": "光合作用：ＨＰ回復招式回復量增加1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 235,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1000400817,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000400818,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000400819,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000400820,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1000400821,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1000400822,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "name": "飛葉快刀：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 75,
-        "value": 4
-      },
-      {
-        "cell": 1000400823,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "name": "飛葉快刀：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 75,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 75,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000400824,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "name": "對手中寶可夢招式及拍組招式後防禦下降9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18117909,
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
+              on: "afterMove", cat: "status", firstForTrigger: true,
+              do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }, { op: "upNext", who: "allies", cat: "spec", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的防禦１階段。在使出以對手為對象的拍組招式後，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1000400825,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "name": "上場時攻擊提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045902,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1000400826,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000400827,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1000400828,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1000400829,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "name": "青草滑梯：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 803,
-        "value": 3
-      },
-      {
-        "cell": 1000400830,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "name": "青草滑梯：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 803,
-        "value": 3
-      },
-      {
-        "cell": 1000400831,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "name": "青草場地時ＨＰ回復1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17048901,
-          "notes": "青草場地時每次行動後回復自己的 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1000400832,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "name": "青草場地時威力提升5",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13018505,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13018505）；文字只寫「招式」，只算寶可夢招式。"
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，會提高招式的威力。"
-      },
-      {
-        "cell": 1000400833,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "name": "青草場地時招式計量槽加速2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011602,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "青草場地時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1000400834,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "name": "對手中寶可夢招式及拍組招式後攻擊↓9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18104209,
-          "triggers": [
-            {
-              "on": "afterMoveAtFoe",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "moveTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當使出以對手為對象的寶可夢招式時，會降低對手的攻擊１階段。在使出以對手為對象的拍組招式後，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1000400835,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1000400836,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1000400837,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1000400838,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1000400839,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "name": "青草滑梯：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 803,
-        "value": 3
-      },
-      {
-        "cell": 1000400840,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "name": "青草滑梯：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 803,
-        "value": 3
-      },
-      {
-        "cell": 1000400841,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "name": "青草滑梯：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 803,
-        "value": 3
-      },
-      {
-        "cell": 1000400842,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "name": "青草滑梯：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 803,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 803,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1000400843,
-        "x": -3,
-        "y": 6,
-        "z": -3,
-        "name": "越來越熱血囉！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10047,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10047,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10047,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1000400844,
-        "x": -1,
-        "y": 5,
-        "z": -4,
-        "name": "首次拍組招式後計數加速1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1000400845,
-        "x": -2,
-        "y": 6,
-        "z": -4,
-        "name": "依對手防禦降幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16012201,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "def",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16012201），對手防禦 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1000400846,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "name": "沐浴陽光茁壯鬥志之 草之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112600,
-        "value": 25
-      },
-      {
-        "cell": 1000400847,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "name": "沐浴陽光茁壯鬥志之 草之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 112600,
-        "value": 25
-      },
-      {
-        "cell": 1000400848,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "name": "防禦+20",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 20
-      },
-      {
-        "cell": 1000400849,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "name": "攻擊時能力下降９",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18041609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1000400850,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "name": "首次上場時計數加速１",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1000400851,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "name": "特防+20",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 20
-      },
-      {
-        "cell": 1000400852,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "name": "寶可夢首次使出變化招式時物理／特殊增強Ｇ2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17100502,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                },
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1000400853,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "name": "首次上場時變成青草場地",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19029801,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "terrain",
-                  "type": "grass",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會將場地變成青草場地。"
-      }
+        encoded: true,
+        desc: "在寶可夢首次使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強２階段。"
+      }),
+      tile(1000400853, 3, -2, 5, 60, {
+        name: "首次上場時變成青草場地", moveLevel: 3, kind: "passive",
+        effect: { id: 19029801, triggers: [{ on: "battleStart", do: [{ op: "terrain", type: "grass", ex: false }] }] },
+        encoded: true, desc: "首次上場時，會將場地變成青草場地。"
+      })
     ],
     "luckyExclusive": [
       {

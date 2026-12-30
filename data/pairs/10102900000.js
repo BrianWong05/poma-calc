@@ -1,5 +1,6 @@
 /* 白露（冠軍）＆畢力吉翁 — 來源：brybry 遊戲資料表（trainerId 10102900000，2026-12-13 取得，首次推出 2024-06-02）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10102900000",
     "releaseDate": "2024-06-02",
@@ -329,908 +330,176 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1010290000,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010290001,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010290002,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010290003,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010290004,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010290005,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010290006,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010290007,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010290008,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010290009,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010290010,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "name": "聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 533,
-        "value": 3
-      },
-      {
-        "cell": 1010290011,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "name": "聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 533,
-        "value": 3
-      },
-      {
-        "cell": 1010290012,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "name": "聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 533,
-        "value": 3
-      },
-      {
-        "cell": 1010290013,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "name": "依攻擊升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13013401,
-          "power": [
-            {
-              "scope": "move",
-              "perStage": 0.05,
-              "stat": "atk",
-              "cap": 0.3,
-              "value": 0
-            }
-          ],
-          "notes": "每提高 1 階攻擊，招式威力 +5%，最多 +30%（攻擊 +6 時滿額）。"
+      tile(1010290000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010290001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010290002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010290003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010290004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010290005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010290006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010290007, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010290008, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010290009, 1, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010290010, 2, -4, 3, 36, { name: "聖劍：威力+3", kind: "power", moveId: 533, value: 3 }),
+      tile(1010290011, 3, -5, 3, 36, { name: "聖劍：威力+3", kind: "power", moveId: 533, value: 3 }),
+      tile(1010290012, 1, -4, 3, 36, { name: "聖劍：威力+3", moveLevel: 2, kind: "power", moveId: 533, value: 3 }),
+      tile(1010290013, 2, -5, 10, 120, {
+        name: "依攻擊升幅威力提升", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13013401, power: [{ scope: "move", perStage: 0.05, stat: "atk", cap: 0.3, value: 0 }],
+          notes: "每提高 1 階攻擊，招式威力 +5%，最多 +30%（攻擊 +6 時滿額）。"
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1010290014,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "name": "對手失敗時ＨＰ回復３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11010303,
-          "triggers": [
+        encoded: true, desc: "自己的攻擊提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1010290014, 3, -6, 7, 84, {
+        name: "對手失敗時ＨＰ回復３", moveLevel: 2, kind: "passive",
+        effect: { id: 11010303, triggers: [{ on: "foeMiss", do: [{ op: "healMaxHp", who: "self", percent: 20, chance: 0.4 }] }] },
+        encoded: true,
+        desc: "當對手使出以自己為對象的攻擊招式失敗時，有４０％的機率會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
+      }),
+      tile(1010290015, 1, -5, 10, 120, {
+        name: "攻擊時防禦下降２階段９", moveLevel: 3, kind: "passive",
+        effect: { id: 18100509, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -2 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦２階段。"
+      }),
+      tile(1010290016, 2, -6, 10, 120, {
+        name: "攻擊時賦予畏縮４", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17041304,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.5 }] }],
+          notes: "等級 4 → ５０％ 機率。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入畏縮狀態。"
+      }),
+      tile(1010290017, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010290018, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010290019, -3, 4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010290020, -1, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010290021, -2, 4, 3, 36, { name: "白光・聖劍：威力+3", kind: "power", moveId: 6063, value: 3 }),
+      tile(1010290022, -3, 5, 3, 36, { name: "白光・聖劍：威力+3", kind: "power", moveId: 6063, value: 3 }),
+      tile(1010290023, -1, 4, 3, 36, { name: "白光・聖劍：威力+3", moveLevel: 2, kind: "power", moveId: 6063, value: 3 }),
+      tile(1010290024, -2, 5, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1010290025, -3, 6, 7, 84, {
+        name: "邁向榮耀的一步：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11029,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11029, do: [{ op: "restoreUse", moveId: 11029, n: 1, chance: 0.3 }] }],
+          notes: "這格掛在訓練家招式「邁向榮耀的一步」上，依規則用 afterTrainer 加 moveId。等級 2 → ３０％ 機率。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010290026, -1, 5, 10, 120, {
+        name: "邁向榮耀的一步：招式後攻擊提升２", moveLevel: 3, kind: "passive", moveId: 11029,
+        effect: {
+          id: 18045302,
+          triggers: [{ on: "afterTrainer", moveId: 11029, do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }],
+          notes: "這格掛在訓練家招式「邁向榮耀的一步」上，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的攻擊２階段。"
+      }),
+      tile(1010290027, -2, 6, 10, 120, {
+        name: "首次拍組招式後訓練家招式次數回復１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16020601,
+          triggers: [
             {
-              "on": "foeMiss",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "self",
-                  "percent": 20,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "restoreUse", who: "self", moveId: 11029, n: 1 }, { op: "restoreUse", who: "self", moveId: 8214, n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當對手使出以自己為對象的攻擊招式失敗時，有４０％的機率會回復自己的ＨＰ，約為自己最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1010290015,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "name": "攻擊時防禦下降２階段９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18100509,
-          "triggers": [
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1010290028, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010290029, 3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010290030, 2, 0, 3, 36, { name: "白光・聖劍：威力+3", kind: "power", moveId: 6063, value: 3 }),
+      tile(1010290031, 1, 1, 3, 36, { name: "白光・聖劍：威力+3", kind: "power", moveId: 6063, value: 3 }),
+      tile(1010290032, 3, 0, 8, 96, {
+        name: "鬥陣時ＨＰ回復１", moveLevel: 2, kind: "passive", effect: { id: 11014401, notes: "回復自己的ＨＰ不影響輸出，未編碼。" },
+        encoded: false, desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1010290033, 2, 1, 10, 120, {
+        name: "閃避率提升時拍組招式威力提升３", moveLevel: 2, kind: "passive",
+        effect: { id: 16016103, power: [{ scope: "sync", value: 0.3, cond: { k: "selfStatUp", stat: "eva" } }] },
+        encoded: true, desc: "當自己的閃避率提高時，會提高拍組招式的威力。"
+      }),
+      tile(1010290034, 1, 2, 8, 96, {
+        name: "鬥陣時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: { id: 12012402, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1010290035, 3, 1, 10, 120, {
+        name: "合眾鬥陣（防禦）時間延長５", moveLevel: 3, kind: "passive",
+        effect: { id: 19028505, extends: [{ field: "circle", key: "unova_def", sec: 50 }] }, encoded: true,
+        desc: "我方場地變成合眾鬥陣（防禦）的瞬間在場上時，會延長合眾鬥陣（防禦）的持續時間。"
+      }),
+      tile(1010290036, 2, 2, 10, 120, {
+        name: "鬥陣時攻擊時攻擊特攻下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18115509,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
+              on: "afterAttackHit", if: "anyCircle",
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦２階段。"
-      },
-      {
-        "cell": 1010290016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "name": "攻擊時賦予畏縮４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17041304,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％ 機率。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        encoded: true, desc: "當我方場地為任一鬥陣且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1010290037, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010290038, -3, 1, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1010290039, -2, 0, 7, 84, {
+        name: "聖劍：招式後招式計量槽增加３", kind: "passive", moveId: 533,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 533, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → ４０％ 機率。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1010290017,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010290018,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010290019,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010290020,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010290021,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "name": "白光・聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6063,
-        "value": 3
-      },
-      {
-        "cell": 1010290022,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "name": "白光・聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6063,
-        "value": 3
-      },
-      {
-        "cell": 1010290023,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "name": "白光・聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6063,
-        "value": 3
-      },
-      {
-        "cell": 1010290024,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010290040, -1, -1, 3, 36, { name: "聖劍：威力+3", kind: "power", moveId: 533, value: 3 }),
+      tile(1010290041, -3, 0, 3, 36, { name: "聖劍：威力+3", moveLevel: 2, kind: "power", moveId: 533, value: 3 }),
+      tile(1010290042, -2, -1, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive", effect: { id: 17030301, cureFirst: "interference" },
+        encoded: true, desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1010290043, -1, -2, 4, 48, { name: "攻擊+10", moveLevel: 2, kind: "stat", stat: "atk", value: 10 }),
+      tile(1010290044, -3, -1, 10, 120, {
+        name: "鬥陣時攻擊時賦予物理增強(１)９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17071209,
+          triggers: [{ on: "afterAttackHit", if: "anyCircle", do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1010290025,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "name": "邁向榮耀的一步：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11029,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11029,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11029,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式「邁向榮耀的一步」上，依規則用 afterTrainer 加 moveId。等級 2 → ３０％ 機率。"
+        encoded: true,
+        desc: "當我方場地為任一鬥陣且使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1010290045, -2, -2, 10, 120, {
+        name: "合眾鬥陣（防禦）時拍組招式威力↑９", moveLevel: 3, kind: "passive",
+        effect: { id: 16017609, power: [{ scope: "sync", value: 0.9, cond: { k: "circle", key: "unova_def" } }] },
+        encoded: true, desc: "當我方場地為合眾鬥陣（防禦）時，會提高拍組招式的威力。"
+      }),
+      tile(1010290046, 0, -3, 5, 60, { name: "朝新的道路踏出第一步之聖劍：威力+25", moveLevel: 3, kind: "power", moveId: 104300, value: 25 }),
+      tile(1010290047, 0, 3, 5, 60, { name: "朝新的道路踏出第一步之聖劍：威力+25", moveLevel: 3, kind: "power", moveId: 104300, value: 25 }),
+      tile(1010290048, 0, -2, 0, 5, {
+        name: "首次上場時計數加速３", moveLevel: 5, kind: "passive",
+        effect: { id: 15010103, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -3 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少３次。"
+      }),
+      tile(1010290049, 0, 2, 0, 5, {
+        name: "鬥陣時攻擊時賦予物理增強(１)Ｇ９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 17095509,
+          triggers: [{ on: "afterAttackHit", if: "anyCircle", do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010290026,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "name": "邁向榮耀的一步：招式後攻擊提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11029,
-        "effect": {
-          "id": 18045302,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11029,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式「邁向榮耀的一步」上，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1010290027,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "name": "首次拍組招式後訓練家招式次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16020601,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 11029,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 8214,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010290028,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010290029,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010290030,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "name": "白光・聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6063,
-        "value": 3
-      },
-      {
-        "cell": 1010290031,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "name": "白光・聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6063,
-        "value": 3
-      },
-      {
-        "cell": 1010290032,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "name": "鬥陣時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014401,
-          "notes": "回復自己的ＨＰ不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1010290033,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "name": "閃避率提升時拍組招式威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16016103,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "eva"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己的閃避率提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1010290034,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "name": "鬥陣時招式計量槽加速２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12012402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ],
-          "notes": "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1010290035,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "name": "合眾鬥陣（防禦）時間延長５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19028505,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "unova_def",
-              "sec": 50
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "我方場地變成合眾鬥陣（防禦）的瞬間在場上時，會延長合眾鬥陣（防禦）的持續時間。"
-      },
-      {
-        "cell": 1010290036,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "name": "鬥陣時攻擊時攻擊特攻下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18115509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "anyCircle",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣且使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1010290037,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010290038,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1010290039,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "name": "聖劍：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 533,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 533,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → ４０％ 機率。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010290040,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "name": "聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 533,
-        "value": 3
-      },
-      {
-        "cell": 1010290041,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "name": "聖劍：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 533,
-        "value": 3
-      },
-      {
-        "cell": 1010290042,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1010290043,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "name": "攻擊+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1010290044,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "name": "鬥陣時攻擊時賦予物理增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17071209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "anyCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣且使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1010290045,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "name": "合眾鬥陣（防禦）時拍組招式威力↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16017609,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "circle",
-                "key": "unova_def"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為合眾鬥陣（防禦）時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1010290046,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "name": "朝新的道路踏出第一步之聖劍：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 104300,
-        "value": 25
-      },
-      {
-        "cell": 1010290047,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "name": "朝新的道路踏出第一步之聖劍：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 104300,
-        "value": 25
-      },
-      {
-        "cell": 1010290048,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "name": "首次上場時計數加速３",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 15010103,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少３次。"
-      },
-      {
-        "cell": 1010290049,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "name": "鬥陣時攻擊時賦予物理增強(１)Ｇ９",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17095509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "anyCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣且使出招式攻擊成功時，會提高我方全體拍組的下次物理招式威力增強１階段。"
-      }
+        encoded: true,
+        desc: "當我方場地為任一鬥陣且使出招式攻擊成功時，會提高我方全體拍組的下次物理招式威力增強１階段。"
+      })
     ],
     "luckyExclusive": [
       {

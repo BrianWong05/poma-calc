@@ -1,5 +1,6 @@
 /* Ｎ＆捷克羅姆 — 來源：brybry 遊戲資料表（trainerId 10089000000，2026-12-14 取得，首次推出 2020-12-24）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10089000000",
     "releaseDate": "2020-12-24",
@@ -276,826 +277,170 @@
       "notes": "PassiveSkillChild：16014809 攻擊提升時拍組招式威力提升９（+90%）、16010305 拍組招式效果絕佳時威力↑５（+50%）、17045609 訓練家出招後賦予物理增強(１)９。威力依官方效果資料。"
     },
     "grid": [
-      {
-        "cell": 1008900000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1008900001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1008900002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1008900003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1008900004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1008900005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008900006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008900007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1008900008,
-        "x": 3, "y": 1, "z": -4,
-        "name": "雷擊：威力+1",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 550,
-        "value": 1
-      },
-      {
-        "cell": 1008900009,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1008900010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008900011,
-        "x": 3, "y": 2, "z": -5,
-        "name": "雷擊：威力+1",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 550,
-        "value": 1
-      },
-      {
-        "cell": 1008900012,
-        "x": 1, "y": 3, "z": -4,
-        "name": "雷擊：命中率+5",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 550,
-        "value": 5
-      },
-      {
-        "cell": 1008900013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "雷擊：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 550,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 550,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定。"
+      tile(1008900000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1008900001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1008900002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1008900003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1008900004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1008900005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008900006, 1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008900007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1008900008, 3, -4, 4, 48, { name: "雷擊：威力+1", kind: "power", moveId: 550, value: 1 }),
+      tile(1008900009, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1008900010, 2, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008900011, 3, -5, 4, 48, { name: "雷擊：威力+1", kind: "power", moveId: 550, value: 1 }),
+      tile(1008900012, 1, -4, 4, 48, { name: "雷擊：命中率+5", moveLevel: 2, kind: "accuracy", moveId: 550, value: 5 }),
+      tile(1008900013, 2, -5, 7, 84, {
+        name: "雷擊：招式後招式計量槽增加２", moveLevel: 2, kind: "passive", moveId: 550,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 550, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008900014,
-        "x": 3, "y": 3, "z": -6,
-        "name": "雷擊：異常機率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 550,
-        "effect": {
-          "id": 22010101,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升１：依官方效果資料 22010101，成功率變成 2 倍。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008900014, 3, -6, 8, 96, {
+        name: "雷擊：異常機率提升１", moveLevel: 2, kind: "passive", moveId: 550,
+        effect: { id: 22010101, statusChanceMultiplier: 2, statusFamily: "abnormal", notes: "異常機率提升１：依官方效果資料 22010101，成功率變成 2 倍。" },
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1008900015, 1, -5, 5, 60, { name: "雷擊：威力+2", moveLevel: 3, kind: "power", moveId: 550, value: 2 }),
+      tile(1008900016, 2, -6, 7, 84, {
+        name: "雷擊：招式後招式計量槽增加３", moveLevel: 3, kind: "passive", moveId: 550,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 550, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1008900015,
-        "x": 1, "y": 4, "z": -5,
-        "name": "雷擊：威力+2",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 550,
-        "value": 2
-      },
-      {
-        "cell": 1008900016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "雷擊：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 550,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 550,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008900017, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008900018, -2, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1008900019, -3, 4, 4, 48, { name: "逆鱗：威力+2", kind: "power", moveId: 200, value: 2 }),
+      tile(1008900020, -1, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1008900021, -2, 4, 7, 84, {
+        name: "逆鱗：招式後招式計量槽增加３", kind: "passive", moveId: 200,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 200, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008900017,
-        "x": -1, "y": -1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008900018,
-        "x": -2, "y": -1, "z": 3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1008900019,
-        "x": -3, "y": -1, "z": 4,
-        "name": "逆鱗：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 200,
-        "value": 2
-      },
-      {
-        "cell": 1008900020,
-        "x": -1, "y": -2, "z": 3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1008900021,
-        "x": -2, "y": -2, "z": 4,
-        "name": "逆鱗：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 200,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 200,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1008900022, -3, 5, 4, 48, { name: "逆鱗：威力+2", kind: "power", moveId: 200, value: 2 }),
+      tile(1008900023, -1, 4, 4, 48, { name: "逆鱗：威力+2", moveLevel: 2, kind: "power", moveId: 200, value: 2 }),
+      tile(1008900024, -2, 5, 4, 48, { name: "逆鱗：威力+2", moveLevel: 2, kind: "power", moveId: 200, value: 2 }),
+      tile(1008900025, -3, 6, 8, 96, {
+        name: "逆鱗：對手麻痺時威力提升３", moveLevel: 2, kind: "passive", moveId: 200,
+        effect: {
+          id: 13011203,
+          power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "paralysis" }, moveId: 200 }],
+          notes: "等級 3 → 招式威力 +30%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1008900022,
-        "x": -3, "y": -2, "z": 5,
-        "name": "逆鱗：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "power",
-        "moveId": 200,
-        "value": 2
-      },
-      {
-        "cell": 1008900023,
-        "x": -1, "y": -3, "z": 4,
-        "name": "逆鱗：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 200,
-        "value": 2
-      },
-      {
-        "cell": 1008900024,
-        "x": -2, "y": -3, "z": 5,
-        "name": "逆鱗：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 200,
-        "value": 2
-      },
-      {
-        "cell": 1008900025,
-        "x": -3, "y": -3, "z": 6,
-        "name": "逆鱗：對手麻痺時威力提升３",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 200,
-        "effect": {
-          "id": 13011203,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              },
-              "moveId": 200
-            }
-          ],
-          "notes": "等級 3 → 招式威力 +30%（通用規則：等級 × 10%）。"
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1008900026, -1, 5, 8, 96, {
+        name: "混亂無效", moveLevel: 3, kind: "passive",
+        effect: { id: 17010701, immune: ["confusion"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入混亂狀態。"
+      }),
+      tile(1008900027, -2, 6, 7, 84, { name: "HP+30", moveLevel: 3, kind: "stat", stat: "hp", value: 30 }),
+      tile(1008900028, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008900029, 3, -1, 4, 48, {
+        name: "麻痺無效", kind: "passive", effect: { id: 17010301, immune: ["paralysis"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入麻痺狀態。"
+      }),
+      tile(1008900030, 2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1008900031, 1, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1008900032, 3, 0, 7, 84, {
+        name: "追求理想！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 10890,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 10890, do: [{ op: "restoreUse", moveId: 10890, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率回復該招式的使用次數 1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1008900026,
-        "x": -1, "y": -4, "z": 5,
-        "name": "混亂無效",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17010701,
-          "immune": [
-            "confusion"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1008900033, 2, 1, 5, 60, { name: "連繫寶可夢與人類之雷擊：威力+25", moveLevel: 2, kind: "power", moveId: 74800, value: 25 }),
+      tile(1008900034, 1, 2, 4, 48, { name: "逆鱗：威力+2", moveLevel: 2, kind: "power", moveId: 200, value: 2 }),
+      tile(1008900035, 3, 1, 10, 120, {
+        name: "首次拍組招式後計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1008900036, 2, 2, 5, 60, { name: "連繫寶可夢與人類之雷擊：威力+25", moveLevel: 3, kind: "power", moveId: 74800, value: 25 }),
+      tile(1008900037, -2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1008900038, -3, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1008900039, -2, 0, 7, 84, {
+        name: "力量強化：招式後招式次數回復２", kind: "passive", moveId: 19010,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19010, do: [{ op: "restoreUse", moveId: 19010, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率回復該招式的使用次數 1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "不會陷入混亂狀態。"
-      },
-      {
-        "cell": 1008900027,
-        "x": -2, "y": -4, "z": 6,
-        "name": "HP+30",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 30
-      },
-      {
-        "cell": 1008900028,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008900029,
-        "x": 3, "y": -2, "z": -1,
-        "name": "麻痺無效",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1008900040, -1, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1008900041, -3, 0, 8, 96, {
+        name: "逆鱗：混亂時威力提升３", moveLevel: 2, kind: "passive", moveId: 200,
+        effect: {
+          power: [{ scope: "move", value: 0.3, cond: { k: "selfStatusKind", kind: "confusion" }, moveId: 200 }],
+          notes: "等級 3 → 招式威力 +30%（官方效果資料 13011703）。"
         },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1008900030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1008900031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1008900032,
-        "x": 3, "y": -3, "z": 0,
-        "name": "追求理想！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10890,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10890,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10890,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率回復該招式的使用次數 1，依「有機率的追加效果」設定。"
+        encoded: true, desc: "當自己陷入混亂狀態時，會提高招式的威力。"
+      }),
+      tile(1008900042, -2, -1, 5, 60, { name: "連繫寶可夢與人類之雷擊：威力+25", moveLevel: 2, kind: "power", moveId: 74800, value: 25 }),
+      tile(1008900043, -1, -2, 4, 48, { name: "雷擊：威力+1", moveLevel: 2, kind: "power", moveId: 550, value: 1 }),
+      tile(1008900044, -3, -1, 8, 96, {
+        name: "對手麻痺時拍組招式↑３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011003, power: [{ scope: "sync", value: 0.3, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 3 → 拍組招式威力 +30%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1008900033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "連繫寶可夢與人類之雷擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 74800,
-        "value": 25
-      },
-      {
-        "cell": 1008900034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "逆鱗：威力+2",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 200,
-        "value": 2
-      },
-      {
-        "cell": 1008900035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "首次拍組招式後計數加速１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1008900045, -2, -2, 5, 60, { name: "連繫寶可夢與人類之雷擊：威力+25", moveLevel: 3, kind: "power", moveId: 74800, value: 25 }),
+      tile(1008900046, 0, -3, 5, 60, { name: "連繫寶可夢與人類之雷擊：威力+25", moveLevel: 3, kind: "power", moveId: 74800, value: 25 }),
+      tile(1008900047, 0, 3, 5, 60, { name: "連繫寶可夢與人類之雷擊：威力+25", moveLevel: 3, kind: "power", moveId: 74800, value: 25 }),
+      tile(1008900048, 0, -2, 5, 60, {
+        name: "防禦下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020201, statImmune: ["def"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "防禦不會降低。"
+      }),
+      tile(1008900049, 0, -4, 10, 120, {
+        name: "異常機率提升４", moveLevel: 4, kind: "passive",
+        effect: {
+          statusChanceMultiplier: 5, statusFamily: "abnormal",
+          notes: "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：雷擊的麻痺 20% → 100%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1008900036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "連繫寶可夢與人類之雷擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 74800,
-        "value": 25
-      },
-      {
-        "cell": 1008900037,
-        "x": -2, "y": 1, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1008900038,
-        "x": -3, "y": 2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1008900039,
-        "x": -2, "y": 2, "z": 0,
-        "name": "力量強化：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19010,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19010,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19010,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率回復該招式的使用次數 1，依「有機率的追加效果」設定。"
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1008900050, -1, -3, 10, 120, {
+        name: "對手麻痺時寶可夢招式及拍組招式↑３", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 13018203,
+          power: [{ scope: "moveAndSync", value: 0.3, cond: { k: "targetStatusKind", kind: "paralysis" } }],
+          notes: "等級 3 → 招式及拍組招式威力 +30%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1008900040,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1008900041,
-        "x": -3, "y": 3, "z": 0,
-        "name": "逆鱗：混亂時威力提升３",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 200,
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatusKind",
-                "kind": "confusion"
-              },
-              "moveId": 200
-            }
-          ],
-          "notes": "等級 3 → 招式威力 +30%（官方效果資料 13011703）。"
+        encoded: true, desc: "當對手陷入麻痺狀態時，會提高自己的招式和拍組招式的威力。"
+      }),
+      tile(1008900051, 0, 2, 7, 84, {
+        name: "追求理想！：招式後下次必中要害９", moveLevel: 2, kind: "passive", moveId: 10890,
+        effect: { id: 17042509, triggers: [{ on: "afterTrainer", moveId: 10890, do: [{ op: "critNext", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會讓自己變成下次必中要害狀態。"
+      }),
+      tile(1008900052, 0, 4, 10, 120, {
+        name: "拍組招式後要害率提升３", moveLevel: 4, kind: "passive",
+        effect: { id: 18047603, triggers: [{ on: "afterSync", do: [{ op: "stat", who: "self", stat: "crit", n: 3 }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的擊中要害率３階段。"
+      }),
+      tile(1008900053, 1, 3, 10, 120, {
+        name: "追求理想！：招式後攻擊提升２", moveLevel: 5, kind: "passive", moveId: 10890,
+        effect: {
+          id: 18045302,
+          triggers: [{ on: "afterTrainer", moveId: 10890, do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }]
         },
-        "encoded": true,
-        "desc": "當自己陷入混亂狀態時，會提高招式的威力。"
-      },
-      {
-        "cell": 1008900042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "連繫寶可夢與人類之雷擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 74800,
-        "value": 25
-      },
-      {
-        "cell": 1008900043,
-        "x": -1, "y": 3, "z": -2,
-        "name": "雷擊：威力+1",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 550,
-        "value": 1
-      },
-      {
-        "cell": 1008900044,
-        "x": -3, "y": 4, "z": -1,
-        "name": "對手麻痺時拍組招式↑３",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011003,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 3 → 拍組招式威力 +30%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1008900045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "連繫寶可夢與人類之雷擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 74800,
-        "value": 25
-      },
-      {
-        "cell": 1008900046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "連繫寶可夢與人類之雷擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 74800,
-        "value": 25
-      },
-      {
-        "cell": 1008900047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "連繫寶可夢與人類之雷擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 74800,
-        "value": 25
-      },
-      {
-        "cell": 1008900048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "防禦下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020201,
-          "statImmune": [
-            "def"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1008900049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "異常機率提升４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "statusChanceMultiplier": 5,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍。套用到這組所有寶可夢招式本身的追加效果（被動觸發的效果和拍組招式不算）：雷擊的麻痺 20% → 100%。依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1008900050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "對手麻痺時寶可夢招式及拍組招式↑３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 13018203,
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "paralysis"
-              }
-            }
-          ],
-          "notes": "等級 3 → 招式及拍組招式威力 +30%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入麻痺狀態時，會提高自己的招式和拍組招式的威力。"
-      },
-      {
-        "cell": 1008900051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "追求理想！：招式後下次必中要害９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10890,
-        "effect": {
-          "id": 17042509,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10890,
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次必中要害狀態。"
-      },
-      {
-        "cell": 1008900052,
-        "x": 0, "y": -4, "z": 4,
-        "name": "拍組招式後要害率提升３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18047603,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的擊中要害率３階段。"
-      },
-      {
-        "cell": 1008900053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "追求理想！：招式後攻擊提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 10890,
-        "effect": {
-          "id": 18045302,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10890,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的攻擊２階段。"
-      }
+        encoded: true, desc: "招式成功時，會提高自己的攻擊２階段。"
+      })
     ],
     "luckyExclusive": [
       {

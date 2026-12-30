@@ -1,5 +1,6 @@
 /* 阿爾套裝阿渡＆快龍 — 來源：brybry 遊戲資料表（trainerId 10111900000，初登場 v2.48.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10111900000",
     "releaseDate": "2024-09-01",
@@ -294,913 +295,146 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1011190000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1011190001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1011190002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1011190003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011190004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1011190005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1011190006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20,
-        "name": "攻擊+20"
-      },
-      {
-        "cell": 1011190007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 107000,
-        "value": 50,
-        "name": "雲蒸龍變的神招之逆鱗：威力+50"
-      },
-      {
-        "cell": 1011190008,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "依對手防禦降幅拍組招式↑",
-        "effect": {
-          "power": [
+      tile(1011190000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1011190001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1011190002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1011190003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011190004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1011190005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1011190006, 0, -2, 0, 5, { moveLevel: 2, kind: "stat", stat: "atk", value: 20, name: "攻擊+20" }),
+      tile(1011190007, 0, -3, 0, 5, { moveLevel: 3, kind: "power", moveId: 107000, value: 50, name: "雲蒸龍變的神招之逆鱗：威力+50" }),
+      tile(1011190008, 0, -4, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "依對手防禦降幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "def", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }] },
+        encoded: true, desc: "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1011190009, 0, -5, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "對手首次中拍組招式後龍屬性抵抗↓１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "rebuff", who: "hitTargets", type: "dragon", n: -1 }] }] },
+        encoded: true, desc: "首次使出以對手為對象的拍組招式成功時，會降低對手的龍屬性抵抗１階段。"
+      }),
+      tile(1011190010, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011190011, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1011190012, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011190013, 2, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1011190014, 3, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1011190015, 2, -4, 7, 84, {
+        moveLevel: 2, moveId: 63, kind: "passive", name: "破壞光線：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 63, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011190016, 3, -4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1011190017, 3, -5, 5, 60, { moveLevel: 2, kind: "power", moveId: 107000, value: 25, name: "雲蒸龍變的神招之逆鱗：威力+25" }),
+      tile(1011190018, 1, -4, 7, 84, { moveLevel: 3, kind: "stat", stat: "spa", value: 20, name: "特攻+20" }),
+      tile(1011190019, 2, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時賦予畏縮＆麻痺２",
+        effect: {
+          triggers: [
             {
-              "scope": "sync",
-              "stat": "def",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1011190009,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "對手首次中拍組招式後龍屬性抵抗↓１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "rebuff",
-                  "who": "hitTargets",
-                  "type": "dragon",
-                  "n": -1
-                }
+              on: "afterAttackHit",
+              do: [
+                { op: "status", who: "hitTargets", kind: "flinch", chance: 0.3 },
+                { op: "status", who: "hitTargets", kind: "paralysis", chance: 0.3 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出以對手為對象的拍組招式成功時，會降低對手的龍屬性抵抗１階段。"
-      },
-      {
-        "cell": 1011190010,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011190011,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1011190012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011190013,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1011190014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1011190015,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 2,
-        "moveId": 63,
-        "kind": "passive",
-        "name": "破壞光線：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。使出招式攻擊成功時，有３０％的機率會讓對手陷入麻痺狀態。"
+      }),
+      tile(1011190020, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1011190021, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1011190022, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 416, value: 2, name: "終極衝擊：威力+2" }),
+      tile(1011190023, -1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 416, value: 2, name: "終極衝擊：威力+2" }),
+      tile(1011190024, -1, 4, 5, 60, { moveLevel: 1, kind: "passive", name: "麻痺無效", effect: { immune: ["paralysis"] }, encoded: true, desc: "不會陷入麻痺狀態。" }),
+      tile(1011190025, -3, 3, 2, 24, { moveLevel: 2, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1011190026, -3, 4, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後下次效果絕佳威力提升",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1011190027, -2, 4, 7, 84, {
+        moveLevel: 2, moveId: 11118, kind: "passive", name: "全力對決吧！：招式後招式計量槽２↑９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11118, do: [{ op: "gauge", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1011190028, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後ＨＰ中回復２",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1011190029, -2, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "寶可夢招式及拍組招式擊中要害化", effect: { alwaysCritScope: "moveAndSync" },
+        encoded: true, desc: "除了特定情況之外，只要寶可夢招式或拍組招式的攻擊命中就必定會擊中要害。"
+      }),
+      tile(1011190030, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1011190031, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011190032, 2, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1011190033, 1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1011190034, 1, 3, 5, 60, { moveLevel: 1, kind: "passive", name: "畏縮無效", effect: { immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1011190035, 3, 0, 2, 24, { moveLevel: 2, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1011190036, 3, 1, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後場地招式計量槽加速",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1011190037, 2, 2, 7, 84, {
+        moveLevel: 2, moveId: 11118, kind: "passive", name: "全力對決吧！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11118, do: [{ op: "restoreUse", moveId: 11118, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011190038, 3, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依對手防禦降幅威力↑",
+        effect: { power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3, target: "enemy" }] }, encoded: true,
+        desc: "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1011190039, 2, 3, 10, 120, {
+        moveLevel: 3, moveId: 11118, kind: "passive", name: "全力對決吧！：招式後賦予物理／特殊增強(１)９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 63,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterTrainer", moveId: 11118,
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }, { op: "upNext", n: 1, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011190016,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1011190017,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 107000,
-        "value": 25,
-        "name": "雲蒸龍變的神招之逆鱗：威力+25"
-      },
-      {
-        "cell": 1011190018,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20,
-        "name": "特攻+20"
-      },
-      {
-        "cell": 1011190019,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時賦予畏縮＆麻痺２",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "招式成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1011190040, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 416, value: 2, name: "終極衝擊：威力+2" }),
+      tile(1011190041, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1011190042, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1011190043, -3, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 416, value: 2, name: "終極衝擊：威力+2" }),
+      tile(1011190044, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 416, value: 2, name: "終極衝擊：威力+2" }),
+      tile(1011190045, -3, -1, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1011190046, -2, -2, 7, 84, {
+        moveLevel: 2, moveId: 416, kind: "passive", name: "終極衝擊：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 416, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011190047, -3, -2, 5, 60, { moveLevel: 2, kind: "power", moveId: 107000, value: 25, name: "雲蒸龍變的神招之逆鱗：威力+25" }),
+      tile(1011190048, -1, -3, 10, 120, { moveLevel: 3, kind: "passive", name: "擊中要害無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "對手的攻擊不會擊中要害。" }),
+      tile(1011190049, -2, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後賦予物理／特殊增強(２)９",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "flinch",
-                  "chance": 0.3
-                },
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "paralysis",
-                  "chance": 0.3
-                }
-              ]
+              on: "afterSync",
+              do: [{ op: "upNext", n: 2, cat: "phys", who: "self" }, { op: "upNext", n: 2, cat: "spec", who: "self" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有３０％的機率會讓對手陷入畏縮狀態。使出招式攻擊成功時，有３０％的機率會讓對手陷入麻痺狀態。"
-      },
-      {
-        "cell": 1011190020,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1011190021,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1011190022,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 416,
-        "value": 2,
-        "name": "終極衝擊：威力+2"
-      },
-      {
-        "cell": 1011190023,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 416,
-        "value": 2,
-        "name": "終極衝擊：威力+2"
-      },
-      {
-        "cell": 1011190024,
-        "energy": 5,
-        "orbs": 60,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "麻痺無效",
-        "effect": {
-          "immune": [
-            "paralysis"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1011190025,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1011190026,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1011190027,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 11118,
-        "kind": "passive",
-        "name": "全力對決吧！：招式後招式計量槽２↑９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11118,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1011190028,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後ＨＰ中回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1011190029,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "寶可夢招式及拍組招式擊中要害化",
-        "effect": {
-          "alwaysCritScope": "moveAndSync"
-        },
-        "encoded": true,
-        "desc": "除了特定情況之外，只要寶可夢招式或拍組招式的攻擊命中就必定會擊中要害。"
-      },
-      {
-        "cell": 1011190030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1011190031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011190032,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1011190033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1011190034,
-        "energy": 5,
-        "orbs": 60,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "畏縮無效",
-        "effect": {
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1011190035,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1011190036,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後場地招式計量槽加速",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1011190037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 2,
-        "moveId": 11118,
-        "kind": "passive",
-        "name": "全力對決吧！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11118,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11118,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011190038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依對手防禦降幅威力↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "對手的防禦降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1011190039,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 3,
-        "moveId": 11118,
-        "kind": "passive",
-        "name": "全力對決吧！：招式後賦予物理／特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11118,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1011190040,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 416,
-        "value": 2,
-        "name": "終極衝擊：威力+2"
-      },
-      {
-        "cell": 1011190041,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1011190042,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1011190043,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 416,
-        "value": 2,
-        "name": "終極衝擊：威力+2"
-      },
-      {
-        "cell": 1011190044,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 416,
-        "value": 2,
-        "name": "終極衝擊：威力+2"
-      },
-      {
-        "cell": 1011190045,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1011190046,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 416,
-        "kind": "passive",
-        "name": "終極衝擊：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 416,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011190047,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 107000,
-        "value": 25,
-        "name": "雲蒸龍變的神招之逆鱗：威力+25"
-      },
-      {
-        "cell": 1011190048,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "擊中要害無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1011190049,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後賦予物理／特殊增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "phys",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1011190050,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 107000,
-        "value": 25,
-        "name": "雲蒸龍變的神招之逆鱗：威力+25"
-      },
-      {
-        "cell": 1011190051,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 107000,
-        "value": 25,
-        "name": "雲蒸龍變的神招之逆鱗：威力+25"
-      }
+        encoded: true,
+        desc: "使出拍組招式後，會分別提高自己的下次物理招式威力增強和下次特殊招式威力增強２階段。"
+      }),
+      tile(1011190050, 3, -1, 5, 60, { moveLevel: 3, kind: "power", moveId: 107000, value: 25, name: "雲蒸龍變的神招之逆鱗：威力+25" }),
+      tile(1011190051, -3, 2, 5, 60, { moveLevel: 3, kind: "power", moveId: 107000, value: 25, name: "雲蒸龍變的神招之逆鱗：威力+25" })
     ],
     "luckyExclusive": [
       {

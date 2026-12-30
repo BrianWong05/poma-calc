@@ -1,5 +1,6 @@
 /* 珠貝（2025週年慶）＆火爆獸（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10285410000，初登場 v2.60.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10285410000",
     "releaseDate": "2025-08-28",
@@ -381,928 +382,161 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1028541000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028541001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028541002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028541003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028541004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028541005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028541006,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "再獲鎮撫之力",
-        "effect": {
-          "triggers": [
+      tile(1028541000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028541001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028541002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028541003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028541004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028541005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028541006, 0, -2, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "再獲鎮撫之力",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6145,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6145,
-                  "n": 1
-                }
-              ]
+              on: "afterMove", requireHit: true, moveId: 6145, firstForTrigger: true,
+              do: [{ op: "restoreUse", moveId: 6145, n: 1 }]
             },
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6146,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 6146,
-                  "n": 1
-                }
+              on: "afterMove", requireHit: true, moveId: 6146, firstForTrigger: true,
+              do: [{ op: "restoreUse", moveId: 6146, n: 1 }]
+            }
+          ]
+        },
+        encoded: true,
+        desc: "首次使出「幻光之禍不單行」時，會幫該招式的使用次數回復１次。首次使出「絢麗之破壞光線」時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028541007, 0, 2, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "首次上場時場地變成神奧鬥陣（特殊）＆時間延長５",
+        effect: {
+          triggers: [{ on: "battleStart", do: [{ op: "circle", key: "sinnoh_spec", name: "神奧鬥陣（特殊）", cat: "spec", tag: "神奧" }] }],
+          extends: [{ field: "circle", key: "sinnoh_spec", sec: 50 }]
+        },
+        encoded: true,
+        desc: "首次上場時，會讓我方場地變成神奧鬥陣（特殊）。我方場地變成神奧鬥陣（特殊）的瞬間在場上時，會延長神奧鬥陣（特殊）的持續時間。"
+      }),
+      tile(1028541008, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028541009, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028541010, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 4045, value: 2, name: "太晶爆發・紫晶：威力+2" }),
+      tile(1028541011, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 4045, value: 2, name: "太晶爆發・紫晶：威力+2" }),
+      tile(1028541012, 1, -3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "對手中毒時拍組招式↑３",
+        effect: { power: [{ scope: "sync", value: 0.3, cond: { k: "targetStatusKind", kind: "poison" } }] },
+        encoded: true, desc: "當對手陷入中毒或劇毒狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1028541013, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 12855, kind: "passive", name: "數大就是強！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12855, do: [{ op: "restoreUse", moveId: 12855, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028541014, 3, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 4045, value: 2, name: "太晶爆發・紫晶：威力+2" }),
+      tile(1028541015, 2, -4, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "對手中毒時威力↑５",
+        effect: { power: [{ scope: "move", value: 0.5, cond: { k: "targetStatusKind", kind: "poison" } }] },
+        encoded: true, desc: "當對手陷入中毒或劇毒狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1028541016, 3, -4, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "首次上場時賦予劇毒Ｇ",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "status", who: "opps", kind: "toxic" }] }] },
+        encoded: true, desc: "首次上場時，會讓對手全體拍組陷入劇毒狀態。"
+      }),
+      tile(1028541017, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028541018, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028541019, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028541020, -3, 4, 5, 60, {
+        moveLevel: 1, kind: "passive", name: "中毒無效", effect: { immune: ["poison", "toxic"] }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1028541021, -2, 4, 4, 48, { moveLevel: 1, kind: "power", moveId: 6146, value: 4, name: "絢麗之破壞光線：威力+4" }),
+      tile(1028541022, -1, 4, 4, 48, { moveLevel: 1, kind: "power", moveId: 6146, value: 4, name: "絢麗之破壞光線：威力+4" }),
+      tile(1028541023, -3, 5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "對手中毒傷害增加２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "增加對手受到的中毒及劇毒傷害。"
+      }),
+      tile(1028541024, -2, 5, 7, 84, {
+        moveLevel: 2, moveId: 6146, kind: "passive", name: "絢麗之破壞光線：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6146, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028541025, -1, 5, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1028541026, -3, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊中毒中的對手時防禦特防↓９",
+        effect: {
+          triggers: [
+            {
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "poison" },
+              do: [
+                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次使出「幻光之禍不單行」時，會幫該招式的使用次數回復１次。首次使出「絢麗之破壞光線」時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028541007,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "首次上場時場地變成神奧鬥陣（特殊）＆時間延長５",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "sinnoh_spec",
-                  "name": "神奧鬥陣（特殊）",
-                  "cat": "spec",
-                  "tag": "神奧"
-                }
-              ]
-            }
-          ],
-          "extends": [
-            {
-              "field": "circle",
-              "key": "sinnoh_spec",
-              "sec": 50
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成神奧鬥陣（特殊）。我方場地變成神奧鬥陣（特殊）的瞬間在場上時，會延長神奧鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1028541008,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028541009,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028541010,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4045,
-        "value": 2,
-        "name": "太晶爆發・紫晶：威力+2"
-      },
-      {
-        "cell": 1028541011,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4045,
-        "value": 2,
-        "name": "太晶爆發・紫晶：威力+2"
-      },
-      {
-        "cell": 1028541012,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手中毒時拍組招式↑３",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1028541013,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 12855,
-        "kind": "passive",
-        "name": "數大就是強！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12855,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12855,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028541014,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4045,
-        "value": 2,
-        "name": "太晶爆發・紫晶：威力+2"
-      },
-      {
-        "cell": 1028541015,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手中毒時威力↑５",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1028541016,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時賦予劇毒Ｇ",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "opps",
-                  "kind": "toxic"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓對手全體拍組陷入劇毒狀態。"
-      },
-      {
-        "cell": 1028541017,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028541018,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028541019,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028541020,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "中毒無效",
-        "effect": {
-          "immune": [
-            "poison",
-            "toxic"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1028541021,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6146,
-        "value": 4,
-        "name": "絢麗之破壞光線：威力+4"
-      },
-      {
-        "cell": 1028541022,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6146,
-        "value": 4,
-        "name": "絢麗之破壞光線：威力+4"
-      },
-      {
-        "cell": 1028541023,
-        "energy": 9,
-        "orbs": 108,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手中毒傷害增加２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "增加對手受到的中毒及劇毒傷害。"
-      },
-      {
-        "cell": 1028541024,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 6146,
-        "kind": "passive",
-        "name": "絢麗之破壞光線：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6146,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028541025,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1028541026,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊中毒中的對手時防禦特防↓９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "poison"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
-      },
-      {
-        "cell": 1028541027,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後特殊增強３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會提高自己的下次特殊招式威力增強３階段。"
-      },
-      {
-        "cell": 1028541028,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028541029,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028541030,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1028541031,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028541032,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "moveId": 4045,
-        "kind": "passive",
-        "name": "太晶爆發・紫晶：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4045,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028541033,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4045,
-        "value": 2,
-        "name": "太晶爆發・紫晶：威力+2"
-      },
-      {
-        "cell": 1028541034,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4045,
-        "value": 2,
-        "name": "太晶爆發・紫晶：威力+2"
-      },
-      {
-        "cell": 1028541035,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1028541036,
-        "energy": 9,
-        "orbs": 108,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時賦予混亂４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1028541037,
-        "energy": 9,
-        "orbs": 108,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式瞄準要害１",
-        "effect": {
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1028541038,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028541039,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028541040,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028541041,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6145,
-        "value": 5,
-        "name": "幻光之禍不單行：威力+5"
-      },
-      {
-        "cell": 1028541042,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6145,
-        "value": 5,
-        "name": "幻光之禍不單行：威力+5"
-      },
-      {
-        "cell": 1028541043,
-        "energy": 8,
-        "orbs": 96,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "劇毒領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "poison"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為劇毒領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1028541044,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "劇毒領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為劇毒領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1028541045,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1028541046,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "劇毒領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "poison",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成劇毒領域的瞬間在場上時，會延長劇毒領域的持續時間。"
-      },
-      {
-        "cell": 1028541047,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "moveId": 19002,
-        "kind": "passive",
-        "name": "好傷藥：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19002,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19002,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028541048,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200801,
-        "value": 25,
-        "name": "大家的空間綻放光輝之太晶爆發：威力+25"
-      },
-      {
-        "cell": 1028541049,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 200801,
-        "value": 25,
-        "name": "大家的空間綻放光輝之太晶爆發：威力+25"
-      }
+        encoded: true,
+        desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
+      }),
+      tile(1028541027, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後特殊增強３",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "upNext", n: 3, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會提高自己的下次特殊招式威力增強３階段。"
+      }),
+      tile(1028541028, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028541029, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028541030, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1028541031, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028541032, 2, 2, 7, 84, {
+        moveLevel: 1, moveId: 4045, kind: "passive", name: "太晶爆發・紫晶：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4045, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028541033, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 4045, value: 2, name: "太晶爆發・紫晶：威力+2" }),
+      tile(1028541034, 3, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 4045, value: 2, name: "太晶爆發・紫晶：威力+2" }),
+      tile(1028541035, 2, 3, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1028541036, 1, 4, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "攻擊時賦予混亂４",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1028541037, 3, 3, 9, 108, {
+        moveLevel: 3, kind: "passive", name: "拍組招式瞄準要害１", effect: { critStage: [{ scope: "sync", n: 1 }] },
+        encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1028541038, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1028541039, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028541040, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028541041, -2, 0, 4, 48, { moveLevel: 1, kind: "power", moveId: 6145, value: 5, name: "幻光之禍不單行：威力+5" }),
+      tile(1028541042, -1, -1, 4, 48, { moveLevel: 1, kind: "power", moveId: 6145, value: 5, name: "幻光之禍不單行：威力+5" }),
+      tile(1028541043, -3, 0, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "劇毒領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "poison" } }] }, encoded: true,
+        desc: "當領域為劇毒領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1028541044, -2, -1, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "劇毒領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為劇毒領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1028541045, -1, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1028541046, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "劇毒領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "poison", sec: 30 }] }, encoded: true,
+        desc: "領域變成劇毒領域的瞬間在場上時，會延長劇毒領域的持續時間。"
+      }),
+      tile(1028541047, -2, -2, 7, 84, {
+        moveLevel: 3, moveId: 19002, kind: "passive", name: "好傷藥：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19002, do: [{ op: "restoreUse", moveId: 19002, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028541048, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200801, value: 25, name: "大家的空間綻放光輝之太晶爆發：威力+25" }),
+      tile(1028541049, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 200801, value: 25, name: "大家的空間綻放光輝之太晶爆發：威力+25" })
     ],
     "luckyExclusive": [
       {

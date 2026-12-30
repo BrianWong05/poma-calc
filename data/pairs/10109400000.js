@@ -1,5 +1,6 @@
 /* 南廈（禮服）＆騎士蝸牛 — 來源：brybry 遊戲資料表（trainerId 10109400000，2026-12-14 取得，首次推出 2022-04-21）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, name: data.name, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10109400000",
     "releaseDate": "2022-04-21",
@@ -258,772 +259,168 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1010940000,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": 0, "z": -1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010940001,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": -1, "z": 0,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010940002,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": -1, "z": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010940003,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 0, "z": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010940004,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 1, "z": 0,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010940005,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": 1, "z": -1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010940006,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": 1, "z": -2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010940007,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": 1, "z": -3,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010940008,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 3, "y": 1, "z": -4,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010940009,
-        "name": "超級角擊：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "x": 1, "y": 2, "z": -3,
-        "kind": "accuracy",
-        "moveId": 224,
-        "value": 5
-      },
-      {
-        "cell": 1010940010,
-        "name": "超級角擊：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 2, "y": 2, "z": -4,
-        "kind": "power",
-        "moveId": 224,
-        "value": 2
-      },
-      {
-        "cell": 1010940011,
-        "name": "超級角擊：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 3, "y": 2, "z": -5,
-        "kind": "power",
-        "moveId": 224,
-        "value": 2
-      },
-      {
-        "cell": 1010940012,
-        "name": "超級角擊：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 1, "y": 3, "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 224,
-        "value": 2
-      },
-      {
-        "cell": 1010940013,
-        "name": "安全駕駛！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": 3, "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11094,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11094,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11094,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+      tile(1010940000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010940001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010940002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010940003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010940004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010940005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010940006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010940007, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010940008, 3, -4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010940009, 1, -3, 3, 36, { name: "超級角擊：命中率+5", kind: "accuracy", moveId: 224, value: 5 }),
+      tile(1010940010, 2, -4, 3, 36, { name: "超級角擊：威力+2", kind: "power", moveId: 224, value: 2 }),
+      tile(1010940011, 3, -5, 3, 36, { name: "超級角擊：威力+2", kind: "power", moveId: 224, value: 2 }),
+      tile(1010940012, 1, -4, 3, 36, { name: "超級角擊：威力+2", moveLevel: 2, kind: "power", moveId: 224, value: 2 }),
+      tile(1010940013, 2, -5, 7, 84, {
+        name: "安全駕駛！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11094,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11094, do: [{ op: "restoreUse", moveId: 11094, n: 1, chance: 0.3 }] }],
+          notes: "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010940014,
-        "name": "超級角擊：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "x": 3, "y": 3, "z": -6,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 224,
-        "value": 10
-      },
-      {
-        "cell": 1010940015,
-        "name": "攻擊+30",
-        "energy": 10,
-        "orbs": 120,
-        "x": 1, "y": 4, "z": -5,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 30
-      },
-      {
-        "cell": 1010940016,
-        "name": "寶可夢使出變化招式時招式計量槽增加１",
-        "energy": 10,
-        "orbs": 120,
-        "x": 2, "y": 4, "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12021501,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "只算寶可夢的變化招式（鐵壁、劍舞）；安全駕駛！是訓練家招式，不觸發。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010940014, 3, -6, 5, 60, { name: "超級角擊：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 224, value: 10 }),
+      tile(1010940015, 1, -5, 10, 120, { name: "攻擊+30", moveLevel: 3, kind: "stat", stat: "atk", value: 30 }),
+      tile(1010940016, 2, -6, 10, 120, {
+        name: "寶可夢使出變化招式時招式計量槽增加１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 12021501, triggers: [{ on: "afterMove", cat: "status", do: [{ op: "gauge", n: 1 }] }],
+          notes: "只算寶可夢的變化招式（鐵壁、劍舞）；安全駕駛！是訓練家招式，不觸發。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010940017,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": -1, "z": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010940018,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": -1, "z": 3,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010940019,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -3, "y": -1, "z": 4,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1010940020,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": -2, "z": 3,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010940021,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": -2, "y": -2, "z": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "在寶可夢使出變化招式時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010940017, -1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010940018, -2, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010940019, -3, 4, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1010940020, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010940021, -2, 4, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1010940022, -3, 5, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。" },
+        encoded: false, desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1010940023, -1, 4, 7, 84, {
+        name: "劍舞：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 14,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 14, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1010940022,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": -3, "y": -2, "z": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010940024, -2, 5, 10, 120, {
+        name: "上場時擊中要害率提升１", moveLevel: 2, kind: "passive",
+        effect: { id: 18041901, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1010940025, -3, 6, 7, 84, { name: "防禦+20", moveLevel: 2, kind: "stat", stat: "def", value: 20 }),
+      tile(1010940026, -1, 5, 10, 120, {
+        name: "劍舞：招式後攻擊提升１", moveLevel: 3, kind: "passive", moveId: 14,
+        effect: {
+          id: 18045301,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 14, do: [{ op: "stat", who: "self", stat: "atk", n: 1 }] }],
+          notes: "等級 1 沒有機率字樣，編成 100%。"
         },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1010940023,
-        "name": "劍舞：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": -1, "y": -3, "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 14,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 14,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，會提高自己的攻擊１階段。"
+      }),
+      tile(1010940027, -2, 6, 10, 120, {
+        name: "劍舞：寶可夢使出變化招式時招式計量槽增加２", moveLevel: 3, kind: "passive", moveId: 14,
+        effect: {
+          id: 12021502, triggers: [{ on: "afterMove", cat: "status", moveId: 14, do: [{ op: "gauge", n: 2 }] }],
+          notes: "綁在這招：這招（寶可夢的變化招式）使出時計量槽 +2。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010940024,
-        "name": "上場時擊中要害率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": -3, "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18041901,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1010940028, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010940029, 3, -1, 5, 60, {
+        name: "冰雹無效", kind: "passive", effect: { id: 17010501, notes: "不會受到冰雹所造成的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。" },
+        encoded: false, desc: "不會受到冰雹所造成的傷害。"
+      }),
+      tile(1010940030, 2, 0, 5, 60, {
+        name: "防禦下降無效", kind: "passive", effect: { id: 18020201, statImmune: ["def"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "防禦不會降低。"
+      }),
+      tile(1010940031, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010940032, 3, 0, 10, 120, {
+        name: "擊中要害無效", moveLevel: 2, kind: "passive",
+        effect: { id: 21010101, notes: "對手攻擊不會擊中要害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1010940033, 2, 1, 7, 84, {
+        name: "鐵壁：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 334,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 334, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1010940025,
-        "name": "防禦+20",
-        "energy": 7,
-        "orbs": 84,
-        "x": -3, "y": -3, "z": 6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 20
-      },
-      {
-        "cell": 1010940026,
-        "name": "劍舞：招式後攻擊提升１",
-        "energy": 10,
-        "orbs": 120,
-        "x": -1, "y": -4, "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 14,
-        "effect": {
-          "id": 18045301,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 14,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 1 沒有機率字樣，編成 100%。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010940034, 1, 2, 10, 120, {
+        name: "鐵壁：招式後防禦提升１", moveLevel: 2, kind: "passive", moveId: 334,
+        effect: {
+          id: 18046501,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 334, do: [{ op: "stat", who: "self", stat: "def", n: 1 }] }],
+          notes: "等級 1 沒有機率字樣，編成 100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的攻擊１階段。"
-      },
-      {
-        "cell": 1010940027,
-        "name": "劍舞：寶可夢使出變化招式時招式計量槽增加２",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": -4, "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 14,
-        "effect": {
-          "id": 12021502,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "moveId": 14,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "綁在這招：這招（寶可夢的變化招式）使出時計量槽 +2。"
+        encoded: true, desc: "招式成功時，會提高自己的防禦１階段。"
+      }),
+      tile(1010940035, 3, 1, 10, 120, {
+        name: "依防禦升幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13012401, power: [{ scope: "move", stat: "def", perStage: 0.05, cap: 0.3 }],
+          notes: "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1010940028,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": -1, "z": -1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010940029,
-        "name": "冰雹無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": 3, "y": -2, "z": -1,
-        "kind": "passive",
-        "effect": {
-          "id": 17010501,
-          "notes": "不會受到冰雹所造成的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。"
+        encoded: true, desc: "自己的防禦提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1010940036, 2, 2, 10, 120, {
+        name: "鐵壁：寶可夢使出變化招式時招式計量槽增加２", moveLevel: 3, kind: "passive", moveId: 334,
+        effect: {
+          id: 12021502, triggers: [{ on: "afterMove", cat: "status", moveId: 334, do: [{ op: "gauge", n: 2 }] }],
+          notes: "綁在這招：這招（寶可夢的變化招式）使出時計量槽 +2。"
         },
-        "encoded": false,
-        "desc": "不會受到冰雹所造成的傷害。"
-      },
-      {
-        "cell": 1010940030,
-        "name": "防禦下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": 2, "y": -2, "z": 0,
-        "kind": "passive",
-        "effect": {
-          "id": 18020201,
-          "statImmune": [
-            "def"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1010940037, -2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010940038, -3, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010940039, -2, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010940040, -1, -1, 3, 36, { name: "超級角擊：威力+2", kind: "power", moveId: 224, value: 2 }),
+      tile(1010940041, -3, 0, 3, 36, { name: "超級角擊：威力+2", moveLevel: 2, kind: "power", moveId: 224, value: 2 }),
+      tile(1010940042, -2, -1, 7, 84, {
+        name: "超級角擊：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 224,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 224, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1010940031,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": -2, "z": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010940032,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "x": 3, "y": -3, "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 21010101,
-          "notes": "對手攻擊不會擊中要害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010940043, -1, -2, 10, 120, {
+        name: "攻擊提升時拍組招式威力提升２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16014802, power: [{ scope: "sync", value: 0.2, cond: { k: "selfStatUp", stat: "atk" } }],
+          notes: "等級 2 → 拍組招式威力 +20%（通用規則：等級 × 10%）。"
         },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1010940033,
-        "name": "鐵壁：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": -3, "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 334,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 334,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "當自己的攻擊提高時，會提高拍組招式的威力。"
+      }),
+      tile(1010940044, -3, -1, 10, 120, {
+        name: "防禦提升時拍組招式威力提升３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014903, power: [{ scope: "sync", value: 0.3, cond: { k: "selfStatUp", stat: "def" } }],
+          notes: "等級 3 → 拍組招式威力 +30%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010940034,
-        "name": "鐵壁：招式後防禦提升１",
-        "energy": 10,
-        "orbs": 120,
-        "x": 1, "y": -3, "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 334,
-        "effect": {
-          "id": 18046501,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 334,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 1 沒有機率字樣，編成 100%。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的防禦１階段。"
-      },
-      {
-        "cell": 1010940035,
-        "name": "依防禦升幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "x": 3, "y": -4, "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13012401,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "def",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13012401）：自己的防禦每提高 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "自己的防禦提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1010940036,
-        "name": "鐵壁：寶可夢使出變化招式時招式計量槽增加２",
-        "energy": 10,
-        "orbs": 120,
-        "x": 2, "y": -4, "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 334,
-        "effect": {
-          "id": 12021502,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "moveId": 334,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "綁在這招：這招（寶可夢的變化招式）使出時計量槽 +2。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1010940037,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": 1, "z": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010940038,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -3, "y": 2, "z": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010940039,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": 2, "z": 0,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010940040,
-        "name": "超級角擊：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": -1, "y": 2, "z": -1,
-        "kind": "power",
-        "moveId": 224,
-        "value": 2
-      },
-      {
-        "cell": 1010940041,
-        "name": "超級角擊：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": -3, "y": 3, "z": 0,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 224,
-        "value": 2
-      },
-      {
-        "cell": 1010940042,
-        "name": "超級角擊：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": -2, "y": 3, "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 224,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 224,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010940043,
-        "name": "攻擊提升時拍組招式威力提升２",
-        "energy": 10,
-        "orbs": 120,
-        "x": -1, "y": 3, "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16014802,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ],
-          "notes": "等級 2 → 拍組招式威力 +20%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1010940044,
-        "name": "防禦提升時拍組招式威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "x": -3, "y": 4, "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014903,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "def"
-              }
-            }
-          ],
-          "notes": "等級 3 → 拍組招式威力 +30%（通用規則：等級 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當自己的防禦提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1010940045,
-        "name": "拍組招式後下次計量槽消耗０",
-        "energy": 8,
-        "orbs": 96,
-        "x": -2, "y": 4, "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17043201,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1010940046,
-        "name": "朝勝利出發前進之蟲之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": 3, "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 89600,
-        "value": 25
-      },
-      {
-        "cell": 1010940047,
-        "name": "朝勝利出發前進之蟲之衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": -3, "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 89600,
-        "value": 25
-      }
+        encoded: true, desc: "當自己的防禦提高時，會提高拍組招式的威力。"
+      }),
+      tile(1010940045, -2, -2, 8, 96, {
+        name: "拍組招式後下次計量槽消耗０", moveLevel: 3, kind: "passive",
+        effect: { id: 17043201, triggers: [{ on: "afterSync", do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1010940046, 0, -3, 5, 60, { name: "朝勝利出發前進之蟲之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 89600, value: 25 }),
+      tile(1010940047, 0, 3, 5, 60, { name: "朝勝利出發前進之蟲之衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 89600, value: 25 })
     ],
     "luckyExclusive": [
       {

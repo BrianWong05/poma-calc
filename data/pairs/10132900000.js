@@ -1,5 +1,6 @@
 /* 阿爾套裝阿戴克＆火神蛾 — 來源：brybry 遊戲資料表（trainerId 10132900000，初登場 v2.56.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10132900000",
     "releaseDate": "2025-04-30",
@@ -302,919 +303,132 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800101322,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800101323,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101324,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101325,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101326,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101327,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101328,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20,
-        "name": "特攻+20"
-      },
-      {
-        "cell": 1800101329,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 113200,
-        "value": 50,
-        "name": "天下無雙的神招之蟲鳴：威力+50"
-      },
-      {
-        "cell": 1800101330,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "玉蟲領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "bug",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成玉蟲領域的瞬間在場上時，會延長玉蟲領域的持續時間。"
-      },
-      {
-        "cell": 1800101331,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後同步招式回復１",
-        "effect": {
-          "restoreFirstBuddy": true
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800101332,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101333,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101334,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101335,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1800101336,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特攻下降無效",
-        "effect": {
-          "statImmune": [
-            "spa"
-          ]
-        },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1800101337,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時異常無效",
-        "effect": {
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": { "k": "zone", "type": "bug" }
-        },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1800101338,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1800101339,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 2,
-        "moveId": 63,
-        "kind": "passive",
-        "name": "破壞光線：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 63,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800101340,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 3,
-        "moveId": 11321,
-        "kind": "passive",
-        "name": "一心同體！：招式後賦予特殊增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11321,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1800101341,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次訓練家招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1800101342,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101343,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101344,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1800101345,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1800101346,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 63,
-        "value": 2,
-        "name": "破壞光線：威力+2"
-      },
-      {
-        "cell": 1800101347,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20,
-        "name": "速度+20"
-      },
-      {
-        "cell": 1800101348,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800101349,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 63,
-        "kind": "passive",
-        "name": "破壞光線：招式後招式計量槽２↑９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 63,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1800101350,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800101351,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800101352,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101353,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800101354,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6121,
-        "value": 2,
-        "name": "破壞光線・陽天：威力+2"
-      },
-      {
-        "cell": 1800101355,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6121,
-        "value": 2,
-        "name": "破壞光線・陽天：威力+2"
-      },
-      {
-        "cell": 1800101356,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6121,
-        "value": 2,
-        "name": "破壞光線・陽天：威力+2"
-      },
-      {
-        "cell": 1800101357,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 11321,
-        "kind": "passive",
-        "name": "一心同體！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11321,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11321,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800101358,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時全種類↓無效",
-        "effect": {
-          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
-          "immuneIf": { "k": "zone", "type": "bug" }
-        },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，所有的能力都不會降低。"
-      },
-      {
-        "cell": 1800101359,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 2,
-        "moveId": 11321,
-        "kind": "passive",
-        "name": "一心同體！：招式後下次不消耗計量槽９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11321,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1800101360,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時特防下降２階段９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防２階段。"
-      },
-      {
-        "cell": 1800101361,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "對手抵抗↓時寶可夢招式及拍組招式↑３",
-        "effect": {
-          "power": [
-            {
-              "scope": "moveAndSync",
-              "value": 0.3,
-              "cond": {
-                "k": "targetRebuff"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當對手的屬性抵抗降低時，會提高自己的招式和拍組招式的威力。"
-      },
-      {
-        "cell": 1800101362,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1800101363,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800101364,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800101365,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800101366,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6121,
-        "value": 2,
-        "name": "破壞光線・陽天：威力+2"
-      },
-      {
-        "cell": 1800101367,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6121,
-        "value": 2,
-        "name": "破壞光線・陽天：威力+2"
-      },
-      {
-        "cell": 1800101368,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "bug"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為玉蟲領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1800101369,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 6121,
-        "kind": "passive",
-        "name": "破壞光線・陽天：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6121,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800101370,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "我方引發玉蟲領域時賦予特殊增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "teamSetZone",
-              "zoneType": "bug",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當我方使玉蟲領域生效時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800101371,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式後招式計量槽增加６",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 6,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會幫自己增加６條招式計量槽。"
-      },
-      {
-        "cell": 1800101372,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 113200,
-        "value": 25,
-        "name": "天下無雙的神招之蟲鳴：威力+25"
-      },
-      {
-        "cell": 1800101373,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 113200,
-        "value": 25,
-        "name": "天下無雙的神招之蟲鳴：威力+25"
-      }
+      tile(1800101322, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800101323, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101324, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101325, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101326, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101327, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101328, 0, -2, 0, 5, { moveLevel: 2, kind: "stat", stat: "spa", value: 20, name: "特攻+20" }),
+      tile(1800101329, 0, -3, 0, 5, { moveLevel: 3, kind: "power", moveId: 113200, value: 50, name: "天下無雙的神招之蟲鳴：威力+50" }),
+      tile(1800101330, 0, -4, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "玉蟲領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "bug", sec: 30 }] }, encoded: true,
+        desc: "領域變成玉蟲領域的瞬間在場上時，會延長玉蟲領域的持續時間。"
+      }),
+      tile(1800101331, 0, -5, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後同步招式回復１", effect: { restoreFirstBuddy: true }, encoded: true,
+        desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1800101332, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101333, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101334, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101335, 2, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1800101336, 3, -3, 5, 60, { moveLevel: 1, kind: "passive", name: "特攻下降無效", effect: { statImmune: ["spa"] }, encoded: true, desc: "特攻不會降低。" }),
+      tile(1800101337, 2, -4, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時異常無效",
+        effect: { immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: { k: "zone", type: "bug" } },
+        encoded: true, desc: "當領域為玉蟲領域時，不會陷入異常狀態。"
+      }),
+      tile(1800101338, 3, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1800101339, 3, -5, 7, 84, {
+        moveLevel: 2, moveId: 63, kind: "passive", name: "破壞光線：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 63, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800101340, 1, -4, 10, 120, {
+        moveLevel: 3, moveId: 11321, kind: "passive", name: "一心同體！：招式後賦予特殊增強(２)９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11321, do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1800101341, 2, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次訓練家招式後計數加速１",
+        effect: { triggers: [{ on: "afterTrainer", firstForTrigger: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1800101342, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101343, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101344, -2, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1800101345, -1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1800101346, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 63, value: 2, name: "破壞光線：威力+2" }),
+      tile(1800101347, -3, 3, 7, 84, { moveLevel: 2, kind: "stat", stat: "spe", value: 20, name: "速度+20" }),
+      tile(1800101348, -3, 4, 7, 84, {
+        moveLevel: 2, moveId: 19000, kind: "passive", name: "傷藥：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800101349, -2, 4, 9, 108, {
+        moveLevel: 2, moveId: 63, kind: "passive", name: "破壞光線：招式後招式計量槽２↑９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 63, do: [{ op: "gauge", n: 2, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1800101350, -3, 5, 10, 120, {
+        moveLevel: 3, moveId: 19000, kind: "passive", name: "傷藥：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800101351, -2, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1800101352, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101353, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800101354, 2, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6121, value: 2, name: "破壞光線・陽天：威力+2" }),
+      tile(1800101355, 1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6121, value: 2, name: "破壞光線・陽天：威力+2" }),
+      tile(1800101356, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6121, value: 2, name: "破壞光線・陽天：威力+2" }),
+      tile(1800101357, 3, 0, 7, 84, {
+        moveLevel: 2, moveId: 11321, kind: "passive", name: "一心同體！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11321, do: [{ op: "restoreUse", moveId: 11321, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800101358, 3, 1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時全種類↓無效",
+        effect: { statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"], immuneIf: { k: "zone", type: "bug" } },
+        encoded: true, desc: "當領域為玉蟲領域時，所有的能力都不會降低。"
+      }),
+      tile(1800101359, 2, 2, 9, 108, {
+        moveLevel: 2, moveId: 11321, kind: "passive", name: "一心同體！：招式後下次不消耗計量槽９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 11321, do: [{ op: "freeNext", who: "self" }] }] },
+        encoded: true, desc: "招式成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1800101360, 3, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時特防下降２階段９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -2, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防２階段。"
+      }),
+      tile(1800101361, 2, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "對手抵抗↓時寶可夢招式及拍組招式↑３",
+        effect: { power: [{ scope: "moveAndSync", value: 0.3, cond: { k: "targetRebuff" } }] }, encoded: true,
+        desc: "當對手的屬性抵抗降低時，會提高自己的招式和拍組招式的威力。"
+      }),
+      tile(1800101362, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1800101363, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800101364, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800101365, -3, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800101366, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6121, value: 2, name: "破壞光線・陽天：威力+2" }),
+      tile(1800101367, -3, -1, 3, 36, { moveLevel: 2, kind: "power", moveId: 6121, value: 2, name: "破壞光線・陽天：威力+2" }),
+      tile(1800101368, -2, -2, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "bug" } }] }, encoded: true,
+        desc: "當領域為玉蟲領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1800101369, -3, -2, 7, 84, {
+        moveLevel: 2, moveId: 6121, kind: "passive", name: "破壞光線・陽天：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6121, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800101370, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "我方引發玉蟲領域時賦予特殊增強(１)９",
+        effect: { triggers: [{ on: "teamSetZone", zoneType: "bug", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "當我方使玉蟲領域生效時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1800101371, -2, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式後招式計量槽增加６",
+        effect: { triggers: [{ on: "afterSync", do: [{ op: "gauge", n: 6, chance: 1 }] }] }, encoded: true,
+        desc: "使出拍組招式後，會幫自己增加６條招式計量槽。"
+      }),
+      tile(1800101372, 3, -1, 5, 60, { moveLevel: 3, kind: "power", moveId: 113200, value: 25, name: "天下無雙的神招之蟲鳴：威力+25" }),
+      tile(1800101373, -3, 2, 5, 60, { moveLevel: 3, kind: "power", moveId: 113200, value: 25, name: "天下無雙的神招之蟲鳴：威力+25" })
     ],
     "luckyExclusive": [
       {

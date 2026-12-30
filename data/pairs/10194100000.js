@@ -1,5 +1,6 @@
 /* 美極套裝赤日＆達克萊伊 — 來源：brybry 遊戲資料表（trainerId 10194100000，2026-12-14 取得，首次推出 2022-02-10）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10194100000",
     "releaseDate": "2022-02-10",
@@ -325,927 +326,222 @@
       "notes": "PassiveSkillChild：15013709 使出惡顏祈願時計數加速９（afterTrainer 加 moveId 19660）、13082204 對手睡眠時威力↑Ｇ４（我方全體拍組的招式威力 +40%，官方效果資料 13082204；文字只寫「招式」，編成 scope move，這是推測）、18097709 寶可夢使出變化招式時能力下降Ｇ９（「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生））。"
     },
     "grid": [
-      {
-        "cell": 1019410000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019410001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019410002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019410003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019410004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019410005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019410006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019410007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019410008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019410009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019410010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "惡之波動：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 399,
-        "value": 3
-      },
-      {
-        "cell": 1019410011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "惡之波動：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 399,
-        "value": 3
-      },
-      {
-        "cell": 1019410012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019410013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "暗黑洞：寶可夢出招後速度↑４",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 464,
-        "effect": {
-          "id": 18040504,
-          "triggers": [
+      tile(1019410000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019410001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019410002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019410003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019410004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019410005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019410006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019410007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019410008, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019410009, 3, -4, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019410010, 2, -4, 3, 36, { name: "惡之波動：威力+3", kind: "power", moveId: 399, value: 3 }),
+      tile(1019410011, 1, -4, 3, 36, { name: "惡之波動：威力+3", moveLevel: 2, kind: "power", moveId: 399, value: 3 }),
+      tile(1019410012, 3, -5, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019410013, 2, -5, 7, 84, {
+        name: "暗黑洞：寶可夢出招後速度↑４", moveLevel: 2, kind: "passive", moveId: 464,
+        effect: {
+          id: 18040504,
+          triggers: [{ on: "afterMove", moveId: 464, do: [{ op: "stat", who: "self", stat: "spe", n: 1, chance: 0.5 }] }],
+          notes: "50％機率提高自己速度 1 階段，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "在寶可夢使出招式時，有５０％的機率會提高自己的速度１階段。"
+      }),
+      tile(1019410014, 1, -5, 10, 120, {
+        name: "招式後下次效果絕佳威力提升１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17043501,
+          triggers: [{ on: "afterMoveOrTrainer", requireHit: true, do: [{ op: "seNext", who: "self", chance: 0.2 }] }],
+          notes: "20％機率變成下次效果絕佳威力提升狀態，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有２０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1019410015, 3, -6, 8, 96, {
+        name: "暗黑洞：招式後招式計量槽增加４", moveLevel: 2, kind: "passive", moveId: 464,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 464, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019410016, 2, -6, 10, 120, {
+        name: "對手睡眠時威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13012605, power: [{ scope: "move", value: 0.5, cond: { k: "targetStatusKind", kind: "sleep" } }],
+          notes: "等級 5 → +50%（官方效果資料 13012605）。"
+        },
+        encoded: true, desc: "當對手陷入睡眠狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1019410017, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019410018, -3, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019410019, -2, 2, 7, 84, {
+        name: "惡顏祈願：招式後招式計量槽增加２", kind: "passive", moveId: 19660,
+        effect: {
+          id: 12020102, triggers: [{ on: "afterTrainer", moveId: 19660, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019410020, -3, 3, 7, 84, {
+        name: "上場時命中率提升１", moveLevel: 2, kind: "passive",
+        effect: { id: 18090101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "acc", n: 1 }] }] },
+        encoded: true, desc: "上場時，會提高自己的命中率１階段。"
+      }),
+      tile(1019410021, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019410022, -2, 3, 7, 84, { name: "特攻+20", moveLevel: 2, kind: "stat", stat: "spa", value: 20 }),
+      tile(1019410023, -3, 4, 10, 120, {
+        name: "惡顏領域時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12011202, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "dark" } }],
+          notes: "惡顏領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+        },
+        encoded: true, desc: "當領域為惡顏領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1019410024, -1, 3, 7, 84, {
+        name: "惡顏祈願：招式後招式次數回復２", moveLevel: 3, kind: "passive", moveId: 19660,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19660, do: [{ op: "restoreUse", moveId: 19660, n: 1, chance: 0.3 }] }],
+          notes: "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1019410025, -2, 4, 10, 120, {
+        name: "惡顏領域時威力提升３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13016803, power: [{ scope: "move", value: 0.3, cond: { k: "zone", type: "dark" } }],
+          notes: "等級 3 → +30%（官方效果資料 13016803）；文字只寫「招式」，編成 scope move（含同步招式、不含拍組招式與極巨化招式），這是推測。"
+        },
+        encoded: true, desc: "當領域為惡顏領域時，會提高招式的威力。"
+      }),
+      tile(1019410026, 2, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1019410027, 3, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1019410028, 2, 0, 3, 36, { name: "惡之波動：威力+3", kind: "power", moveId: 399, value: 3 }),
+      tile(1019410029, 1, 1, 3, 36, { name: "惡之波動：威力+3", kind: "power", moveId: 399, value: 3 }),
+      tile(1019410030, 3, 0, 7, 84, {
+        name: "惡之波動：妨害機率提升１", moveLevel: 2, kind: "passive", moveId: 399,
+        effect: {
+          id: 22010201, moveId: 399, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（惡之波動的畏縮 20% 變 40%）。"
+        },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1019410031, 2, 1, 7, 84, {
+        name: "惡之波動：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 399,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 399, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1019410032, 1, 2, 10, 120, {
+        name: "惡之波動：對手睡眠時威力提升５", moveLevel: 3, kind: "passive", moveId: 399,
+        effect: {
+          id: 13012605,
+          power: [{ scope: "move", value: 0.5, cond: { k: "targetStatusKind", kind: "sleep" }, moveId: 399 }],
+          notes: "等級 5 → +50%（官方效果資料 13012605）。"
+        },
+        encoded: true, desc: "當對手陷入睡眠狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1019410033, 3, 1, 3, 36, { name: "惡之波動：威力+3", moveLevel: 2, kind: "power", moveId: 399, value: 3 }),
+      tile(1019410034, 2, 2, 10, 120, {
+        name: "惡之波動：擊中要害時威力提升２", moveLevel: 3, kind: "passive", moveId: 399,
+        effect: {
+          id: 13010602, power: [{ scope: "move", value: 0.2, cond: "crit", moveId: 399 }],
+          notes: "等級 2 → +20%（官方效果資料 13010602）。"
+        },
+        encoded: true, desc: "擊中對手要害時，會提高當下該攻擊的威力。"
+      }),
+      tile(1019410035, -1, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1019410036, -2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1019410037, -1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019410038, -3, -1, 5, 60, { name: "睡眠無效", kind: "passive", effect: { id: 17010601, immune: ["sleep"] }, encoded: true, desc: "不會陷入睡眠狀態。" }),
+      tile(1019410039, -2, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1019410040, -3, -2, 4, 48, { name: "速度+10", kind: "stat", stat: "spe", value: 10 }),
+      tile(1019410041, -1, -3, 10, 120, {
+        name: "上場時特攻提升２", moveLevel: 2, kind: "passive",
+        effect: { id: 18045102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1019410042, -2, -3, 7, 84, {
+        name: "陷入永無止境的惡夢：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11941,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11941, do: [{ op: "restoreUse", moveId: 11941, n: 1, chance: 0.3 }] }],
+          notes: "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1019410043, -3, -3, 7, 84, {
+        name: "命中率下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020601, statImmune: ["acc"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "命中率不會降低。"
+      }),
+      tile(1019410044, -1, -4, 10, 120, {
+        name: "依對手能力降幅拍組招式威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014201, power: [{ scope: "sync", perTotalStage: 0.067, cap: 1.2, target: "enemy" }],
+          notes: "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
+        },
+        encoded: true, desc: "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1019410045, -2, -4, 10, 120, {
+        name: "寶可夢使出變化招式時能力下降Ｇ１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18097701,
+          triggers: [
             {
-              "on": "afterMove",
-              "moveId": 464,
-              "do": [
+              on: "afterMove", cat: "status",
+              do: [
                 {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1,
-                  "chance": 0.5
+                  op: "stat", who: "opps", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1,
+                  chance: 0.2
                 }
               ]
             }
           ],
-          "notes": "50％機率提高自己速度 1 階段，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。20% 機率依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有５０％的機率會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1019410014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "招式後下次效果絕佳威力提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17043501,
-          "triggers": [
-            {
-              "on": "afterMoveOrTrainer",
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self",
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20％機率變成下次效果絕佳威力提升狀態，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "在寶可夢使出變化招式時，有２０％的機率會降低對手全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1019410046, 0, -3, 5, 60, { name: "追求完美世界之惡之波動：威力+25", moveLevel: 3, kind: "power", moveId: 87500, value: 25 }),
+      tile(1019410047, 0, 3, 5, 60, { name: "追求完美世界之惡之波動：威力+25", moveLevel: 3, kind: "power", moveId: 87500, value: 25 }),
+      tile(1019410048, 0, -2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1019410049, 0, -4, 10, 120, {
+        name: "拍組招式瞄準要害１", moveLevel: 4, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1019410050, 0, -5, 10, 120, {
+        name: "寶可夢使出變化招式時賦予特殊增強(１)９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17071709,
+          triggers: [{ on: "afterMove", cat: "status", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }],
+          notes: "「寶可夢使出變化招式時」依 afterMove cat status 編碼（訓練家招式不算）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有２０％的機率會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1019410015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "暗黑洞：招式後招式計量槽增加４",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 464,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 464,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019410016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "對手睡眠時威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13012605,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "sleep"
-              }
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13012605）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入睡眠狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1019410017,
-        "x": -2, "y": 1, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019410018,
-        "x": -3, "y": 1, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019410019,
-        "x": -2, "y": 0, "z": 2,
-        "name": "惡顏祈願：招式後招式計量槽增加２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19660,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19660,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019410020,
-        "x": -3, "y": 0, "z": 3,
-        "name": "上場時命中率提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18090101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "acc",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的命中率１階段。"
-      },
-      {
-        "cell": 1019410021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019410022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "特攻+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1019410023,
-        "x": -3, "y": -1, "z": 4,
-        "name": "惡顏領域時招式計量槽加速２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011202,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "dark"
-              }
-            }
-          ],
-          "notes": "惡顏領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當領域為惡顏領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1019410024,
-        "x": -1, "y": -2, "z": 3,
-        "name": "惡顏祈願：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19660,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19660,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19660,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1019410025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "惡顏領域時威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13016803,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "zone",
-                "type": "dark"
-              }
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13016803）；文字只寫「招式」，編成 scope move（含同步招式、不含拍組招式與極巨化招式），這是推測。"
-        },
-        "encoded": true,
-        "desc": "當領域為惡顏領域時，會提高招式的威力。"
-      },
-      {
-        "cell": 1019410026,
-        "x": 2, "y": -1, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1019410027,
-        "x": 3, "y": -2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1019410028,
-        "x": 2, "y": -2, "z": 0,
-        "name": "惡之波動：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 399,
-        "value": 3
-      },
-      {
-        "cell": 1019410029,
-        "x": 1, "y": -2, "z": 1,
-        "name": "惡之波動：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 399,
-        "value": 3
-      },
-      {
-        "cell": 1019410030,
-        "x": 3, "y": -3, "z": 0,
-        "name": "惡之波動：妨害機率提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 399,
-        "effect": {
-          "id": 22010201,
-          "moveId": 399,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（惡之波動的畏縮 20% 變 40%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1019410031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "惡之波動：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 399,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 399,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1019410032,
-        "x": 1, "y": -3, "z": 2,
-        "name": "惡之波動：對手睡眠時威力提升５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 399,
-        "effect": {
-          "id": 13012605,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "sleep"
-              },
-              "moveId": 399
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13012605）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入睡眠狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1019410033,
-        "x": 3, "y": -4, "z": 1,
-        "name": "惡之波動：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 399,
-        "value": 3
-      },
-      {
-        "cell": 1019410034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "惡之波動：擊中要害時威力提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 399,
-        "effect": {
-          "id": 13010602,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "crit",
-              "moveId": 399
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13010602）。"
-        },
-        "encoded": true,
-        "desc": "擊中對手要害時，會提高當下該攻擊的威力。"
-      },
-      {
-        "cell": 1019410035,
-        "x": -1, "y": 2, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1019410036,
-        "x": -2, "y": 3, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1019410037,
-        "x": -1, "y": 3, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019410038,
-        "x": -3, "y": 4, "z": -1,
-        "name": "睡眠無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010601,
-          "immune": [
-            "sleep"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入睡眠狀態。"
-      },
-      {
-        "cell": 1019410039,
-        "x": -2, "y": 4, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1019410040,
-        "x": -3, "y": 5, "z": -2,
-        "name": "速度+10",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10
-      },
-      {
-        "cell": 1019410041,
-        "x": -1, "y": 4, "z": -3,
-        "name": "上場時特攻提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18045102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1019410042,
-        "x": -2, "y": 5, "z": -3,
-        "name": "陷入永無止境的惡夢：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11941,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11941,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11941,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1019410043,
-        "x": -3, "y": 6, "z": -3,
-        "name": "命中率下降無效",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020601,
-          "statImmune": [
-            "acc"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "命中率不會降低。"
-      },
-      {
-        "cell": 1019410044,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依對手能力降幅拍組招式威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014201,
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "cap": 1.2,
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料 16014201：把這個目標對手所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率）降低的階數加總，每階 +6.7%，最多 +120%；上升的不算。"
-        },
-        "encoded": true,
-        "desc": "對手的能力降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1019410045,
-        "x": -2, "y": 6, "z": -4,
-        "name": "寶可夢使出變化招式時能力下降Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18097701,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。20% 機率依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，有２０％的機率會降低對手全體拍組的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1019410046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "追求完美世界之惡之波動：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 87500,
-        "value": 25
-      },
-      {
-        "cell": 1019410047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "追求完美世界之惡之波動：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 87500,
-        "value": 25
-      },
-      {
-        "cell": 1019410048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1019410049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "拍組招式瞄準要害１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1019410050,
-        "x": 0, "y": 5, "z": -5,
-        "name": "寶可夢使出變化招式時賦予特殊增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17071709,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「寶可夢使出變化招式時」依 afterMove cat status 編碼（訓練家招式不算）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1019410051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "惡顏領域時ＨＰ回復１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17060901,
-          "notes": "惡顏領域時每次行動後回復自己的 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當領域為惡顏領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1019410052,
-        "x": -1, "y": -3, "z": 4,
-        "name": "首次上場時賦予睡眠Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17072201,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "opps",
-                  "kind": "sleep"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓對手全體拍組陷入睡眠狀態。"
-      },
-      {
-        "cell": 1019410053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "惡顏領域時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19029203,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "dark",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成惡顏領域的瞬間在場上時，會延長惡顏領域的持續時間。"
-      }
+        encoded: true, desc: "在寶可夢使出變化招式時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1019410051, 0, 2, 7, 84, {
+        name: "惡顏領域時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17060901, notes: "惡顏領域時每次行動後回復自己的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當領域為惡顏領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1019410052, -1, 4, 10, 120, {
+        name: "首次上場時賦予睡眠Ｇ", moveLevel: 4, kind: "passive",
+        effect: { id: 17072201, triggers: [{ on: "battleStart", do: [{ op: "status", who: "opps", kind: "sleep" }] }] },
+        encoded: true, desc: "首次上場時，會讓對手全體拍組陷入睡眠狀態。"
+      }),
+      tile(1019410053, 1, 3, 10, 120, {
+        name: "惡顏領域時間延長３", moveLevel: 5, kind: "passive",
+        effect: { id: 19029203, extends: [{ field: "zone", key: "dark", sec: 30 }] }, encoded: true,
+        desc: "領域變成惡顏領域的瞬間在場上時，會延長惡顏領域的持續時間。"
+      })
     ],
     "luckyExclusive": [
       {

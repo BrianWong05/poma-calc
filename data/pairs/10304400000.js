@@ -1,5 +1,6 @@
 /* 青木（度假服）＆纏紅鶴 — 來源：brybry 遊戲資料表（trainerId 10304400000，2026-12-14 取得，首次推出 2025-06-11）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10304400000",
     "releaseDate": "2025-06-11",
@@ -292,728 +293,155 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800102208,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800102209,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800102210,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800102211,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1800102212,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800102213,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800102214,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800102215,
-        "x": 2, "y": 1, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800102216,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800102217,
-        "x": 3, "y": 1, "z": -4,
-        "name": "空氣斬：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 403,
-        "value": 4
-      },
-      {
-        "cell": 1800102218,
-        "x": 2, "y": 2, "z": -4,
-        "name": "空氣斬：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 403,
-        "value": 4
-      },
-      {
-        "cell": 1800102219,
-        "x": 1, "y": 3, "z": -4,
-        "name": "空氣斬：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 403,
-        "value": 4
-      },
-      {
-        "cell": 1800102220,
-        "x": 3, "y": 2, "z": -5,
-        "name": "空氣斬：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "accuracy",
-        "moveId": 403,
-        "value": 5
-      },
-      {
-        "cell": 1800102221,
-        "x": 2, "y": 3, "z": -5,
-        "name": "空氣斬：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 403,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1800102208, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800102209, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800102210, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800102211, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1800102212, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800102213, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800102214, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800102215, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800102216, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800102217, 3, -4, 3, 36, { name: "空氣斬：威力+4", kind: "power", moveId: 403, value: 4 }),
+      tile(1800102218, 2, -4, 3, 36, { name: "空氣斬：威力+4", kind: "power", moveId: 403, value: 4 }),
+      tile(1800102219, 1, -4, 3, 36, { name: "空氣斬：威力+4", moveLevel: 2, kind: "power", moveId: 403, value: 4 }),
+      tile(1800102220, 3, -5, 3, 36, { name: "空氣斬：命中率+5", kind: "accuracy", moveId: 403, value: 5 }),
+      tile(1800102221, 2, -5, 7, 84, {
+        name: "空氣斬：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 403,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 403, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800102222, 1, -5, 10, 120, {
+        name: "空氣斬：妨害機率提升１", moveLevel: 3, kind: "passive", moveId: 403,
+        effect: {
+          id: 22010201, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（空氣斬的畏縮 30% 變 60%）。"
+        },
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1800102223, 3, -6, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030501, cureFirst: "abnormal", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1800102224, 2, -6, 10, 120, {
+        name: "空氣斬：攻擊時攻擊特攻提升Ｇ9", moveLevel: 3, kind: "passive", moveId: 403,
+        effect: {
+          id: 18110609,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 403,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800102222,
-        "x": 1, "y": 4, "z": -5,
-        "name": "空氣斬：妨害機率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 403,
-        "effect": {
-          "id": 22010201,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（空氣斬的畏縮 30% 變 60%）。"
-        },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1800102223,
-        "x": 3, "y": 3, "z": -6,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1800102224,
-        "x": 2, "y": 4, "z": -6,
-        "name": "空氣斬：攻擊時攻擊特攻提升Ｇ9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 403,
-        "effect": {
-          "id": 18110609,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 403,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
+              on: "afterAttackHit", moveId: 403,
+              do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }, { op: "stat", who: "allies", stat: "spa", n: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1800102225,
-        "x": -2, "y": 0, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800102226,
-        "x": -3, "y": 0, "z": 3,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的攻擊和特攻１階段。"
+      }),
+      tile(1800102225, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800102226, -3, 3, 5, 60, { name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true, desc: "不會陷入畏縮狀態。" }),
+      tile(1800102227, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800102228, -2, 3, 3, 36, { name: "空氣斬：威力+4", kind: "power", moveId: 403, value: 4 }),
+      tile(1800102229, -3, 4, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1800102230, -1, 3, 3, 36, { name: "空氣斬：威力+4", moveLevel: 2, kind: "power", moveId: 403, value: 4 }),
+      tile(1800102231, -2, 4, 7, 84, {
+        name: "味道很夠對吧：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 13044,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 13044, do: [{ op: "restoreUse", moveId: 13044, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1800102227,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800102228,
-        "x": -2, "y": -1, "z": 3,
-        "name": "空氣斬：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 403,
-        "value": 4
-      },
-      {
-        "cell": 1800102229,
-        "x": -3, "y": -1, "z": 4,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1800102230,
-        "x": -1, "y": -2, "z": 3,
-        "name": "空氣斬：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 403,
-        "value": 4
-      },
-      {
-        "cell": 1800102231,
-        "x": -2, "y": -2, "z": 4,
-        "name": "味道很夠對吧：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 13044,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13044,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 13044,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800102232, -3, 5, 10, 120, {
+        name: "味道很夠對吧：訓練家出招後計數加速9", moveLevel: 3, kind: "passive", moveId: 13044,
+        effect: {
+          id: 15013209, triggers: [{ on: "afterTrainer", moveId: 13044, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "味道很夠對吧是訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800102232,
-        "x": -3, "y": -2, "z": 5,
-        "name": "味道很夠對吧：訓練家出招後計數加速9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 13044,
-        "effect": {
-          "id": 15013209,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 13044,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "味道很夠對吧是訓練家招式，只會觸發 afterTrainer。"
+        encoded: true, desc: "在訓練家使出招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1800102233, -1, 4, 10, 120, {
+        name: "首次被拍組招式攻擊時ＨＰ回復Ｇ1", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 11015301,
+          triggers: [{ on: "hitBySync", firstForTrigger: true, do: [{ op: "healMaxHp", who: "allies", percent: 10 }] }]
         },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1800102233,
-        "x": -1, "y": -3, "z": 4,
-        "name": "首次被拍組招式攻擊時ＨＰ回復Ｇ1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11015301,
-          "triggers": [
-            {
-              "on": "hitBySync",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 10
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "首次受到拍組招式攻擊時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的１０％。"
+      }),
+      tile(1800102234, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800102235, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800102236, 1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800102237, 3, 1, 5, 60, { name: "束縛無效", kind: "passive", effect: { id: 17010901, immune: ["trap"] }, encoded: true, desc: "不會陷入束縛狀態。" }),
+      tile(1800102238, 2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800102239, 1, 3, 10, 120, {
+        name: "首次上場時場地招式計量槽加速", moveLevel: 2, kind: "passive",
+        effect: { id: 12010801, triggers: [{ on: "battleStart", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1800102240, 3, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800102241, 2, 3, 7, 84, {
+        name: "傷藥：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "首次受到拍組招式攻擊時，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的１０％。"
-      },
-      {
-        "cell": 1800102234,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800102235,
-        "x": 2, "y": -3, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800102236,
-        "x": 1, "y": -3, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800102237,
-        "x": 3, "y": -4, "z": 1,
-        "name": "束縛無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010901,
-          "immune": [
-            "trap"
-          ]
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800102242, 1, 4, 10, 120, {
+        name: "傷藥：ＨＰ回復招式回復量增加1", moveLevel: 3, kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800102243, 3, 3, 10, 120, {
+        name: "傷藥：ＨＰ回復招式回復量增加1", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1800102244, 2, 4, 7, 84, {
+        name: "傷藥：招式後招式次數回復2", moveLevel: 3, kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "不會陷入束縛狀態。"
-      },
-      {
-        "cell": 1800102238,
-        "x": 2, "y": -4, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800102239,
-        "x": 1, "y": -4, "z": 3,
-        "name": "首次上場時場地招式計量槽加速",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010801,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1800102240,
-        "x": 3, "y": -5, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800102241,
-        "x": 2, "y": -5, "z": 3,
-        "name": "傷藥：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800102242,
-        "x": 1, "y": -5, "z": 4,
-        "name": "傷藥：ＨＰ回復招式回復量增加1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800102243,
-        "x": 3, "y": -6, "z": 3,
-        "name": "傷藥：ＨＰ回復招式回復量增加1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1800102244,
-        "x": 2, "y": -6, "z": 4,
-        "name": "傷藥：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800102245,
-        "x": -2, "y": 2, "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1800102246,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1800102247,
-        "x": -3, "y": 3, "z": 0,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1800102248,
-        "x": -2, "y": 3, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1800102249,
-        "x": -1, "y": 3, "z": -2,
-        "name": "藍天領域時ＨＰ回復1",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014901,
-          "notes": "藍天領域時每次行動後回復自己的 HP：不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為藍天領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800102250,
-        "x": -3, "y": 4, "z": -1,
-        "name": "藍天領域時攻擊招式威力↓2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13021102,
-          "notes": "藍天領域時減輕受到招式攻擊時的傷害：只影響我方受傷，不影響輸出，未模擬（石盤名稱寫「攻擊招式威力↓２」，說明是減傷）。"
-        },
-        "encoded": false,
-        "desc": "當領域為藍天領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1800102251,
-        "x": -2, "y": 4, "z": -2,
-        "name": "夏日晴空羽毛舞：招式後招式計量槽增加9",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6128,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6128,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800102252,
-        "x": -1, "y": 4, "z": -3,
-        "name": "藍天領域時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19027003,
-          "extends": [
-            {
-              "field": "zone",
-              "key": "flying",
-              "sec": 30
-            }
-          ],
-          "notes": "延長３ = 階級 3 × 10 秒。"
-        },
-        "encoded": true,
-        "desc": "領域變成藍天領域的瞬間在場上時，會延長藍天領域的持續時間。"
-      },
-      {
-        "cell": 1800102253,
-        "x": -3, "y": 5, "z": -2,
-        "name": "首次拍組招式後同步招式回復1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13061101,
-          "restoreFirstBuddy": true
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1800102254,
-        "x": 0, "y": 3, "z": -3,
-        "name": "滋味獨特強烈之飛行光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 119400,
-        "value": 25
-      },
-      {
-        "cell": 1800102255,
-        "x": 0, "y": -3, "z": 3,
-        "name": "滋味獨特強烈之飛行光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 119400,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1800102245, -2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1800102246, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1800102247, -3, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1800102248, -2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1800102249, -1, -2, 9, 108, {
+        name: "藍天領域時ＨＰ回復1", moveLevel: 2, kind: "passive",
+        effect: { id: 11014901, notes: "藍天領域時每次行動後回復自己的 HP：不影響輸出，未模擬。" }, encoded: false,
+        desc: "當領域為藍天領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1800102250, -3, -1, 9, 108, {
+        name: "藍天領域時攻擊招式威力↓2", moveLevel: 2, kind: "passive",
+        effect: { id: 13021102, notes: "藍天領域時減輕受到招式攻擊時的傷害：只影響我方受傷，不影響輸出，未模擬（石盤名稱寫「攻擊招式威力↓２」，說明是減傷）。" }, encoded: false,
+        desc: "當領域為藍天領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1800102251, -2, -2, 9, 108, {
+        name: "夏日晴空羽毛舞：招式後招式計量槽增加9", moveLevel: 2, kind: "passive", moveId: 6128,
+        effect: { id: 12020109, triggers: [{ on: "afterMove", requireHit: true, moveId: 6128, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800102252, -1, -3, 10, 120, {
+        name: "藍天領域時間延長3", moveLevel: 3, kind: "passive",
+        effect: { id: 19027003, extends: [{ field: "zone", key: "flying", sec: 30 }], notes: "延長３ = 階級 3 × 10 秒。" },
+        encoded: true, desc: "領域變成藍天領域的瞬間在場上時，會延長藍天領域的持續時間。"
+      }),
+      tile(1800102253, -3, -2, 10, 120, {
+        name: "首次拍組招式後同步招式回復1", moveLevel: 3, kind: "passive", effect: { id: 13061101, restoreFirstBuddy: true },
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
+      }),
+      tile(1800102254, 0, -3, 5, 60, { name: "滋味獨特強烈之飛行光線：威力+25", moveLevel: 3, kind: "power", moveId: 119400, value: 25 }),
+      tile(1800102255, 0, 3, 5, 60, { name: "滋味獨特強烈之飛行光線：威力+25", moveLevel: 3, kind: "power", moveId: 119400, value: 25 })
     ],
     "luckyExclusive": [
       {

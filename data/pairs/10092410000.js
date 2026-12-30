@@ -1,5 +1,6 @@
 /* 艾莉絲（學院）＆拉普拉斯 — 來源：brybry 遊戲資料表（trainerId 10092410000，2026-12-14 取得，首次推出 2025-08-05）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10092410000",
     "releaseDate": "2025-08-05",
@@ -280,733 +281,178 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1009241000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009241001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009241002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009241003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009241004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009241005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009241006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009241007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009241008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009241009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009241010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1009241011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1009241012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1009241013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "冰凍光束：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 58,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1009241000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009241001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009241002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009241003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009241004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009241005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009241006, 1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009241007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009241008, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009241009, 3, -4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009241010, 2, -4, 3, 36, { name: "冰凍光束：威力+4", kind: "power", moveId: 58, value: 4 }),
+      tile(1009241011, 1, -4, 3, 36, { name: "冰凍光束：威力+4", moveLevel: 2, kind: "power", moveId: 58, value: 4 }),
+      tile(1009241012, 3, -5, 3, 36, { name: "冰凍光束：威力+4", kind: "power", moveId: 58, value: 4 }),
+      tile(1009241013, 2, -5, 7, 84, {
+        name: "冰凍光束：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 58,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 58, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009241014, 1, -5, 10, 120, {
+        name: "首次拍組招式後訓練家招式次數回復1", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16020601,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 58,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "restoreUse", who: "self", moveId: 10925, n: 1 }, { op: "restoreUse", who: "self", moveId: 8213, n: 1 }]
             }
           ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "訓練家招式是我才不會輸！（10925）和道具合眾的分析（8213）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009241014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "首次拍組招式後訓練家招式次數回復1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16020601,
-          "triggers": [
+        encoded: true, desc: "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
+      }),
+      tile(1009241015, 3, -6, 10, 120, {
+        name: "自身引發合眾鬥陣（特殊）時攻擊２↑Ｇ9", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18123909,
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 10925,
-                  "n": 1
-                },
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 8213,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式是我才不會輸！（10925）和道具合眾的分析（8213）。"
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己的訓練家招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009241015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "自身引發合眾鬥陣（特殊）時攻擊２↑Ｇ9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18123909,
-          "triggers": [
-            {
-              "on": "selfSetCircle",
-              "if": {
-                "k": "setField",
-                "key": "unova_spec"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
+              on: "selfSetCircle", if: { k: "setField", key: "unova_spec" },
+              do: [{ op: "stat", who: "allies", stat: "atk", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當自己將我方場地變成合眾鬥陣（特殊）時，會提高我方全體拍組的攻擊２階段。"
-      },
-      {
-        "cell": 1009241016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "自身引發合眾鬥陣（特殊）時特攻２↑Ｇ9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18124009,
-          "triggers": [
+        encoded: true, desc: "當自己將我方場地變成合眾鬥陣（特殊）時，會提高我方全體拍組的攻擊２階段。"
+      }),
+      tile(1009241016, 2, -6, 10, 120, {
+        name: "自身引發合眾鬥陣（特殊）時特攻２↑Ｇ9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18124009,
+          triggers: [
             {
-              "on": "selfSetCircle",
-              "if": {
-                "k": "setField",
-                "key": "unova_spec"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
+              on: "selfSetCircle", if: { k: "setField", key: "unova_spec" },
+              do: [{ op: "stat", who: "allies", stat: "spa", n: 2 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "當自己將我方場地變成合眾鬥陣（特殊）時，會提高我方全體拍組的特攻２階段。"
-      },
-      {
-        "cell": 1009241017,
-        "x": -2, "y": 0, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009241018,
-        "x": -3, "y": 0, "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009241019,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009241020,
-        "x": -2, "y": -1, "z": 3,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1009241021,
-        "x": -3, "y": -1, "z": 4,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1009241022,
-        "x": -1, "y": -2, "z": 3,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1009241023,
-        "x": -2, "y": -2, "z": 4,
-        "name": "冰凍光束：異常機率提升４",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 58,
-        "effect": {
-          "id": 22010104,
-          "moveId": 58,
-          "statusChanceMultiplier": 5,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍（冰凍光束的冰凍 10% 變 50%）。"
+        encoded: true, desc: "當自己將我方場地變成合眾鬥陣（特殊）時，會提高我方全體拍組的特攻２階段。"
+      }),
+      tile(1009241017, -2, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009241018, -3, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009241019, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009241020, -2, 3, 3, 36, { name: "冰凍光束：威力+4", kind: "power", moveId: 58, value: 4 }),
+      tile(1009241021, -3, 4, 3, 36, { name: "冰凍光束：威力+4", moveLevel: 2, kind: "power", moveId: 58, value: 4 }),
+      tile(1009241022, -1, 3, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1009241023, -2, 4, 8, 96, {
+        name: "冰凍光束：異常機率提升４", moveLevel: 2, kind: "passive", moveId: 58,
+        effect: {
+          id: 22010104, moveId: 58, statusChanceMultiplier: 5, statusFamily: "abnormal",
+          notes: "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍（冰凍光束的冰凍 10% 變 50%）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1009241024,
-        "x": -3, "y": -2, "z": 5,
-        "name": "冰凍光束：鬥陣時攻擊時下次不消耗計量槽9",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 58,
-        "effect": {
-          "id": 17073209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 58,
-              "if": "anyCircle",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1009241024, -3, 5, 9, 108, {
+        name: "冰凍光束：鬥陣時攻擊時下次不消耗計量槽9", moveLevel: 3, kind: "passive", moveId: 58,
+        effect: {
+          id: 17073209,
+          triggers: [{ on: "afterAttackHit", moveId: 58, if: "anyCircle", do: [{ op: "freeNext", who: "self" }] }]
         },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1009241025,
-        "x": -1, "y": -3, "z": 4,
-        "name": "攻擊異常中的對手時能力下降２階段9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18112509,
-          "triggers": [
+        encoded: true,
+        desc: "當我方場地為任一鬥陣且使出招式攻擊成功時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1009241025, -1, 4, 10, 120, {
+        name: "攻擊異常中的對手時能力下降２階段9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18112509,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetAilment"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -2
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: { k: "targetAilment" },
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -2 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入異常狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力２階段。"
-      },
-      {
-        "cell": 1009241026,
-        "x": 1, "y": -2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009241027,
-        "x": 2, "y": -3, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009241028,
-        "x": 1, "y": -3, "z": 2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009241029,
-        "x": 3, "y": -4, "z": 1,
-        "name": "冰雹無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010501,
-          "notes": "不會受到冰雹所造成的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。"
+        encoded: true,
+        desc: "當對手陷入異常狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力２階段。"
+      }),
+      tile(1009241026, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009241027, 2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009241028, 1, 2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009241029, 3, 1, 5, 60, {
+        name: "冰雹無效", kind: "passive", effect: { id: 17010501, notes: "不會受到冰雹所造成的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。" },
+        encoded: false, desc: "不會受到冰雹所造成的傷害。"
+      }),
+      tile(1009241030, 2, 2, 3, 36, { name: "涼風之暴風雪：威力+4", kind: "power", moveId: 6140, value: 4 }),
+      tile(1009241031, 1, 3, 3, 36, { name: "涼風之暴風雪：威力+4", moveLevel: 2, kind: "power", moveId: 6140, value: 4 }),
+      tile(1009241032, 3, 2, 3, 36, { name: "涼風之暴風雪：威力+4", kind: "power", moveId: 6140, value: 4 }),
+      tile(1009241033, 2, 3, 8, 96, {
+        name: "鬥陣時ＨＰ回復1", moveLevel: 2, kind: "passive", effect: { id: 11014401, notes: "回復自己的ＨＰ不影響輸出，未編碼。" },
+        encoded: false, desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1009241034, 1, 4, 10, 120, {
+        name: "攻擊異常中的對手時ＨＰ回復Ｇ9", moveLevel: 3, kind: "passive",
+        effect: { id: 11013209, notes: "回復我方全體拍組的ＨＰ：沒有公布回復量，未編碼。" }, encoded: false,
+        desc: "當對手陷入異常狀態且使出招式攻擊成功時，會回復我方全體拍組的ＨＰ。"
+      }),
+      tile(1009241035, 3, 3, 9, 108, {
+        name: "鬥陣時攻擊招式威力↓2", moveLevel: 2, kind: "passive",
+        effect: { id: 13022402, notes: "此效果尚未模擬（減輕我方受到的傷害，不影響輸出）。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1009241036, 2, 4, 10, 120, {
+        name: "合眾鬥陣（特殊）時間延長3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19059703, extends: [{ field: "circle", key: "unova_spec", sec: 30 }],
+          notes: "延長合眾鬥陣（特殊）的持續時間：延長 N × 10 秒，N = 3。"
         },
-        "encoded": false,
-        "desc": "不會受到冰雹所造成的傷害。"
-      },
-      {
-        "cell": 1009241030,
-        "x": 2, "y": -4, "z": 2,
-        "name": "涼風之暴風雪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6140,
-        "value": 4
-      },
-      {
-        "cell": 1009241031,
-        "x": 1, "y": -4, "z": 3,
-        "name": "涼風之暴風雪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6140,
-        "value": 4
-      },
-      {
-        "cell": 1009241032,
-        "x": 3, "y": -5, "z": 2,
-        "name": "涼風之暴風雪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6140,
-        "value": 4
-      },
-      {
-        "cell": 1009241033,
-        "x": 2, "y": -5, "z": 3,
-        "name": "鬥陣時ＨＰ回復1",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014401,
-          "notes": "回復自己的ＨＰ不影響輸出，未編碼。"
+        encoded: true,
+        desc: "我方場地變成合眾鬥陣（特殊）的瞬間在場上時，會延長合眾鬥陣（特殊）的持續時間。"
+      }),
+      tile(1009241037, -2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009241038, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009241039, -3, 0, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009241040, -2, -1, 3, 36, { name: "涼風之暴風雪：威力+4", kind: "power", moveId: 6140, value: 4 }),
+      tile(1009241041, -1, -2, 3, 36, { name: "涼風之暴風雪：威力+4", moveLevel: 2, kind: "power", moveId: 6140, value: 4 }),
+      tile(1009241042, -3, -1, 7, 84, {
+        name: "涼風之暴風雪：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6140,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6140, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1009241034,
-        "x": 1, "y": -5, "z": 4,
-        "name": "攻擊異常中的對手時ＨＰ回復Ｇ9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11013209,
-          "notes": "回復我方全體拍組的ＨＰ：沒有公布回復量，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009241043, -2, -2, 8, 96, {
+        name: "鬥陣時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: { id: 12012402, gaugeAccel: [{ n: 2, cond: "anyCircle" }], notes: "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。" },
+        encoded: true, desc: "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
+      }),
+      tile(1009241044, -1, -3, 10, 120, {
+        name: "合眾鬥陣（特殊）時威力↑Ｇ2", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13084202,
+          power: [{ scope: "move", who: "allies", value: 0.2, cond: { k: "circle", key: "unova_spec" } }],
+          notes: "等級 2 → 我方全體拍組招式威力 +20%（官方效果資料 13084202），條件為我方場地是合眾鬥陣（特殊）。"
         },
-        "encoded": false,
-        "desc": "當對手陷入異常狀態且使出招式攻擊成功時，會回復我方全體拍組的ＨＰ。"
-      },
-      {
-        "cell": 1009241035,
-        "x": 3, "y": -6, "z": 3,
-        "name": "鬥陣時攻擊招式威力↓2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13022402,
-          "notes": "此效果尚未模擬（減輕我方受到的傷害，不影響輸出）。"
+        encoded: true, desc: "當我方場地為合眾鬥陣（特殊）時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1009241045, -3, -2, 10, 120, {
+        name: "合眾的分析：首次訓練家招式後計數加速1", moveLevel: 3, kind: "passive", moveId: 8213,
+        effect: {
+          id: 15013601,
+          triggers: [{ on: "afterTrainer", moveId: 8213, firstForTrigger: true, do: [{ op: "syncCd", n: -1 }] }],
+          notes: "「訓練家首次使出招式時」：這格掛在合眾的分析上，所以只算這個招式首次使出（推測）。"
         },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1009241036,
-        "x": 2, "y": -6, "z": 4,
-        "name": "合眾鬥陣（特殊）時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19059703,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "unova_spec",
-              "sec": 30
-            }
-          ],
-          "notes": "延長合眾鬥陣（特殊）的持續時間：延長 N × 10 秒，N = 3。"
-        },
-        "encoded": true,
-        "desc": "我方場地變成合眾鬥陣（特殊）的瞬間在場上時，會延長合眾鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1009241037,
-        "x": -2, "y": 2, "z": 0,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009241038,
-        "x": -1, "y": 2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009241039,
-        "x": -3, "y": 3, "z": 0,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009241040,
-        "x": -2, "y": 3, "z": -1,
-        "name": "涼風之暴風雪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6140,
-        "value": 4
-      },
-      {
-        "cell": 1009241041,
-        "x": -1, "y": 3, "z": -2,
-        "name": "涼風之暴風雪：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6140,
-        "value": 4
-      },
-      {
-        "cell": 1009241042,
-        "x": -3, "y": 4, "z": -1,
-        "name": "涼風之暴風雪：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6140,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6140,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009241043,
-        "x": -2, "y": 4, "z": -2,
-        "name": "鬥陣時招式計量槽加速2",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12012402,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "anyCircle"
-            }
-          ],
-          "notes": "有鬥陣時招式計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為任一鬥陣時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1009241044,
-        "x": -1, "y": 4, "z": -3,
-        "name": "合眾鬥陣（特殊）時威力↑Ｇ2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13084202,
-          "power": [
-            {
-              "scope": "move",
-              "who": "allies",
-              "value": 0.2,
-              "cond": {
-                "k": "circle",
-                "key": "unova_spec"
-              }
-            }
-          ],
-          "notes": "等級 2 → 我方全體拍組招式威力 +20%（官方效果資料 13084202），條件為我方場地是合眾鬥陣（特殊）。"
-        },
-        "encoded": true,
-        "desc": "當我方場地為合眾鬥陣（特殊）時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1009241045,
-        "x": -3, "y": 5, "z": -2,
-        "name": "合眾的分析：首次訓練家招式後計數加速1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 8213,
-        "effect": {
-          "id": 15013601,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8213,
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「訓練家首次使出招式時」：這格掛在合眾的分析上，所以只算這個招式首次使出（推測）。"
-        },
-        "encoded": true,
-        "desc": "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1009241046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "跟大家一起上了課之冰之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 120700,
-        "value": 25
-      },
-      {
-        "cell": 1009241047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "跟大家一起上了課之冰之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 120700,
-        "value": 25
-      }
+        encoded: true, desc: "在訓練家首次使出招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1009241046, 0, -3, 5, 60, { name: "跟大家一起上了課之冰之光線：威力+25", moveLevel: 3, kind: "power", moveId: 120700, value: 25 }),
+      tile(1009241047, 0, 3, 5, 60, { name: "跟大家一起上了課之冰之光線：威力+25", moveLevel: 3, kind: "power", moveId: 120700, value: 25 })
     ],
     "luckyExclusive": [
       {

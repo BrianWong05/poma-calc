@@ -1,5 +1,6 @@
 /* 葉子＆水箭龜 — 來源：brybry 2.75 遊戲資料表（trainerId 10017000002，初登場 v2.48.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10017000002",
     "releaseDate": "2024-09-01",
@@ -283,826 +284,127 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1001700200,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001700201,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001700202,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001700203,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001700204,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001700205,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700206,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001700207,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001700208,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 352,
-        "value": 4,
-        "name": "水之波動：威力+4"
-      },
-      {
-        "cell": 1001700209,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 352,
-        "value": 4,
-        "name": "水之波動：威力+4"
-      },
-      {
-        "cell": 1001700210,
-        "energy": 8,
-        "orbs": 96,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 352,
-        "kind": "passive",
-        "name": "水之波動：妨害機率提升２",
-        "effect": {
-          "statusChanceMultiplier": 3,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升２：依官方效果資料 22010202，成功率變成 3 倍（水之波動的混亂 20% 變 60%）。"
+      tile(1001700200, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001700201, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001700202, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001700203, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001700204, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001700205, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700206, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001700207, 3, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001700208, 2, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 352, value: 4, name: "水之波動：威力+4" }),
+      tile(1001700209, 1, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 352, value: 4, name: "水之波動：威力+4" }),
+      tile(1001700210, 1, -3, 8, 96, {
+        moveLevel: 2, moveId: 352, kind: "passive", name: "水之波動：妨害機率提升２",
+        effect: {
+          statusChanceMultiplier: 3, statusFamily: "interference",
+          notes: "妨害機率提升２：依官方效果資料 22010202，成功率變成 3 倍（水之波動的混亂 20% 變 60%）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1001700211,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 2,
-        "moveId": 352,
-        "kind": "passive",
-        "name": "水之波動：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 352,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1001700211, 2, -3, 7, 84, {
+        moveLevel: 2, moveId: 352, kind: "passive", name: "水之波動：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 352, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001700212, 3, -3, 3, 36, { moveLevel: 2, kind: "power", moveId: 352, value: 4, name: "水之波動：威力+4" }),
+      tile(1001700213, 2, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時特防下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防１階段。"
+      }),
+      tile(1001700214, 3, -4, 8, 96, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式效果絕佳時威力提升３",
+        effect: { power: [{ scope: "max", value: 0.3, cond: "superEffective" }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該拍組極巨化招式的威力。"
+      }),
+      tile(1001700215, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001700216, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001700217, -1, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001700218, -3, 4, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001700219, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6081, value: 3, name: "全力加農水炮：威力+3" }),
+      tile(1001700220, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6081, value: 3, name: "全力加農水炮：威力+3" }),
+      tile(1001700221, -3, 5, 10, 120, {
+        moveLevel: 2, moveId: 19000, kind: "passive", name: "傷藥：ＨＰ回復招式回復量增加１", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1001700222, -2, 5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "下雨時異常無效",
+        effect: { immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"], immuneIf: "rain" },
+        encoded: true, desc: "當天氣為下雨時，不會陷入異常狀態。"
+      }),
+      tile(1001700223, -1, 5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "下雨時攻擊招式威力↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當天氣為下雨時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1001700224, -3, 6, 7, 84, {
+        moveLevel: 3, moveId: 19000, kind: "passive", name: "傷藥：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001700225, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "下雨時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: "rain" }] }, encoded: true, desc: "當天氣為下雨時，會提高招式的威力。"
+      }),
+      tile(1001700226, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700227, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1001700228, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1001700229, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1001700230, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6081, value: 3, name: "全力加農水炮：威力+3" }),
+      tile(1001700231, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6081, value: 3, name: "全力加農水炮：威力+3" }),
+      tile(1001700232, 3, 2, 3, 36, { moveLevel: 2, kind: "power", moveId: 6081, value: 3, name: "全力加農水炮：威力+3" }),
+      tile(1001700233, 2, 3, 7, 84, {
+        moveLevel: 2, moveId: 6081, kind: "passive", name: "全力加農水炮：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6081, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001700234, 1, 4, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "攻擊時特攻提升４",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "spa", n: 1, chance: 0.5 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會提高自己的特攻１階段。"
+      }),
+      tile(1001700235, 3, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式後計數加速２",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -2 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1001700236, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依特攻升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1001700237, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1001700238, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1001700239, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 352, value: 4, name: "水之波動：威力+4" }),
+      tile(1001700240, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 352, value: 4, name: "水之波動：威力+4" }),
+      tile(1001700241, -3, 0, 7, 84, {
+        moveLevel: 2, moveId: 10177, kind: "passive", name: "欲罷不能……！：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 10177, do: [{ op: "restoreUse", moveId: 10177, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1001700242, -2, -1, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "下雨時招式計量槽加速２", effect: { gaugeAccel: [{ n: 2, cond: "rain" }] },
+        encoded: true, desc: "當天氣為下雨時，招式計量槽會累積得較快。"
+      }),
+      tile(1001700243, -1, -2, 4, 48, { moveLevel: 2, kind: "stat", stat: "spa", value: 10, name: "特攻+10" }),
+      tile(1001700244, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組招式及拍組極巨化招式後賦予特殊增強(２)９",
+        effect: {
+          triggers: [
+            { on: "afterSync", do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] },
+            { on: "afterMax", do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001700212,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 352,
-        "value": 4,
-        "name": "水之波動：威力+4"
-      },
-      {
-        "cell": 1001700213,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時特防下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1001700214,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式效果絕佳時威力提升３",
-        "effect": {
-          "power": [{ "scope": "max", "value": 0.3, "cond": "superEffective" }]
-        },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該拍組極巨化招式的威力。"
-      },
-      {
-        "cell": 1001700215,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001700216,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001700217,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001700218,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001700219,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6081,
-        "value": 3,
-        "name": "全力加農水炮：威力+3"
-      },
-      {
-        "cell": 1001700220,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6081,
-        "value": 3,
-        "name": "全力加農水炮：威力+3"
-      },
-      {
-        "cell": 1001700221,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 2,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1001700222,
-        "energy": 9,
-        "orbs": 108,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "下雨時異常無效",
-        "effect": {
-          "immune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
-          "immuneIf": "rain"
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，不會陷入異常狀態。"
-      },
-      {
-        "cell": 1001700223,
-        "energy": 9,
-        "orbs": 108,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "下雨時攻擊招式威力↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為下雨時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1001700224,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 3,
-        "moveId": 19000,
-        "kind": "passive",
-        "name": "傷藥：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001700225,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "下雨時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "rain"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，會提高招式的威力。"
-      },
-      {
-        "cell": 1001700226,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700227,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1001700228,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1001700229,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1001700230,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6081,
-        "value": 3,
-        "name": "全力加農水炮：威力+3"
-      },
-      {
-        "cell": 1001700231,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6081,
-        "value": 3,
-        "name": "全力加農水炮：威力+3"
-      },
-      {
-        "cell": 1001700232,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6081,
-        "value": 3,
-        "name": "全力加農水炮：威力+3"
-      },
-      {
-        "cell": 1001700233,
-        "energy": 7,
-        "orbs": 84,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 6081,
-        "kind": "passive",
-        "name": "全力加農水炮：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6081,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001700234,
-        "energy": 9,
-        "orbs": 108,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時特攻提升４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會提高自己的特攻１階段。"
-      },
-      {
-        "cell": 1001700235,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式後計數加速２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1001700236,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依特攻升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1001700237,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1001700238,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1001700239,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 352,
-        "value": 4,
-        "name": "水之波動：威力+4"
-      },
-      {
-        "cell": 1001700240,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 352,
-        "value": 4,
-        "name": "水之波動：威力+4"
-      },
-      {
-        "cell": 1001700241,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 10177,
-        "kind": "passive",
-        "name": "欲罷不能……！：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10177,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10177,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1001700242,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "下雨時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "rain"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1001700243,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10,
-        "name": "特攻+10"
-      },
-      {
-        "cell": 1001700244,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組招式及拍組極巨化招式後賦予特殊增強(２)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 2,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式或拍組極巨化招式後，會提高自己的下次特殊招式威力增強２階段。"
-      },
-      {
-        "cell": 1001700245,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "下雨時拍組招式提升５",
-        "effect": {
-          "id": null,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": "rain"
-            }
-          ],
-          "notes": "下雨時拍組招式威力 +50%。"
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1001700246,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 109900,
-        "value": 25,
-        "name": "轟隆貫穿之水之光線：威力+25"
-      },
-      {
-        "cell": 1001700247,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 109900,
-        "value": 25,
-        "name": "轟隆貫穿之水之光線：威力+25"
-      }
+        encoded: true, desc: "使出拍組招式或拍組極巨化招式後，會提高自己的下次特殊招式威力增強２階段。"
+      }),
+      tile(1001700245, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "下雨時拍組招式提升５",
+        effect: { id: null, power: [{ scope: "sync", value: 0.5, cond: "rain" }], notes: "下雨時拍組招式威力 +50%。" },
+        encoded: true, desc: "當天氣為下雨時，會提高拍組招式的威力。"
+      }),
+      tile(1001700246, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 109900, value: 25, name: "轟隆貫穿之水之光線：威力+25" }),
+      tile(1001700247, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 109900, value: 25, name: "轟隆貫穿之水之光線：威力+25" })
     ],
     "luckyExclusive": [
       {

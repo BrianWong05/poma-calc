@@ -1,5 +1,6 @@
 /* 彼特（競技服）＆烈焰馬（伽勒爾的樣子） — 來源：brybry 2.75 遊戲資料表（trainerId 10246800000，初登場 v2.66.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10246800000",
     "releaseDate": "2026-03-16",
@@ -378,1031 +379,181 @@
       ]
     },
     "grid": [
-      {
-        "cell": 1024680000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024680001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1024680002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024680003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1024680004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024680005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024680006,
-        "energy": 8,
-        "orbs": 96,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "妖精領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為妖精領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1024680007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "寶可夢使出變化招式時賦予物理／特殊增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
+      tile(1024680000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024680001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1024680002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024680003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1024680004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024680005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024680006, 0, -2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "妖精領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為妖精領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1024680007, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "寶可夢使出變化招式時賦予物理／特殊增強(１)Ｇ９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
+              on: "afterMove", cat: "status",
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1024680008,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次迷你傷藥Ｇ次數為０時招式次數回復１",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "在寶可夢使出變化招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1024680008, -2, -3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "首次迷你傷藥Ｇ次數為０時招式次數回復１",
+        effect: { triggers: [{ on: "firstDepleteMove", moveId: 19001, do: [{ op: "restoreUse", moveId: 19001, n: 1 }] }] },
+        encoded: true, desc: "當「迷你傷藥Ｇ」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024680009, 0, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "妖精領域時攻擊招式↓２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為妖精領域時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1024680010, 0, 4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "僅限一次再次挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
+      }),
+      tile(1024680011, -2, 5, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "拍組／拍組極巨化招式後賦予物理／特殊增強(１)Ｇ９",
+        effect: {
+          triggers: [
             {
-              "on": "firstDepleteMove",
-              "moveId": 19001,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19001,
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當「迷你傷藥Ｇ」的使用次數首次變成０時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024680009,
-        "energy": 8,
-        "orbs": 96,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "妖精領域時攻擊招式↓２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為妖精領域時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1024680010,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "僅限一次再次挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
-      },
-      {
-        "cell": 1024680011,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "拍組／拍組極巨化招式後賦予物理／特殊增強(１)Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
+              on: "afterSync",
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
             },
             {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
+              on: "afterMax",
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
+            }
+          ]
+        },
+        encoded: true,
+        desc: "使出拍組招式或拍組極巨化招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1024680012, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024680013, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024680014, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024680015, 3, -4, 5, 60, { moveLevel: 1, kind: "passive", name: "防禦下降無效", effect: { statImmune: ["def"] }, encoded: true, desc: "防禦不會降低。" }),
+      tile(1024680016, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 605, value: 3, name: "魔法閃耀：威力+3" }),
+      tile(1024680017, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 605, value: 3, name: "魔法閃耀：威力+3" }),
+      tile(1024680018, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 605, value: 3, name: "魔法閃耀：威力+3" }),
+      tile(1024680019, 2, -5, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "妖精領域時招式計量槽加速２",
+        effect: { gaugeAccel: [{ n: 2, cond: { k: "zone", type: "fairy" } }] }, encoded: true,
+        desc: "當領域為妖精領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1024680020, 1, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "拍組極巨化招式後ＨＰ回復４",
+        effect: { triggers: [{ on: "afterMax", do: [{ op: "healMaxHp", percent: 40 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1024680021, 3, -6, 2, 24, { moveLevel: 2, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024680022, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "妖精領域時間延長３",
+        effect: { extends: [{ field: "zone", key: "fairy", sec: 30 }] }, encoded: true,
+        desc: "領域變成妖精領域的瞬間在場上時，會延長妖精領域的持續時間。"
+      }),
+      tile(1024680023, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024680024, -3, 3, 5, 60, { moveLevel: 1, kind: "passive", name: "特防下降無效", effect: { statImmune: ["spd"] }, encoded: true, desc: "特防不會降低。" }),
+      tile(1024680025, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024680026, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024680027, -3, 4, 7, 84, {
+        moveLevel: 2, moveId: 6182, kind: "passive", name: "桃源之冥想：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6182, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024680028, -1, 3, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "寶可夢首次使出變化招式時場地招式計量槽加速",
+        effect: { triggers: [{ on: "afterMove", cat: "status", firstForTrigger: true, do: [{ op: "gaugeAccelField" }] }] },
+        encoded: true, desc: "在寶可夢首次使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1024680029, -2, 4, 4, 48, { moveLevel: 2, kind: "stat", stat: "def", value: 10, name: "防禦+10" }),
+      tile(1024680030, -3, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時防禦特防下降９",
+        effect: {
+          triggers: [
+            {
+              on: "afterAttackHit",
+              do: [
+                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 1 },
+                { op: "stat", who: "hitTargets", stat: "spd", n: -1, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出拍組招式或拍組極巨化招式後，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1024680012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024680013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024680014,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024680015,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "防禦下降無效",
-        "effect": {
-          "statImmune": [
-            "def"
-          ]
-        },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1024680016,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 605,
-        "value": 3,
-        "name": "魔法閃耀：威力+3"
-      },
-      {
-        "cell": 1024680017,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 605,
-        "value": 3,
-        "name": "魔法閃耀：威力+3"
-      },
-      {
-        "cell": 1024680018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 605,
-        "value": 3,
-        "name": "魔法閃耀：威力+3"
-      },
-      {
-        "cell": 1024680019,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "妖精領域時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
+      }),
+      tile(1024680031, -1, 4, 10, 120, { moveLevel: 3, kind: "passive", name: "擊中要害無效", effect: { notes: "此效果尚未模擬。" }, encoded: false, desc: "對手的攻擊不會擊中要害。" }),
+      tile(1024680032, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1024680033, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024680034, 1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1024680035, 3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024680036, 2, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 605, value: 3, name: "魔法閃耀：威力+3" }),
+      tile(1024680037, 1, 3, 7, 84, {
+        moveLevel: 2, moveId: 19001, kind: "passive", name: "迷你傷藥Ｇ：招式後招式次數回復２",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19001, do: [{ op: "restoreUse", moveId: 19001, n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024680038, 3, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 605, value: 3, name: "魔法閃耀：威力+3" }),
+      tile(1024680039, 2, 3, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "攻擊時賦予混亂９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
+      }),
+      tile(1024680040, 1, 4, 10, 120, {
+        moveLevel: 3, moveId: 12465, kind: "passive", name: "見識至高無上的粉紅吧：招式後下次不消耗計量槽Ｇ９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 12465, do: [{ op: "freeNext", who: "allies" }] }] },
+        encoded: true, desc: "招式成功時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
+      }),
+      tile(1024680041, 3, 3, 8, 96, { moveLevel: 2, kind: "power", moveId: 7038, value: 100, name: "極巨妖精：威力+100" }),
+      tile(1024680042, 2, 4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時擊中要害率提升Ｇ１",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率１階段。"
+      }),
+      tile(1024680043, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1024680044, -1, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024680045, -3, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1024680046, -2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
+      tile(1024680047, -1, -2, 8, 96, {
+        moveLevel: 2, moveId: 605, kind: "passive", name: "魔法閃耀：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 605, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024680048, -3, -1, 7, 84, {
+        moveLevel: 2, moveId: 605, kind: "passive", name: "魔法閃耀：招式後招式計量槽增加２",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 605, do: [{ op: "gauge", n: 1, chance: 0.3 }] }] },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024680049, -2, -2, 8, 96, {
+        moveLevel: 2, moveId: 12465, kind: "passive", name: "見識至高無上的粉紅吧：招式後附帶回復Ｇ", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1024680050, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後變成妖精領域",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "zone", type: "fairy", ex: false }] }] },
+        encoded: true,
+        desc: "首次使出拍組招式時，會將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）"
+      }),
+      tile(1024680051, -3, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次上場時防禦特防↑Ｇ２",
+        effect: {
+          triggers: [
             {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "fairy"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當領域為妖精領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1024680020,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "拍組極巨化招式後ＨＰ回復４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
+              on: "battleStart",
+              do: [
+                { op: "stat", who: "allies", stat: "def", n: 2, chance: 1 },
+                { op: "stat", who: "allies", stat: "spd", n: 2, chance: 1 }
               ]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1024680021,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024680022,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "妖精領域時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "zone",
-              "key": "fairy",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "領域變成妖精領域的瞬間在場上時，會延長妖精領域的持續時間。"
-      },
-      {
-        "cell": 1024680023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024680024,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特防下降無效",
-        "effect": {
-          "statImmune": [
-            "spd"
-          ]
-        },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1024680025,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024680026,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024680027,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 6182,
-        "kind": "passive",
-        "name": "桃源之冥想：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6182,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024680028,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "寶可夢首次使出變化招式時場地招式計量槽加速",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "firstForTrigger": true,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢首次使出變化招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1024680029,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10,
-        "name": "防禦+10"
-      },
-      {
-        "cell": 1024680030,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時防禦特防下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦和特防１階段。"
-      },
-      {
-        "cell": 1024680031,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "擊中要害無效",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1024680032,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1024680033,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024680034,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1024680035,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024680036,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 605,
-        "value": 3,
-        "name": "魔法閃耀：威力+3"
-      },
-      {
-        "cell": 1024680037,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 2,
-        "moveId": 19001,
-        "kind": "passive",
-        "name": "迷你傷藥Ｇ：招式後招式次數回復２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19001,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19001,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024680038,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 605,
-        "value": 3,
-        "name": "魔法閃耀：威力+3"
-      },
-      {
-        "cell": 1024680039,
-        "energy": 9,
-        "orbs": 108,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時賦予混亂９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1024680040,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "moveLevel": 3,
-        "moveId": 12465,
-        "kind": "passive",
-        "name": "見識至高無上的粉紅吧：招式後下次不消耗計量槽Ｇ９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12465,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方全體拍組變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1024680041,
-        "energy": 8,
-        "orbs": 96,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 7038,
-        "value": 100,
-        "name": "極巨妖精：威力+100"
-      },
-      {
-        "cell": 1024680042,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時擊中要害率提升Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率１階段。"
-      },
-      {
-        "cell": 1024680043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1024680044,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024680045,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1024680046,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5,
-        "name": "特攻+5"
-      },
-      {
-        "cell": 1024680047,
-        "energy": 8,
-        "orbs": 96,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 605,
-        "kind": "passive",
-        "name": "魔法閃耀：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 605,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024680048,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 605,
-        "kind": "passive",
-        "name": "魔法閃耀：招式後招式計量槽增加２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 605,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024680049,
-        "energy": 8,
-        "orbs": 96,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "moveId": 12465,
-        "kind": "passive",
-        "name": "見識至高無上的粉紅吧：招式後附帶回復Ｇ",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1024680050,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後變成妖精領域",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "fairy",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將領域變成妖精領域。（妖精領域會提高妖精屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1024680051,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次上場時防禦特防↑Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 2,
-                  "chance": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 2,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，會提高我方全體拍組的防禦和特防２階段。"
-      },
-      {
-        "cell": 1024680052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 125500,
-        "value": 25,
-        "name": "繼承粉紅意志之妖精光線：威力+25"
-      },
-      {
-        "cell": 1024680053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 125500,
-        "value": 25,
-        "name": "繼承粉紅意志之妖精光線：威力+25"
-      }
+        encoded: true, desc: "首次上場時，會提高我方全體拍組的防禦和特防２階段。"
+      }),
+      tile(1024680052, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 125500, value: 25, name: "繼承粉紅意志之妖精光線：威力+25" }),
+      tile(1024680053, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 125500, value: 25, name: "繼承粉紅意志之妖精光線：威力+25" })
     ],
     "luckyExclusive": [
       {

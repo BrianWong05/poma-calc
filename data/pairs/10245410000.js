@@ -1,5 +1,6 @@
 /* 瑪俐（2022春季）＆大嘴娃 — 來源：brybry 遊戲資料表（trainerId 10245410000，2026-12-14 取得，首次推出 2022-01-31）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10245410000",
     "releaseDate": "2022-01-31",
@@ -295,812 +296,178 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1024541000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024541001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1024541002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024541003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1024541004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024541005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024541006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1024541007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024541008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024541009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵頭：威力+3",
-        "kind": "power",
-        "moveId": 442,
-        "value": 3
-      },
-      {
-        "cell": 1024541010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵頭：威力+3",
-        "kind": "power",
-        "moveId": 442,
-        "value": 3
-      },
-      {
-        "cell": 1024541011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "鐵頭：妨害機率提升１",
-        "kind": "passive",
-        "moveId": 442,
-        "effect": {
-          "id": 22010201,
-          "moveId": 442,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（鐵頭的畏縮 30% 變 60%）。"
+      tile(1024541000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024541001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1024541002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024541003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1024541004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024541005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024541006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1024541007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024541008, 1, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024541009, 3, -4, 3, 36, { name: "鐵頭：威力+3", kind: "power", moveId: 442, value: 3 }),
+      tile(1024541010, 2, -4, 3, 36, { name: "鐵頭：威力+3", kind: "power", moveId: 442, value: 3 }),
+      tile(1024541011, 1, -4, 10, 120, {
+        moveLevel: 2, name: "鐵頭：妨害機率提升１", kind: "passive", moveId: 442,
+        effect: {
+          id: 22010201, moveId: 442, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍（鐵頭的畏縮 30% 變 60%）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1024541012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵頭：威力+3",
-        "kind": "power",
-        "moveId": 442,
-        "value": 3
-      },
-      {
-        "cell": 1024541013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鐵頭：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 442,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 442,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1024541012, 3, -5, 3, 36, { name: "鐵頭：威力+3", kind: "power", moveId: 442, value: 3 }),
+      tile(1024541013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "鐵頭：招式後招式計量槽增加３", kind: "passive", moveId: 442,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 442, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024541014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "鐵頭：效果絕佳時威力提升３",
-        "kind": "passive",
-        "moveId": 442,
-        "effect": {
-          "id": 13010403,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "superEffective",
-              "moveId": 442
-            }
-          ],
-          "notes": "等級 3 → 招式威力 +30%（通用規則：等級 × 10%），只對這個招式生效。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024541014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "鐵頭：效果絕佳時威力提升３", kind: "passive", moveId: 442,
+        effect: {
+          id: 13010403, power: [{ scope: "move", value: 0.3, cond: "superEffective", moveId: 442 }],
+          notes: "等級 3 → 招式威力 +30%（通用規則：等級 × 10%），只對這個招式生效。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1024541015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "將甜蜜思念化為有形之鋼之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 63000,
-        "value": 25
-      },
-      {
-        "cell": 1024541016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時攻擊提升２",
-        "kind": "passive",
-        "effect": {
-          "id": 18045902,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1024541015, 3, -6, 5, 60, { moveLevel: 2, name: "將甜蜜思念化為有形之鋼之衝擊：威力+25", kind: "power", moveId: 63000, value: 25 }),
+      tile(1024541016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "上場時攻擊提升２", kind: "passive",
+        effect: { id: 18045902, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的攻擊２階段。"
+      }),
+      tile(1024541017, -2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024541018, -3, 2, 5, 60, {
+        name: "沙暴無效", kind: "passive", effect: { id: 20010101, notes: "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "不會受到沙暴所造成的傷害。"
+      }),
+      tile(1024541019, -2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024541020, -3, 3, 8, 96, {
+        moveLevel: 2, name: "鋼鐵祈願：招式後要害率提升１", kind: "passive", moveId: 19670,
+        effect: {
+          id: 18094401,
+          triggers: [{ on: "afterTrainer", moveId: 19670, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }]
         },
-        "encoded": true,
-        "desc": "上場時，會提高自己的攻擊２階段。"
-      },
-      {
-        "cell": 1024541017,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024541018,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 5,
-        "orbs": 60,
-        "name": "沙暴無效",
-        "kind": "passive",
-        "effect": {
-          "id": 20010101,
-          "notes": "不會受到沙暴所造成的傷害：只影響我方受到的傷害，未模擬。"
+        encoded: true, desc: "招式成功時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1024541021, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024541022, -2, 3, 7, 84, {
+        moveLevel: 2, name: "鋼鐵領域時招式計量槽加速２", kind: "passive",
+        effect: {
+          id: 12011302, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "steel" } }],
+          notes: "鋼鐵領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（沿用其他拍組對同類被動的編碼：加速值 = 等級）。"
         },
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1024541019,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024541020,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "鋼鐵祈願：招式後要害率提升１",
-        "kind": "passive",
-        "moveId": 19670,
-        "effect": {
-          "id": 18094401,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19670,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當領域為鋼鐵領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1024541023, -3, 4, 5, 60, { moveLevel: 2, name: "將甜蜜思念化為有形之鋼之衝擊：威力+25", kind: "power", moveId: 63000, value: 25 }),
+      tile(1024541024, -1, 3, 8, 96, {
+        moveLevel: 3, name: "鋼鐵領域時拍組招式威力提升５", kind: "passive",
+        effect: {
+          id: 16014305, power: [{ scope: "sync", value: 0.5, cond: { k: "zone", type: "steel" } }],
+          notes: "等級 5 → 拍組招式威力 +50%（通用規則：等級 × 10%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1024541021,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024541022,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "鋼鐵領域時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12011302,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "steel"
-              }
-            }
-          ],
-          "notes": "鋼鐵領域時招式計量槽累積 ×[1＋2×25%÷拍組數]（沿用其他拍組對同類被動的編碼：加速值 = 等級）。"
+        encoded: true, desc: "當領域為鋼鐵領域時，會提高拍組招式的威力。"
+      }),
+      tile(1024541025, -2, 4, 7, 84, {
+        moveLevel: 3, name: "鋼鐵祈願：招式後招式次數回復２", kind: "passive", moveId: 19670,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19670, do: [{ op: "restoreUse", moveId: 19670, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當領域為鋼鐵領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1024541023,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "將甜蜜思念化為有形之鋼之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 63000,
-        "value": 25
-      },
-      {
-        "cell": 1024541024,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "鋼鐵領域時拍組招式威力提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 16014305,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": {
-                "k": "zone",
-                "type": "steel"
-              }
-            }
-          ],
-          "notes": "等級 5 → 拍組招式威力 +50%（通用規則：等級 × 10%）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024541026, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1024541027, 3, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1024541028, 2, 0, 7, 84, {
+        name: "叫聲：招式後招式計量槽增加３", kind: "passive", moveId: 45,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 45, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當領域為鋼鐵領域時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1024541025,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "鋼鐵祈願：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19670,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19670,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19670,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024541029, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024541030, 3, 0, 8, 96, {
+        moveLevel: 2, name: "首次拍組招式後下次效果絕佳威力提升", kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1024541031, 2, 1, 7, 84, {
+        moveLevel: 2, name: "叫聲：招式後招式計量槽增加３", kind: "passive", moveId: 45,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 45, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024541026,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1024541027,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1024541028,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "name": "叫聲：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 45,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 45,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1024541032, 1, 2, 10, 120, {
+        moveLevel: 3, name: "依對手攻擊降幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16011501,
+          power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024541029,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024541030,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1024541033, 3, 1, 10, 120, {
+        moveLevel: 2, name: "依對手攻擊降幅威力↑", kind: "passive",
+        effect: {
+          id: 13014101, power: [{ scope: "move", stat: "atk", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13014101）：對手攻擊每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1024541031,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "叫聲：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 45,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 45,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率計量槽 +1，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "對手的攻擊降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1024541034, 2, 2, 10, 120, {
+        moveLevel: 3, name: "叫聲：寶可夢變化招式後攻擊下降Ｇ９", kind: "passive", moveId: 45,
+        effect: {
+          id: 18095809,
+          triggers: [{ on: "afterMove", moveId: 45, requireHit: true, do: [{ op: "stat", who: "opps", stat: "atk", n: -1 }] }]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1024541032,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "依對手攻擊降幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16011501,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16011501），對手攻擊 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "在寶可夢使出的變化招式成功時，會降低對手全體拍組的攻擊１階段。"
+      }),
+      tile(1024541035, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024541036, -2, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1024541037, -1, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1024541038, -3, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1024541039, -2, -2, 7, 84, {
+        name: "接下我的心意！：招式後招式次數回復２", kind: "passive", moveId: 12459,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12459, do: [{ op: "restoreUse", moveId: 12459, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "對手的攻擊降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1024541033,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "依對手攻擊降幅威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 13014101,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "atk",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13014101）：對手攻擊每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的攻擊降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1024541034,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "叫聲：寶可夢變化招式後攻擊下降Ｇ９",
-        "kind": "passive",
-        "moveId": 45,
-        "effect": {
-          "id": 18095809,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 45,
-              "requireHit": true,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出的變化招式成功時，會降低對手全體拍組的攻擊１階段。"
-      },
-      {
-        "cell": 1024541035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024541036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "攻擊+5",
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1024541037,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1024541038,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1024541039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "接下我的心意！：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 12459,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12459,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12459,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。 訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1024541040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "鐵頭：威力+3",
-        "kind": "power",
-        "moveId": 442,
-        "value": 3
-      },
-      {
-        "cell": 1024541041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "鐵頭：威力+3",
-        "kind": "power",
-        "moveId": 442,
-        "value": 3
-      },
-      {
-        "cell": 1024541042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "鐵頭：威力+3",
-        "kind": "power",
-        "moveId": 442,
-        "value": 3
-      },
-      {
-        "cell": 1024541043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "name": "無傷上場時挺住",
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "無傷上場時挺住：引擎沒有挺住狀態，只影響我方生存，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1024541044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "首次上場時計數加速１",
-        "kind": "passive",
-        "effect": {
-          "id": 15010101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少１次。"
-      },
-      {
-        "cell": 1024541045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時防禦下降Ｇ１",
-        "kind": "passive",
-        "effect": {
-          "id": 18051101,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的防禦１階段。"
-      },
-      {
-        "cell": 1024541046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "將甜蜜思念化為有形之鋼之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 63000,
-        "value": 25
-      },
-      {
-        "cell": 1024541047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "將甜蜜思念化為有形之鋼之衝擊：威力+25",
-        "kind": "power",
-        "moveId": 63000,
-        "value": 25
-      },
-      {
-        "cell": 1800102756,
-        "x": -4, "y": 4, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "將甜蜜思念化為有形之鋼之衝擊：威力+30",
-        "kind": "power",
-        "moveId": 63000,
-        "value": 30
-      },
-      {
-        "cell": 1800102757,
-        "x": -4, "y": 3, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "將甜蜜思念化為有形之鋼之衝擊：威力+30",
-        "kind": "power",
-        "moveId": 63000,
-        "value": 30
-      },
-      {
-        "cell": 1800102758,
-        "x": -4, "y": 2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "name": "將甜蜜思念化為有形之鋼之衝擊：威力+30",
-        "kind": "power",
-        "moveId": 63000,
-        "value": 30
-      }
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1024541040, -3, -2, 3, 36, { name: "鐵頭：威力+3", kind: "power", moveId: 442, value: 3 }),
+      tile(1024541041, -1, -3, 3, 36, { moveLevel: 2, name: "鐵頭：威力+3", kind: "power", moveId: 442, value: 3 }),
+      tile(1024541042, -2, -3, 3, 36, { moveLevel: 2, name: "鐵頭：威力+3", kind: "power", moveId: 442, value: 3 }),
+      tile(1024541043, -3, -3, 10, 120, {
+        moveLevel: 2, name: "無傷上場時挺住", kind: "passive",
+        effect: { id: 17040201, notes: "無傷上場時挺住：引擎沒有挺住狀態，只影響我方生存，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1024541044, -1, -4, 10, 120, {
+        moveLevel: 3, name: "首次上場時計數加速１", kind: "passive",
+        effect: { id: 15010101, triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少１次。"
+      }),
+      tile(1024541045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "上場時防禦下降Ｇ１", kind: "passive",
+        effect: { id: 18051101, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "def", n: -1 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的防禦１階段。"
+      }),
+      tile(1024541046, 0, -3, 5, 60, { moveLevel: 3, name: "將甜蜜思念化為有形之鋼之衝擊：威力+25", kind: "power", moveId: 63000, value: 25 }),
+      tile(1024541047, 0, 3, 5, 60, { moveLevel: 3, name: "將甜蜜思念化為有形之鋼之衝擊：威力+25", kind: "power", moveId: 63000, value: 25 }),
+      tile(1800102756, -4, 0, 0, 5, { name: "將甜蜜思念化為有形之鋼之衝擊：威力+30", kind: "power", moveId: 63000, value: 30 }),
+      tile(1800102757, -4, 1, 0, 5, { name: "將甜蜜思念化為有形之鋼之衝擊：威力+30", kind: "power", moveId: 63000, value: 30 }),
+      tile(1800102758, -4, 2, 0, 5, { name: "將甜蜜思念化為有形之鋼之衝擊：威力+30", kind: "power", moveId: 63000, value: 30 })
     ],
     "luckyExclusive": [
       {

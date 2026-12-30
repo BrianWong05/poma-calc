@@ -1,5 +1,6 @@
 /* 賽寶利＆呆呆王（伽勒爾的樣子） — 來源：brybry 遊戲資料表（trainerId 10273000000，2026-12-14 取得，首次推出 2024-07-14）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10273000000",
     "releaseDate": "2024-07-14",
@@ -361,926 +362,226 @@
       "notes": "PassiveSkillChild：16018503 冰雹時拍組招式威力↑Ｇ3（依官方效果資料，我方全體拍組的拍組招式 +30%）、19051601 寶可夢首次出招後變成精神場地（首次使出寶可夢招式，含同步招式，不含訓練家招式）、19051703 精神場地時間延長３（階級 ３ × 10 秒 ＝ 30 秒）。"
     },
     "grid": [
-      {
-        "cell": 1027300000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1027300001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1027300002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1027300003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1027300004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1027300005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1027300006,
-        "x": 0, "y": -2, "z": 2,
-        "name": "效果絕佳時威力提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13010401,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.1,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 1 → +10%（官方效果資料 13010401）。"
+      tile(1027300000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1027300001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1027300002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1027300003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1027300004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1027300005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1027300006, 0, 2, 7, 84, {
+        name: "效果絕佳時威力提升１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 13010401, power: [{ scope: "move", value: 0.1, cond: "superEffective" }],
+          notes: "等級 1 → +10%（官方效果資料 13010401）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1027300007,
-        "x": 0, "y": -4, "z": 4,
-        "name": "攻擊時攻擊特攻下降９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18116209,
-          "triggers": [
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1027300007, 0, 4, 10, 120, {
+        name: "攻擊時攻擊特攻下降９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18116209,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                },
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1027300008,
-        "x": 0, "y": -5, "z": 5,
-        "name": "對手中拍組極巨化招式後特防下降Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18116302,
-          "triggers": [
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊和特攻１階段。"
+      }),
+      tile(1027300008, 0, 5, 10, 120, {
+        name: "對手中拍組極巨化招式後特防下降Ｇ２", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18116302,
+          triggers: [{ on: "afterMax", moveId: 7030, do: [{ op: "stat", who: "opps", stat: "spd", n: -2 }] }],
+          notes: "極巨超能（7030）的對象是對手單體，符合「以對手為對象」，afterMax 加 moveId 7030；極巨防壁（7039）是對我方用的，不發動。對手全體拍組的特防都 −2。"
+        },
+        encoded: true, desc: "當以對手為對象的拍組極巨化招式成功時，會降低對手全體拍組的特防２階段。"
+      }),
+      tile(1027300009, 0, -2, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1027300010, -1, -3, 10, 120, {
+        name: "全種類下降無效", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          notes: "對手的招式或被動造成這個效果時會擋下來。"
+        },
+        encoded: true, desc: "所有的能力都不會降低。"
+      }),
+      tile(1027300011, 1, -4, 10, 120, {
+        name: "自身引發全體或我方場地時賦予特殊增強(１)９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 17071609,
+          triggers: [
+            { on: "selfSetWeather", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] },
+            { on: "selfSetTerrain", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] },
+            { on: "selfSetZone", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] },
+            { on: "selfSetCircle", do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] },
             {
-              "on": "afterMax",
-              "moveId": 7030,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "spd",
-                  "n": -2
-                }
-              ]
+              on: "selfSetStatGuard", if: { k: "not", of: { k: "weather", key: "hail" } },
+              do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }]
             }
           ],
-          "notes": "極巨超能（7030）的對象是對手單體，符合「以對手為對象」，afterMax 加 moveId 7030；極巨防壁（7039）是對我方用的，不發動。對手全體拍組的特防都 −2。"
+          notes: "高雅的冷笑話先設定冰雹，再設定能力下降防禦。冰雹成功時由天氣觸發，遭其他ＥＸ天氣阻擋時由能力下降防禦觸發。兩者同時生效暫算一次，尚未實測。"
         },
-        "encoded": true,
-        "desc": "當以對手為對象的拍組極巨化招式成功時，會降低對手全體拍組的特防２階段。"
-      },
-      {
-        "cell": 1027300009,
-        "x": 0, "y": 2, "z": -2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true,
+        desc: "當自己使全場地或我方場地的場地效果生效時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1027300012, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1027300013, 3, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1027300014, 2, -2, 3, 36, { name: "詭異咒語：威力+2", kind: "power", moveId: 826, value: 2 }),
+      tile(1027300015, 1, -2, 3, 36, { name: "詭異咒語：威力+2", kind: "power", moveId: 826, value: 2 }),
+      tile(1027300016, 1, -3, 3, 36, { name: "詭異咒語：威力+2", moveLevel: 2, kind: "power", moveId: 826, value: 2 }),
+      tile(1027300017, 2, -3, 7, 84, {
+        name: "鬥陣時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 11014401, notes: "我方場地為任一鬥陣時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1027300018, 3, -3, 8, 96, {
+        name: "鬥陣時攻擊招式威力↓２", moveLevel: 2, kind: "passive",
+        effect: { id: 13022402, notes: "我方場地為任一鬥陣時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1027300019, 2, -4, 10, 120, {
+        name: "伽勒爾鬥陣（特殊）時間延長３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19028803, extends: [{ field: "circle", key: "galar_spec", sec: 30 }],
+          notes: "伽勒爾鬥陣（特殊）的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1027300010,
-        "x": -1, "y": 4, "z": -3,
-        "name": "全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true,
+        desc: "我方場地變成伽勒爾鬥陣（特殊）的瞬間在場上時，會延長伽勒爾鬥陣（特殊）的持續時間。"
+      }),
+      tile(1027300020, 3, -4, 10, 120, {
+        name: "對手非能力上昇時威力提升３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13017303, power: [{ scope: "move", value: 0.3, cond: "targetNotRaised" }],
+          notes: "等級 3 → +30%（官方效果資料 13017303）。條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
         },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1027300011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "自身引發全體或我方場地時賦予特殊增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17071609,
-          "triggers": [
-            {
-              "on": "selfSetWeather",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            },
-            {
-              "on": "selfSetTerrain",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            },
-            {
-              "on": "selfSetZone",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            },
-            {
-              "on": "selfSetCircle",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            },
-            {
-              "on": "selfSetStatGuard",
-              "if": { "k": "not", "of": { "k": "weather", "key": "hail" } },
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "高雅的冷笑話先設定冰雹，再設定能力下降防禦。冰雹成功時由天氣觸發，遭其他ＥＸ天氣阻擋時由能力下降防禦觸發。兩者同時生效暫算一次，尚未實測。"
+        encoded: true, desc: "當對手沒有處於提高狀態的能力時，會提高自己的招式的威力。"
+      }),
+      tile(1027300021, -1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1027300022, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1027300023, -1, 3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1027300024, -3, 4, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1027300025, -2, 4, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1027300026, -1, 4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1027300027, -3, 5, 8, 96, {
+        name: "冰雹時拍組招式威力提升２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16010902, power: [{ scope: "sync", value: 0.2, cond: { k: "weather", key: "hail" } }],
+          notes: "等級 2 → 拍組招式威力 +20%（官方效果資料 16010902）。需要冰雹天氣。"
         },
-        "encoded": true,
-        "desc": "當自己使全場地或我方場地的場地效果生效時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1027300012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1027300013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1027300014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "詭異咒語：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 826,
-        "value": 2
-      },
-      {
-        "cell": 1027300015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "詭異咒語：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 826,
-        "value": 2
-      },
-      {
-        "cell": 1027300016,
-        "x": 1, "y": 2, "z": -3,
-        "name": "詭異咒語：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 826,
-        "value": 2
-      },
-      {
-        "cell": 1027300017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "鬥陣時ＨＰ回復１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014401,
-          "notes": "我方場地為任一鬥陣時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。"
+        encoded: true, desc: "當天氣為冰雹時，會提高拍組招式的威力。"
+      }),
+      tile(1027300028, -2, 5, 8, 96, {
+        name: "首次ＨＰ減半時變成冰雹", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 19028901, triggers: [{ on: "firstHalfHp", do: [{ op: "weather", key: "hail", ex: false }] }],
+          notes: "自己的 HP 第一次降到 50% 以下時觸發一次（引擎的 firstHalfHp），冰雹的持續時間由引擎設定決定。"
         },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1027300018,
-        "x": 3, "y": 0, "z": -3,
-        "name": "鬥陣時攻擊招式威力↓２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13022402,
-          "notes": "我方場地為任一鬥陣時減輕受到招式攻擊的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
+        encoded: true, desc: "在自己的ＨＰ首次剩下一半以下時，會將天氣變成冰雹。"
+      }),
+      tile(1027300029, -1, 5, 7, 84, {
+        name: "高雅的冷笑話：招式後招式計量槽增加９", moveLevel: 2, kind: "passive", moveId: 6067,
+        effect: { id: 12020109, triggers: [{ on: "afterMove", requireHit: true, moveId: 6067, do: [{ op: "gauge", n: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1027300030, -3, 6, 10, 120, {
+        name: "冰雹時威力提升Ｇ２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13080702, power: [{ scope: "move", who: "allies", value: 0.2, cond: { k: "weather", key: "hail" } }],
+          notes: "等級 2 → +20%（官方效果資料 13080702）。需要冰雹天氣。"
         },
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1027300019,
-        "x": 2, "y": 2, "z": -4,
-        "name": "伽勒爾鬥陣（特殊）時間延長３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19028803,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "galar_spec",
-              "sec": 30
-            }
-          ],
-          "notes": "伽勒爾鬥陣（特殊）的持續時間延長 ３ × 10 秒 = 30 秒（沿用其他拍組檔的寫法）。"
+        encoded: true, desc: "當天氣為冰雹時，會提高我方全體拍組的招式的威力。"
+      }),
+      tile(1027300031, -2, 6, 10, 120, {
+        name: "冰雹時間延長５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19025205, extends: [{ field: "weather", key: "hail", sec: 50 }],
+          notes: "冰雹的持續時間延長 ５ × 10 秒 = 50 秒（沿用其他拍組檔的寫法）。"
         },
-        "encoded": true,
-        "desc": "我方場地變成伽勒爾鬥陣（特殊）的瞬間在場上時，會延長伽勒爾鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1027300020,
-        "x": 3, "y": 1, "z": -4,
-        "name": "對手非能力上昇時威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13017303,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "targetNotRaised"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13017303）。條件 targetNotRaised：目標現在沒有任何一項能力階級是正的。"
+        encoded: true, desc: "天氣變成冰雹的瞬間在場上時，會延長冰雹的持續時間。"
+      }),
+      tile(1027300032, 1, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1027300033, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1027300034, 1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1027300035, 3, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1027300036, 2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1027300037, 1, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1027300038, 3, 2, 9, 108, {
+        name: "精神場地時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010702, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "psychic" } }],
+          notes: "精神場地時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
         },
-        "encoded": true,
-        "desc": "當對手沒有處於提高狀態的能力時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1027300021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1027300022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1027300023,
-        "x": -1, "y": -2, "z": 3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1027300024,
-        "x": -3, "y": -1, "z": 4,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1027300025,
-        "x": -2, "y": -2, "z": 4,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1027300026,
-        "x": -1, "y": -3, "z": 4,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1027300027,
-        "x": -3, "y": -2, "z": 5,
-        "name": "冰雹時拍組招式威力提升２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16010902,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.2,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ],
-          "notes": "等級 2 → 拍組招式威力 +20%（官方效果資料 16010902）。需要冰雹天氣。"
+        encoded: true, desc: "當場地為精神場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1027300039, 2, 3, 7, 84, {
+        name: "超、能、力！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 12730,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12730, do: [{ op: "restoreUse", moveId: 12730, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1027300028,
-        "x": -2, "y": -3, "z": 5,
-        "name": "首次ＨＰ減半時變成冰雹",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 19028901,
-          "triggers": [
-            {
-              "on": "firstHalfHp",
-              "do": [
-                {
-                  "op": "weather",
-                  "key": "hail",
-                  "ex": false
-                }
-              ]
-            }
-          ],
-          "notes": "自己的 HP 第一次降到 50% 以下時觸發一次（引擎的 firstHalfHp），冰雹的持續時間由引擎設定決定。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1027300040, 1, 4, 8, 96, {
+        name: "精神場地時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17042901, notes: "精神場地時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當場地為精神場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1027300041, 3, 3, 10, 120, {
+        name: "依特攻升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16014401, power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "在自己的ＨＰ首次剩下一半以下時，會將天氣變成冰雹。"
-      },
-      {
-        "cell": 1027300029,
-        "x": -1, "y": -4, "z": 5,
-        "name": "高雅的冷笑話：招式後招式計量槽增加９",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6067,
-        "effect": {
-          "id": 12020109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6067,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1027300042, 2, 4, 10, 120, {
+        name: "伽勒爾的分析：招式後招式次數回復２", moveLevel: 3, kind: "passive", moveId: 8222,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 8222, do: [{ op: "restoreUse", moveId: 8222, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1027300030,
-        "x": -3, "y": -3, "z": 6,
-        "name": "冰雹時威力提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13080702,
-          "power": [
-            {
-              "scope": "move",
-              "who": "allies",
-              "value": 0.2,
-              "cond": {
-                "k": "weather",
-                "key": "hail"
-              }
-            }
-          ],
-          "notes": "等級 2 → +20%（官方效果資料 13080702）。需要冰雹天氣。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1027300043, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1027300044, -3, 1, 5, 60, {
+        name: "混亂無效", kind: "passive", effect: { id: 17010701, immune: ["confusion"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入混亂狀態。"
+      }),
+      tile(1027300045, -2, 0, 3, 36, { name: "詭異咒語：威力+2", kind: "power", moveId: 826, value: 2 }),
+      tile(1027300046, -1, -1, 3, 36, { name: "詭異咒語：威力+2", kind: "power", moveId: 826, value: 2 }),
+      tile(1027300047, -3, 0, 7, 84, {
+        name: "詭異咒語：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 826,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 826, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當天氣為冰雹時，會提高我方全體拍組的招式的威力。"
-      },
-      {
-        "cell": 1027300031,
-        "x": -2, "y": -4, "z": 6,
-        "name": "冰雹時間延長５",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19025205,
-          "extends": [
-            {
-              "field": "weather",
-              "key": "hail",
-              "sec": 50
-            }
-          ],
-          "notes": "冰雹的持續時間延長 ５ × 10 秒 = 50 秒（沿用其他拍組檔的寫法）。"
-        },
-        "encoded": true,
-        "desc": "天氣變成冰雹的瞬間在場上時，會延長冰雹的持續時間。"
-      },
-      {
-        "cell": 1027300032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1027300033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1027300034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1027300035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1027300036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1027300037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1027300038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "精神場地時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010702,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "psychic"
-              }
-            }
-          ],
-          "notes": "精神場地時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當場地為精神場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1027300039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "超、能、力！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12730,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12730,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12730,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1027300040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "精神場地時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17042901,
-          "notes": "精神場地時每次行動後回復自己的 HP：只影響我方 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當場地為精神場地時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1027300041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "依特攻升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16014401,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16014401），特攻 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的特攻提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1027300042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "伽勒爾的分析：招式後招式次數回復２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 8222,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 8222,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 8222,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1027300043,
-        "x": -2, "y": 1, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1027300044,
-        "x": -3, "y": 2, "z": 1,
-        "name": "混亂無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010701,
-          "immune": [
-            "confusion"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入混亂狀態。"
-      },
-      {
-        "cell": 1027300045,
-        "x": -2, "y": 2, "z": 0,
-        "name": "詭異咒語：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 826,
-        "value": 2
-      },
-      {
-        "cell": 1027300046,
-        "x": -1, "y": 2, "z": -1,
-        "name": "詭異咒語：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 826,
-        "value": 2
-      },
-      {
-        "cell": 1027300047,
-        "x": -3, "y": 3, "z": 0,
-        "name": "詭異咒語：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 826,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 826,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1027300048,
-        "x": -2, "y": 3, "z": -1,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1027300049,
-        "x": -1, "y": 3, "z": -2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1027300050,
-        "x": -3, "y": 4, "z": -1,
-        "name": "極巨超能：威力+100",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 7030,
-        "value": 100
-      },
-      {
-        "cell": 1027300051,
-        "x": -2, "y": 4, "z": -2,
-        "name": "拍組極巨化招式後計數加速２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15011702,
-          "triggers": [
-            {
-              "on": "afterMax",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
-      },
-      {
-        "cell": 1027300052,
-        "x": 0, "y": -3, "z": 3,
-        "name": "優雅的超能力之超能力光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 108000,
-        "value": 25
-      },
-      {
-        "cell": 1027300053,
-        "x": 0, "y": 3, "z": -3,
-        "name": "優雅的超能力之超能力光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 108000,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1027300048, -2, -1, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1027300049, -1, -2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1027300050, -3, -1, 8, 96, { name: "極巨超能：威力+100", moveLevel: 3, kind: "power", moveId: 7030, value: 100 }),
+      tile(1027300051, -2, -2, 10, 120, {
+        name: "拍組極巨化招式後計數加速２", moveLevel: 3, kind: "passive",
+        effect: { id: 15011702, triggers: [{ on: "afterMax", do: [{ op: "syncCd", n: -2 }] }] }, encoded: true,
+        desc: "使出拍組極巨化招式後， 會讓發動拍組招式所需的行動數減少２次。"
+      }),
+      tile(1027300052, 0, 3, 5, 60, { name: "優雅的超能力之超能力光線：威力+25", moveLevel: 3, kind: "power", moveId: 108000, value: 25 }),
+      tile(1027300053, 0, -3, 5, 60, { name: "優雅的超能力之超能力光線：威力+25", moveLevel: 3, kind: "power", moveId: 108000, value: 25 })
     ],
     "luckyExclusive": [
       {

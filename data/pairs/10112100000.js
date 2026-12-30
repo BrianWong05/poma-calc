@@ -1,5 +1,6 @@
 /* 美極套裝阿響＆洛奇亞 — 來源：brybry 遊戲資料表（trainerId 10112100000，2026-12-13 取得，首次推出 2022-05-30）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10112100000",
     "releaseDate": "2022-05-30",
@@ -271,785 +272,168 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1011210000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011210001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011210002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011210003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011210004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011210005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011210006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011210007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011210008,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "氣旋攻擊：命中率+5",
-        "kind": "accuracy",
-        "moveId": 177,
-        "value": 5
-      },
-      {
-        "cell": 1011210009,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011210010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "name": "氣旋攻擊：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 177,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1011210000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011210001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011210002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011210003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011210004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011210005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011210006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011210007, 2, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011210008, 3, -4, 3, 36, { name: "氣旋攻擊：命中率+5", kind: "accuracy", moveId: 177, value: 5 }),
+      tile(1011210009, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011210010, 2, -4, 7, 84, {
+        name: "氣旋攻擊：招式後招式計量槽增加３", kind: "passive", moveId: 177,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 177, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011210011, 3, -5, 3, 36, { name: "氣旋攻擊：威力+2", kind: "power", moveId: 177, value: 2 }),
+      tile(1011210012, 1, -4, 3, 36, { moveLevel: 2, name: "氣旋攻擊：威力+2", kind: "power", moveId: 177, value: 2 }),
+      tile(1011210013, 2, -5, 7, 84, {
+        moveLevel: 2, name: "氣旋攻擊：招式後招式計量槽增加３", kind: "passive", moveId: 177,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 177, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011210014, 3, -6, 7, 84, { moveLevel: 2, name: "特攻+20", kind: "stat", stat: "spa", value: 20 }),
+      tile(1011210015, 1, -5, 10, 120, {
+        moveLevel: 3, name: "對手妨害狀態時拍組招式提升５", kind: "passive",
+        effect: {
+          id: 16014505, power: [{ scope: "sync", value: 0.5, cond: "targetInterference" }],
+          notes: "對手陷入畏縮、混亂或束縛時拍組招式威力 +50%（階級 5 × 10%）。"
+        },
+        encoded: true, desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
+      }),
+      tile(1011210016, 2, -6, 10, 120, {
+        moveLevel: 3, name: "拍組招式後賦予特殊增強(１)９", kind: "passive",
+        effect: { id: 17048609, triggers: [{ on: "afterSync", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1011210017, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011210018, -2, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011210019, -3, 4, 3, 36, { name: "潮旋：命中率+5", kind: "accuracy", moveId: 250, value: 5 }),
+      tile(1011210020, -1, 3, 3, 36, { name: "潮旋：威力+4", kind: "power", moveId: 250, value: 4 }),
+      tile(1011210021, -2, 4, 7, 84, {
+        name: "潮旋：招式後招式計量槽增加３", kind: "passive", moveId: 250,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 250, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011210022, -3, 5, 3, 36, { name: "潮旋：威力+4", kind: "power", moveId: 250, value: 4 }),
+      tile(1011210023, -1, 4, 8, 96, {
+        moveLevel: 2, name: "對手妨害狀態時威力↑２", kind: "passive",
+        effect: {
+          id: 13012202, power: [{ scope: "move", value: 0.2, cond: "targetInterference" }],
+          notes: "對手陷入畏縮、混亂或束縛時招式威力 +20%（階級 2 × 10%）。"
+        },
+        encoded: true, desc: "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1011210024, -2, 5, 5, 60, { moveLevel: 2, name: "潮旋：命中率+10", kind: "accuracy", moveId: 250, value: 10 }),
+      tile(1011210025, -3, 6, 7, 84, {
+        moveLevel: 2, name: "下雨時招式計量槽加速２", kind: "passive",
+        effect: { id: 12010102, gaugeAccel: [{ n: 2, cond: "rain" }] }, encoded: true, desc: "當天氣為下雨時，招式計量槽會累積得較快。"
+      }),
+      tile(1011210026, -1, 5, 10, 120, {
+        moveLevel: 3, name: "必中化", kind: "passive", effect: { id: 13030101, sureHit: true }, encoded: true,
+        desc: "招式必定會命中。"
+      }),
+      tile(1011210027, -2, 6, 8, 96, {
+        moveLevel: 3, name: "下雨時拍組招式提升３", kind: "passive",
+        effect: { id: 16011203, power: [{ scope: "sync", value: 0.3, cond: "rain" }], notes: "下雨時拍組招式威力 +30%（階級 3 × 10%）。" },
+        encoded: true, desc: "當天氣為下雨時，會提高拍組招式的威力。"
+      }),
+      tile(1011210028, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011210029, 3, -1, 3, 36, { name: "潮旋：威力+4", kind: "power", moveId: 250, value: 4 }),
+      tile(1011210030, 2, 0, 3, 36, { name: "潮旋：威力+4", kind: "power", moveId: 250, value: 4 }),
+      tile(1011210031, 1, 1, 3, 36, { name: "潮旋：威力+4", kind: "power", moveId: 250, value: 4 }),
+      tile(1011210032, 3, 0, 8, 96, { moveLevel: 2, name: "下雨時ＨＰ回復１", kind: "passive", effect: null, encoded: false, desc: "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。" }),
+      tile(1011210033, 2, 1, 7, 84, {
+        moveLevel: 2, name: "特攻強化：招式後招式次數回復２", kind: "passive", moveId: 19030,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19030, do: [{ op: "restoreUse", moveId: 19030, n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011210034, 1, 2, 5, 60, { moveLevel: 2, name: "閃耀靈魂之氣旋攻擊：威力+25", kind: "power", moveId: 88300, value: 25 }),
+      tile(1011210035, 3, 1, 10, 120, {
+        moveLevel: 3, name: "上場時特攻提升２", kind: "passive",
+        effect: { id: 18045102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1011210036, 2, 2, 10, 120, {
+        moveLevel: 3, name: "無傷時寶可夢招式及拍組招式傷害↓５", kind: "passive", effect: null, encoded: false,
+        desc: "在ＨＰ全滿時，會減輕受到招式或拍組招式攻擊時的傷害。"
+      }),
+      tile(1011210037, -2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011210038, -3, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011210039, -2, 0, 3, 36, { name: "氣旋攻擊：威力+2", kind: "power", moveId: 177, value: 2 }),
+      tile(1011210040, -1, -1, 3, 36, { name: "氣旋攻擊：威力+2", kind: "power", moveId: 177, value: 2 }),
+      tile(1011210041, -3, 0, 3, 36, { moveLevel: 2, name: "氣旋攻擊：威力+2", kind: "power", moveId: 177, value: 2 }),
+      tile(1011210042, -2, -1, 7, 84, {
+        moveLevel: 2, name: "以此定高下！：招式後速度提升１", kind: "passive", moveId: 11121,
+        effect: {
+          id: 18046201,
+          triggers: [{ on: "afterTrainer", moveId: 11121, do: [{ op: "stat", who: "self", stat: "spe", n: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高自己的速度１階段。"
+      }),
+      tile(1011210043, -1, -2, 5, 60, { moveLevel: 2, name: "閃耀靈魂之氣旋攻擊：威力+25", kind: "power", moveId: 88300, value: 25 }),
+      tile(1011210044, -3, -1, 10, 120, {
+        moveLevel: 3, name: "以此定高下！：招式後下次不消耗計量槽４", kind: "passive", moveId: 11121,
+        effect: {
+          id: 17046504,
+          triggers: [{ on: "afterTrainer", moveId: 11121, do: [{ op: "freeNext", who: "self", chance: 0.5 }] }],
+          notes: "50％ 機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1011210045, -2, -2, 10, 120, {
+        moveLevel: 3, name: "以此定高下！：招式後賦予特殊增強(１)２", kind: "passive", moveId: 11121,
+        effect: {
+          id: 17048702,
+          triggers: [{ on: "afterTrainer", moveId: 11121, do: [{ op: "upNext", who: "self", cat: "spec", n: 1, chance: 0.3 }] }],
+          notes: "30％ 機率，依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1011210046, 0, -3, 5, 60, { moveLevel: 3, name: "閃耀靈魂之氣旋攻擊：威力+25", kind: "power", moveId: 88300, value: 25 }),
+      tile(1011210047, 0, 3, 5, 60, { moveLevel: 3, name: "閃耀靈魂之氣旋攻擊：威力+25", kind: "power", moveId: 88300, value: 25 }),
+      tile(1011210049, 0, -2, 0, 5, {
+        moveLevel: 5, name: "首次上場時計數加速３＆特攻４↑", kind: "passive",
+        effect: {
+          id: 15016504,
+          triggers: [{ on: "battleStart", do: [{ op: "syncCd", n: -3 }, { op: "stat", who: "self", stat: "spa", n: 4 }] }]
+        },
+        encoded: true,
+        desc: "首次上場時，發動拍組招式所需的行動數會減少３次。首次上場時，會提高自己的特攻４階段。"
+      }),
+      tile(1011210050, 0, 2, 0, 5, {
+        moveLevel: 4, name: "到達極點的爆炸氣浪", kind: "passive",
+        effect: {
+          id: 99045801,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 177,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterTrainer",
+              do: [{ op: "upNext", n: 3, cat: "spec", who: "self" }, { op: "upNext", n: 5, cat: "sync", who: "self" }]
             }
           ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+          notes: "PassiveSkillChild：17097209 訓練家出招後賦予特殊增強(３)、17097309 訓練家出招後賦予拍組招式增強(５)；依既有「在訓練家使出招式時」的編碼，只算自己的訓練家招式。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011210011,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "氣旋攻擊：威力+2",
-        "kind": "power",
-        "moveId": 177,
-        "value": 2
-      },
-      {
-        "cell": 1011210012,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "氣旋攻擊：威力+2",
-        "kind": "power",
-        "moveId": 177,
-        "value": 2
-      },
-      {
-        "cell": 1011210013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "氣旋攻擊：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 177,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 177,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011210014,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "特攻+20",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1011210015,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "對手妨害狀態時拍組招式提升５",
-        "kind": "passive",
-        "effect": {
-          "id": 16014505,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.5,
-              "cond": "targetInterference"
-            }
-          ],
-          "notes": "對手陷入畏縮、混亂或束縛時拍組招式威力 +50%（階級 5 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的拍組招式的威力。"
-      },
-      {
-        "cell": 1011210016,
-        "x": 2, "y": 4, "z": -6,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "拍組招式後賦予特殊增強(１)９",
-        "kind": "passive",
-        "effect": {
-          "id": 17048609,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1011210017,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011210018,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011210019,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "潮旋：命中率+5",
-        "kind": "accuracy",
-        "moveId": 250,
-        "value": 5
-      },
-      {
-        "cell": 1011210020,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 3,
-        "orbs": 36,
-        "name": "潮旋：威力+4",
-        "kind": "power",
-        "moveId": 250,
-        "value": 4
-      },
-      {
-        "cell": 1011210021,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 7,
-        "orbs": 84,
-        "name": "潮旋：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 250,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 250,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011210022,
-        "x": -3, "y": -2, "z": 5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "潮旋：威力+4",
-        "kind": "power",
-        "moveId": 250,
-        "value": 4
-      },
-      {
-        "cell": 1011210023,
-        "x": -1, "y": -3, "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "對手妨害狀態時威力↑２",
-        "kind": "passive",
-        "effect": {
-          "id": 13012202,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.2,
-              "cond": "targetInterference"
-            }
-          ],
-          "notes": "對手陷入畏縮、混亂或束縛時招式威力 +20%（階級 2 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當對手陷入畏縮、混亂或束縛狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1011210024,
-        "x": -2, "y": -3, "z": 5,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "潮旋：命中率+10",
-        "kind": "accuracy",
-        "moveId": 250,
-        "value": 10
-      },
-      {
-        "cell": 1011210025,
-        "x": -3, "y": -3, "z": 6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "下雨時招式計量槽加速２",
-        "kind": "passive",
-        "effect": {
-          "id": 12010102,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "rain"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1011210026,
-        "x": -1, "y": -4, "z": 5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "必中化",
-        "kind": "passive",
-        "effect": {
-          "id": 13030101,
-          "sureHit": true
-        },
-        "encoded": true,
-        "desc": "招式必定會命中。"
-      },
-      {
-        "cell": 1011210027,
-        "x": -2, "y": -4, "z": 6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "下雨時拍組招式提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 16011203,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": "rain"
-            }
-          ],
-          "notes": "下雨時拍組招式威力 +30%（階級 3 × 10%）。"
-        },
-        "encoded": true,
-        "desc": "當天氣為下雨時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1011210028,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011210029,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "潮旋：威力+4",
-        "kind": "power",
-        "moveId": 250,
-        "value": 4
-      },
-      {
-        "cell": 1011210030,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "潮旋：威力+4",
-        "kind": "power",
-        "moveId": 250,
-        "value": 4
-      },
-      {
-        "cell": 1011210031,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "潮旋：威力+4",
-        "kind": "power",
-        "moveId": 250,
-        "value": 4
-      },
-      {
-        "cell": 1011210032,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "下雨時ＨＰ回復１",
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "當天氣為下雨時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1011210033,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "特攻強化：招式後招式次數回復２",
-        "kind": "passive",
-        "moveId": 19030,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19030,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19030,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％ 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011210034,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "閃耀靈魂之氣旋攻擊：威力+25",
-        "kind": "power",
-        "moveId": 88300,
-        "value": 25
-      },
-      {
-        "cell": 1011210035,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "上場時特攻提升２",
-        "kind": "passive",
-        "effect": {
-          "id": 18045102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1011210036,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "無傷時寶可夢招式及拍組招式傷害↓５",
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "在ＨＰ全滿時，會減輕受到招式或拍組招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1011210037,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011210038,
-        "x": -3, "y": 2, "z": 1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011210039,
-        "x": -2, "y": 2, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "name": "氣旋攻擊：威力+2",
-        "kind": "power",
-        "moveId": 177,
-        "value": 2
-      },
-      {
-        "cell": 1011210040,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "氣旋攻擊：威力+2",
-        "kind": "power",
-        "moveId": 177,
-        "value": 2
-      },
-      {
-        "cell": 1011210041,
-        "x": -3, "y": 3, "z": 0,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "氣旋攻擊：威力+2",
-        "kind": "power",
-        "moveId": 177,
-        "value": 2
-      },
-      {
-        "cell": 1011210042,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "以此定高下！：招式後速度提升１",
-        "kind": "passive",
-        "moveId": 11121,
-        "effect": {
-          "id": 18046201,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11121,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的速度１階段。"
-      },
-      {
-        "cell": 1011210043,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "name": "閃耀靈魂之氣旋攻擊：威力+25",
-        "kind": "power",
-        "moveId": 88300,
-        "value": 25
-      },
-      {
-        "cell": 1011210044,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "以此定高下！：招式後下次不消耗計量槽４",
-        "kind": "passive",
-        "moveId": 11121,
-        "effect": {
-          "id": 17046504,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11121,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1011210045,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "以此定高下！：招式後賦予特殊增強(１)２",
-        "kind": "passive",
-        "moveId": 11121,
-        "effect": {
-          "id": 17048702,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11121,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％ 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1011210046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "閃耀靈魂之氣旋攻擊：威力+25",
-        "kind": "power",
-        "moveId": 88300,
-        "value": 25
-      },
-      {
-        "cell": 1011210047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "閃耀靈魂之氣旋攻擊：威力+25",
-        "kind": "power",
-        "moveId": 88300,
-        "value": 25
-      },
-      {
-        "cell": 1011210049,
-        "x": 0, "y": 2, "z": -2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "name": "首次上場時計數加速３＆特攻４↑",
-        "kind": "passive",
-        "effect": {
-          "id": 15016504,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                },
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次上場時，發動拍組招式所需的行動數會減少３次。首次上場時，會提高自己的特攻４階段。"
-      },
-      {
-        "cell": 1011210050,
-        "x": 0, "y": -2, "z": 2,
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "name": "到達極點的爆炸氣浪",
-        "kind": "passive",
-        "effect": {
-          "id": 99045801,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 3,
-                  "cat": "spec",
-                  "who": "self"
-                },
-                {
-                  "op": "upNext",
-                  "n": 5,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "PassiveSkillChild：17097209 訓練家出招後賦予特殊增強(３)、17097309 訓練家出招後賦予拍組招式增強(５)；依既有「在訓練家使出招式時」的編碼，只算自己的訓練家招式。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次特殊招式威力增強３階段。在訓練家使出招式時，會提高自己的下次拍組招式威力增強５階段。"
-      }
+        encoded: true,
+        desc: "在訓練家使出招式時，會提高自己的下次特殊招式威力增強３階段。在訓練家使出招式時，會提高自己的下次拍組招式威力增強５階段。"
+      })
     ],
     "luckyExclusive": [
       {

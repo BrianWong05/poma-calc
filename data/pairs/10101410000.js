@@ -1,5 +1,6 @@
 /* 鳴依（觀光大使）＆謝米（天空形態） — 來源：brybry 遊戲資料表（trainerId 10101410000，2026-12-14 取得，首次推出 2022-09-15）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, name: data.name, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10101410000",
     "releaseDate": "2022-09-15",
@@ -247,750 +248,175 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1010141000,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": 0, "z": -1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010141001,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": -1, "z": 0,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1010141002,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": -1, "z": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010141003,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 0, "z": 1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1010141004,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 1, "z": 0,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010141005,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": 1, "z": -1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010141006,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": 1, "z": -2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010141007,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": 1, "z": -3,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010141008,
-        "name": "種子閃光：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 1, "y": 2, "z": -3,
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1010141009,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 3, "y": 1, "z": -4,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010141010,
-        "name": "種子閃光：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "x": 2, "y": 2, "z": -4,
-        "kind": "accuracy",
-        "moveId": 465,
-        "value": 5
-      },
-      {
-        "cell": 1010141011,
-        "name": "種子閃光：命中率+10",
-        "energy": 5,
-        "orbs": 60,
-        "x": 1, "y": 3, "z": -4,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 465,
-        "value": 10
-      },
-      {
-        "cell": 1010141012,
-        "name": "種子閃光：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": 3, "y": 2, "z": -5,
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1010141013,
-        "name": "種子閃光：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": 3, "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 465,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1010141000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010141001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1010141002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010141003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1010141004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010141005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010141006, 1, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010141007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010141008, 1, -3, 3, 36, { name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1010141009, 3, -4, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010141010, 2, -4, 3, 36, { name: "種子閃光：命中率+5", kind: "accuracy", moveId: 465, value: 5 }),
+      tile(1010141011, 1, -4, 5, 60, { name: "種子閃光：命中率+10", moveLevel: 2, kind: "accuracy", moveId: 465, value: 10 }),
+      tile(1010141012, 3, -5, 3, 36, { name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1010141013, 2, -5, 7, 84, {
+        name: "種子閃光：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 465,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 465, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010141014, 1, -5, 10, 120, {
+        name: "效果絕佳時威力提升３", moveLevel: 3, kind: "passive",
+        effect: { id: 13010403, power: [{ scope: "move", value: 0.3, cond: "superEffective" }] }, encoded: true,
+        desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1010141015, 3, -6, 8, 96, {
+        name: "種子閃光：下降機率提升１", moveLevel: 2, kind: "passive", moveId: 465,
+        effect: {
+          id: 22010301, statDropChanceMultiplier: 2,
+          notes: "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高種子閃光本身的追加效果：種子閃光的特防−2 40% → 80%。依「有機率的追加效果」設定。"
+        },
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1010141016, 2, -6, 9, 108, {
+        name: "種子閃光：攻擊時特防下降９", moveLevel: 3, kind: "passive", moveId: 465,
+        effect: {
+          id: 18046409,
+          triggers: [{ on: "afterAttackHit", moveId: 465, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }],
+          notes: "等級 9 沒有機率字樣，編成 100%。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防１階段。"
+      }),
+      tile(1010141017, -2, 1, 3, 36, { name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1010141018, -3, 2, 5, 60, {
+        name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "特攻不會降低。"
+      }),
+      tile(1010141019, -2, 2, 3, 36, { name: "種子閃光：威力+2", kind: "power", moveId: 465, value: 2 }),
+      tile(1010141020, -3, 3, 3, 36, { name: "種子閃光：威力+2", moveLevel: 2, kind: "power", moveId: 465, value: 2 }),
+      tile(1010141021, -1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010141022, -2, 3, 9, 108, {
+        name: "青草場地時攻擊招式威力↓２", moveLevel: 2, kind: "passive",
+        effect: { id: 13021402, notes: "當場地為青草場地時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。" }, encoded: false,
+        desc: "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1010141023, -3, 4, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1010141024, -1, 3, 10, 120, {
+        name: "傷藥：ＨＰ回復招式回復量增加１", moveLevel: 3, kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1010141025, -2, 4, 7, 84, {
+        name: "傷藥：招式後招式次數回復３", moveLevel: 3, kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010141026, 2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010141027, 3, -1, 5, 60, { name: "灼傷無效", kind: "passive", effect: { id: 17010201, immune: ["burn"] }, encoded: true, desc: "不會陷入灼傷狀態。" }),
+      tile(1010141028, 2, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010141029, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1010141030, 3, 0, 9, 108, {
+        name: "青草場地時招式計量槽加速２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12011602, gaugeAccel: [{ n: 2, cond: { k: "terrain", type: "grass" } }],
+          notes: "青草場地時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
+        },
+        encoded: true, desc: "當場地為青草場地時，招式計量槽會累積得較快。"
+      }),
+      tile(1010141031, 2, 1, 7, 84, {
+        name: "這是我的一點謝意！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11014,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11014, do: [{ op: "restoreUse", moveId: 11014, n: 1, chance: 0.3 }] }],
+          notes: "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1010141032, 1, 2, 10, 120, {
+        name: "依對手特攻降幅拍組招式威力↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16012801,
+          power: [{ scope: "sync", stat: "spa", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1010141033, 3, 1, 10, 120, {
+        name: "傷藥：ＨＰ回復招式回復量增加１", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1010141034, 2, 2, 8, 96, {
+        name: "傷藥：我方中招後解除異常狀態９", moveLevel: 3, kind: "passive", moveId: 19000,
+        effect: {
+          id: 17030909,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 465,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterTrainer", moveId: 19000,
+              do: [{ op: "cure", who: "allyTarget", kinds: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"] }]
             }
           ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "傷藥成功時解除受到回復的我方拍組的異常狀態；道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010141014,
-        "name": "效果絕佳時威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "x": 1, "y": 4, "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010403,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "superEffective"
-            }
-          ]
+        encoded: true,
+        desc: "以我方拍組為對象的招式（不含場地效果）成功時，會解除受到該招式效果影響的我方拍組的異常狀態。"
+      }),
+      tile(1010141035, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1010141036, -2, -1, 5, 60, {
+        name: "命中率下降無效", kind: "passive", effect: { id: 18020601, statImmune: ["acc"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "命中率不會降低。"
+      }),
+      tile(1010141037, -1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1010141038, -3, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1010141039, -2, -2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1010141040, -3, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1010141041, -1, -3, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1010141042, -2, -3, 7, 84, {
+        name: "甜甜香氣：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 230,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 230, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1010141015,
-        "name": "種子閃光：下降機率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "x": 3, "y": 3, "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 465,
-        "effect": {
-          "id": 22010301,
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高種子閃光本身的追加效果：種子閃光的特防−2 40% → 80%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1010141043, -3, -3, 8, 96, {
+        name: "寶可夢出招後特攻↑２", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18042902,
+          triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "spa", n: 1, chance: 0.3 }] }],
+          notes: "「在寶可夢使出招式時」：甜甜香氣和種子閃光都會觸發，傷藥（道具招式）不算；30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1010141016,
-        "name": "種子閃光：攻擊時特防下降９",
-        "energy": 9,
-        "orbs": 108,
-        "x": 2, "y": 4, "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 465,
-        "effect": {
-          "id": 18046409,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 465,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 沒有機率字樣，編成 100%。"
+        encoded: true, desc: "在寶可夢使出招式時，有３０％的機率會提高自己的特攻１階段。"
+      }),
+      tile(1010141044, -1, -4, 10, 120, {
+        name: "依對手閃避率降幅拍組招式威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16013601,
+          power: [{ scope: "sync", stat: "eva", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1], target: "enemy" }],
+          notes: "依官方效果資料（PassiveSkillElement 16013601），對手閃避率 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1010141017,
-        "name": "種子閃光：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": -2, "y": 1, "z": 1,
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1010141018,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": -3, "y": 1, "z": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "對手的閃避率降低得越多，自己的拍組招式的威力就提高得越多。"
+      }),
+      tile(1010141045, -2, -4, 10, 120, {
+        name: "甜甜香氣：寶可夢出招後下次不消耗計量槽９", moveLevel: 3, kind: "passive", moveId: 230,
+        effect: {
+          id: 17044109, triggers: [{ on: "afterMove", moveId: 230, do: [{ op: "freeNext", who: "self" }] }],
+          notes: "「在寶可夢使出招式時」綁在這招，等級 9 沒有機率字樣，編成 100%。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1010141019,
-        "name": "種子閃光：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": -2, "y": 0, "z": 2,
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1010141020,
-        "name": "種子閃光：威力+2",
-        "energy": 3,
-        "orbs": 36,
-        "x": -3, "y": 0, "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 465,
-        "value": 2
-      },
-      {
-        "cell": 1010141021,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": -1, "z": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010141022,
-        "name": "青草場地時攻擊招式威力↓２",
-        "energy": 9,
-        "orbs": 108,
-        "x": -2, "y": -1, "z": 3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13021402,
-          "notes": "當場地為青草場地時減輕受到招式攻擊時的傷害：只影響我方受到的傷害，引擎不計我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "當場地為青草場地時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1010141023,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "x": -3, "y": -1, "z": 4,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1010141024,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "energy": 10,
-        "orbs": 120,
-        "x": -1, "y": -2, "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1010141025,
-        "name": "傷藥：招式後招式次數回復３",
-        "energy": 7,
-        "orbs": 84,
-        "x": -2, "y": -2, "z": 4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010141026,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": -1, "z": -1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010141027,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": 3, "y": -2, "z": -1,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1010141028,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": -2, "z": 0,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010141029,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": -2, "z": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1010141030,
-        "name": "青草場地時招式計量槽加速２",
-        "energy": 9,
-        "orbs": 108,
-        "x": 3, "y": -3, "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12011602,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "terrain",
-                "type": "grass"
-              }
-            }
-          ],
-          "notes": "青草場地時計量槽累積 ×[1＋2×25%÷拍組數]（引擎的 gaugeAccel 公式）。"
-        },
-        "encoded": true,
-        "desc": "當場地為青草場地時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1010141031,
-        "name": "這是我的一點謝意！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": -3, "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11014,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11014,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11014,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1010141032,
-        "name": "依對手特攻降幅拍組招式威力↑",
-        "energy": 10,
-        "orbs": 120,
-        "x": 1, "y": -3, "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16012801,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "spa",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16012801），對手特攻 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的特攻降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1010141033,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "energy": 10,
-        "orbs": 120,
-        "x": 3, "y": -4, "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1010141034,
-        "name": "傷藥：我方中招後解除異常狀態９",
-        "energy": 8,
-        "orbs": 96,
-        "x": 2, "y": -4, "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 17030909,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "cure",
-                  "who": "allyTarget",
-                  "kinds": [
-                    "paralysis",
-                    "poison",
-                    "toxic",
-                    "burn",
-                    "sleep",
-                    "freeze"
-                  ]
-                }
-              ]
-            }
-          ],
-          "notes": "傷藥成功時解除受到回復的我方拍組的異常狀態；道具招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "以我方拍組為對象的招式（不含場地效果）成功時，會解除受到該招式效果影響的我方拍組的異常狀態。"
-      },
-      {
-        "cell": 1010141035,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": 2, "z": -1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1010141036,
-        "name": "命中率下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": -2, "y": 3, "z": -1,
-        "kind": "passive",
-        "effect": {
-          "id": 18020601,
-          "statImmune": [
-            "acc"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "命中率不會降低。"
-      },
-      {
-        "cell": 1010141037,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": 3, "z": -2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1010141038,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -3, "y": 4, "z": -1,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1010141039,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": 4, "z": -2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1010141040,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -3, "y": 5, "z": -2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1010141041,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "x": -1, "y": 4, "z": -3,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1010141042,
-        "name": "甜甜香氣：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": -2, "y": 5, "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 230,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 230,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1010141043,
-        "name": "寶可夢出招後特攻↑２",
-        "energy": 8,
-        "orbs": 96,
-        "x": -3, "y": 6, "z": -3,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18042902,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "「在寶可夢使出招式時」：甜甜香氣和種子閃光都會觸發，傷藥（道具招式）不算；30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有３０％的機率會提高自己的特攻１階段。"
-      },
-      {
-        "cell": 1010141044,
-        "name": "依對手閃避率降幅拍組招式威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "x": -1, "y": 5, "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16013601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "eva",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1],
-              "target": "enemy"
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16013601），對手閃避率 −1～−6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "對手的閃避率降低得越多，自己的拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1010141045,
-        "name": "甜甜香氣：寶可夢出招後下次不消耗計量槽９",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": 6, "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 230,
-        "effect": {
-          "id": 17044109,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 230,
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ],
-          "notes": "「在寶可夢使出招式時」綁在這招，等級 9 沒有機率字樣，編成 100%。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1010141046,
-        "name": "依鳴驚人的感謝之草之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": 3, "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 91100,
-        "value": 25
-      },
-      {
-        "cell": 1010141047,
-        "name": "依鳴驚人的感謝之草之光線：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": -3, "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 91100,
-        "value": 25
-      }
+        encoded: true, desc: "在寶可夢使出招式時，會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1010141046, 0, -3, 5, 60, { name: "依鳴驚人的感謝之草之光線：威力+25", moveLevel: 3, kind: "power", moveId: 91100, value: 25 }),
+      tile(1010141047, 0, 3, 5, 60, { name: "依鳴驚人的感謝之草之光線：威力+25", moveLevel: 3, kind: "power", moveId: 91100, value: 25 })
     ],
     "luckyExclusive": [
       {

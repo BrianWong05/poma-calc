@@ -1,5 +1,6 @@
 /* 阿爾套裝小銀＆鳳王 — 來源：brybry 遊戲資料表（trainerId 10133910000，初登場 v2.58.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10133910000",
     "releaseDate": "2025-07-15",
@@ -379,888 +380,147 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1800102850,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102851,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102852,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102853,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102854,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102855,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102856,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 40,
-        "name": "HP+40"
-      },
-      {
-        "cell": 1800102857,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 115000,
-        "value": 50,
-        "name": "金科玉律的神招之神聖之火：威力+50"
-      },
-      {
-        "cell": 1800102858,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "上場時擊中要害率提升Ｇ３",
-        "effect": {
-          "triggers": [
+      tile(1800102850, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102851, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102852, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102853, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102854, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102855, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102856, 0, -2, 0, 5, { moveLevel: 2, kind: "stat", stat: "hp", value: 40, name: "HP+40" }),
+      tile(1800102857, 0, -3, 0, 5, { moveLevel: 3, kind: "power", moveId: 115000, value: 50, name: "金科玉律的神招之神聖之火：威力+50" }),
+      tile(1800102858, 0, -4, 0, 5, {
+        moveLevel: 4, kind: "passive", name: "上場時擊中要害率提升Ｇ３",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 3, chance: 1 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率３階段。"
+      }),
+      tile(1800102859, 0, -5, 0, 5, {
+        moveLevel: 5, kind: "passive", name: "晴天時間延長３",
+        effect: { extends: [{ field: "weather", key: "sunny", sec: 30 }] }, encoded: true,
+        desc: "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
+      }),
+      tile(1800102860, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102861, 2, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102862, 3, -2, 3, 36, { moveLevel: 1, kind: "power", moveId: 221, value: 3, name: "神聖之火：威力+3" }),
+      tile(1800102863, 2, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 221, value: 3, name: "神聖之火：威力+3" }),
+      tile(1800102864, 3, -3, 3, 36, { moveLevel: 1, kind: "power", moveId: 221, value: 3, name: "神聖之火：威力+3" }),
+      tile(1800102865, 2, -4, 3, 36, { moveLevel: 2, kind: "accuracy", moveId: 221, value: 5, name: "神聖之火：命中率+5" }),
+      tile(1800102866, 3, -4, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1800102867, 3, -5, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "依攻擊升幅威力提升",
+        effect: { power: [{ scope: "move", stat: "atk", perStage: 0.05, cap: 0.3 }] }, encoded: true,
+        desc: "自己的攻擊提高得越多，招式的威力就提高得越多。"
+      }),
+      tile(1800102868, 1, -4, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "晴天時拍組招式威力提升９",
+        effect: { power: [{ scope: "sync", value: 0.9, cond: "sunny" }] }, encoded: true,
+        desc: "當天氣為日照強烈時，會提高拍組招式的威力。"
+      }),
+      tile(1800102869, 2, -5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊灼傷中的對手時能力下降９",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 3,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率３階段。"
-      },
-      {
-        "cell": 1800102859,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 5,
-        "z": -5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "晴天時間延長３",
-        "effect": {
-          "extends": [
-            {
-              "field": "weather",
-              "key": "sunny",
-              "sec": 30
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "天氣變成日照強烈的瞬間在場上時，會延長日照強烈的狀態的持續時間。"
-      },
-      {
-        "cell": 1800102860,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102861,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102862,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 221,
-        "value": 3,
-        "name": "神聖之火：威力+3"
-      },
-      {
-        "cell": 1800102863,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 221,
-        "value": 3,
-        "name": "神聖之火：威力+3"
-      },
-      {
-        "cell": 1800102864,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 221,
-        "value": 3,
-        "name": "神聖之火：威力+3"
-      },
-      {
-        "cell": 1800102865,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "accuracy",
-        "moveId": 221,
-        "value": 5,
-        "name": "神聖之火：命中率+5"
-      },
-      {
-        "cell": 1800102866,
-        "energy": 4,
-        "orbs": 48,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1800102867,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "依攻擊升幅威力提升",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "stat": "atk",
-              "perStage": 0.05,
-              "cap": 0.3
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1800102868,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "晴天時拍組招式威力提升９",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "sunny"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1800102869,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊灼傷中的對手時能力下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "hitTargetIf": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit", hitTargetIf: { k: "targetStatusKind", kind: "burn" },
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1800102870,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 0,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102871,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102872,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102873,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6134,
-        "value": 3,
-        "name": "神聖之火・聖天：威力+3"
-      },
-      {
-        "cell": 1800102874,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6134,
-        "value": 3,
-        "name": "神聖之火・聖天：威力+3"
-      },
-      {
-        "cell": 1800102875,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 0,
-        "z": 3,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6134,
-        "value": 3,
-        "name": "神聖之火・聖天：威力+3"
-      },
-      {
-        "cell": 1800102876,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 11332,
-        "kind": "passive",
-        "name": "看誰才是又對又強大！：招式後附帶回復Ｇ",
-        "effect": {
-          "notes": "此效果尚未模擬。"
+        encoded: true,
+        desc: "當對手陷入灼傷狀態且使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率和閃避率中的一種能力１階段。"
+      }),
+      tile(1800102870, -2, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102871, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102872, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102873, -1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6134, value: 3, name: "神聖之火・聖天：威力+3" }),
+      tile(1800102874, -1, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6134, value: 3, name: "神聖之火・聖天：威力+3" }),
+      tile(1800102875, -3, 3, 3, 36, { moveLevel: 2, kind: "power", moveId: 6134, value: 3, name: "神聖之火・聖天：威力+3" }),
+      tile(1800102876, -3, 4, 7, 84, {
+        moveLevel: 2, moveId: 11332, kind: "passive", name: "看誰才是又對又強大！：招式後附帶回復Ｇ", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1800102877, -2, 4, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "首次上場時場地招式計量槽加速",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1800102878, -3, 5, 10, 120, {
+        moveLevel: 3, moveId: 11332, kind: "passive", name: "看誰才是又對又強大！：招式後下次吸引全體招式９", effect: { notes: "此效果尚未模擬。" },
+        encoded: false, desc: "招式成功時，會讓自己變成下次吸引全體招式狀態。"
+      }),
+      tile(1800102879, -2, 5, 10, 120, {
+        moveLevel: 3, moveId: 11332, kind: "passive", name: "看誰才是又對又強大！：招式後攻擊提升Ｇ４",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 11332, do: [{ op: "stat", who: "allies", stat: "atk", n: 4, chance: 1 }] }]
         },
-        "encoded": false,
-        "desc": "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1800102877,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次上場時場地招式計量槽加速",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的攻擊４階段。"
+      }),
+      tile(1800102880, 2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1800102881, 1, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1800102882, 2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1800102883, 1, 2, 3, 36, { moveLevel: 1, kind: "power", moveId: 6134, value: 3, name: "神聖之火・聖天：威力+3" }),
+      tile(1800102884, 1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6134, value: 3, name: "神聖之火・聖天：威力+3" }),
+      tile(1800102885, 3, 0, 7, 84, {
+        moveLevel: 2, moveId: 6134, kind: "passive", name: "神聖之火・聖天：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6134, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800102886, 3, 1, 9, 108, {
+        moveLevel: 2, kind: "passive", name: "晴天時招式計量槽加速２", effect: { gaugeAccel: [{ n: 2, cond: "sunny" }] },
+        encoded: true, desc: "當天氣為日照強烈時，招式計量槽會累積得較快。"
+      }),
+      tile(1800102887, 2, 2, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "晴天時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1800102888, 3, 2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "晴天時異常狀態妨害無效Ｇ",
+        effect: {
+          teamImmune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
+          immuneIf: "sunny"
+        },
+        encoded: true,
+        desc: "當天氣為日照強烈時，我方全體拍組不會陷入異常狀態、畏縮狀態、混亂狀態或束縛狀態。"
+      }),
+      tile(1800102889, 2, 3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "晴天時攻擊招式↓Ｇ２", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當天氣為日照強烈時，會減輕我方受到招式攻擊時的傷害。"
+      }),
+      tile(1800102890, -2, 0, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1800102891, -1, -1, 5, 60, { moveLevel: 1, kind: "passive", name: "特防下降無效", effect: { statImmune: ["spd"] }, encoded: true, desc: "特防不會降低。" }),
+      tile(1800102892, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1800102893, -3, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 221, value: 3, name: "神聖之火：威力+3" }),
+      tile(1800102894, -2, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 221, value: 3, name: "神聖之火：威力+3" }),
+      tile(1800102895, -3, -1, 7, 84, {
+        moveLevel: 2, moveId: 221, kind: "passive", name: "神聖之火：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 221, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1800102896, -2, -2, 10, 120, {
+        moveLevel: 2, kind: "passive", name: "首次拍組招式後物理／特殊增強Ｇ１",
+        effect: {
+          triggers: [
             {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
+              on: "afterSync", first: true,
+              do: [{ op: "upNext", n: 1, cat: "phys", who: "allies" }, { op: "upNext", n: 1, cat: "spec", who: "allies" }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "首次上場時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1800102878,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 3,
-        "moveId": 11332,
-        "kind": "passive",
-        "name": "看誰才是又對又強大！：招式後下次吸引全體招式９",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓自己變成下次吸引全體招式狀態。"
-      },
-      {
-        "cell": 1800102879,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 3,
-        "moveId": 11332,
-        "kind": "passive",
-        "name": "看誰才是又對又強大！：招式後攻擊提升Ｇ４",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11332,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 4,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的攻擊４階段。"
-      },
-      {
-        "cell": 1800102880,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1800102881,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1800102882,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1800102883,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6134,
-        "value": 3,
-        "name": "神聖之火・聖天：威力+3"
-      },
-      {
-        "cell": 1800102884,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6134,
-        "value": 3,
-        "name": "神聖之火・聖天：威力+3"
-      },
-      {
-        "cell": 1800102885,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 6134,
-        "kind": "passive",
-        "name": "神聖之火・聖天：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6134,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800102886,
-        "energy": 9,
-        "orbs": 108,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "晴天時招式計量槽加速２",
-        "effect": {
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": "sunny"
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1800102887,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "晴天時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1800102888,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "晴天時異常狀態妨害無效Ｇ",
-        "effect": {
-          "teamImmune": ["paralysis", "poison", "toxic", "burn", "sleep", "freeze", "flinch", "confusion", "trap"],
-          "immuneIf": "sunny"
-        },
-        "encoded": true,
-        "desc": "當天氣為日照強烈時，我方全體拍組不會陷入異常狀態、畏縮狀態、混亂狀態或束縛狀態。"
-      },
-      {
-        "cell": 1800102889,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "晴天時攻擊招式↓Ｇ２",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當天氣為日照強烈時，會減輕我方受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1800102890,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1800102891,
-        "energy": 5,
-        "orbs": 60,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "特防下降無效",
-        "effect": {
-          "statImmune": [
-            "spd"
-          ]
-        },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1800102892,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1800102893,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 221,
-        "value": 3,
-        "name": "神聖之火：威力+3"
-      },
-      {
-        "cell": 1800102894,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 221,
-        "value": 3,
-        "name": "神聖之火：威力+3"
-      },
-      {
-        "cell": 1800102895,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 221,
-        "kind": "passive",
-        "name": "神聖之火：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 221,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1800102896,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "首次拍組招式後物理／特殊增強Ｇ１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "allies"
-                },
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "spec",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1800102897,
-        "energy": 4,
-        "orbs": 48,
-        "x": -3,
-        "y": 5,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20,
-        "name": "HP+20"
-      },
-      {
-        "cell": 1800102898,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "首次拍組招式後計數加速１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1800102899,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 5,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "僅限一次再次挺住",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
-      },
-      {
-        "cell": 1800102900,
-        "energy": 5,
-        "orbs": 60,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 115000,
-        "value": 25,
-        "name": "金科玉律的神招之神聖之火：威力+25"
-      },
-      {
-        "cell": 1800102901,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": 1,
-        "z": 2,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 115000,
-        "value": 25,
-        "name": "金科玉律的神招之神聖之火：威力+25"
-      }
+        encoded: true,
+        desc: "首次使出拍組招式時，會分別提高我方全體拍組的下次物理招式威力增強和下次特殊招式威力增強１階段。"
+      }),
+      tile(1800102897, -3, -2, 4, 48, { moveLevel: 2, kind: "stat", stat: "hp", value: 20, name: "HP+20" }),
+      tile(1800102898, -1, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "首次拍組招式後計數加速１",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] }, encoded: true,
+        desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1800102899, -2, -3, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "僅限一次再次挺住", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "除了特定情況之外，首次以挺住的效果使ＨＰ剩下１時，會讓自己再次變成挺住狀態。"
+      }),
+      tile(1800102900, 3, -1, 5, 60, { moveLevel: 3, kind: "power", moveId: 115000, value: 25, name: "金科玉律的神招之神聖之火：威力+25" }),
+      tile(1800102901, -3, 2, 5, 60, { moveLevel: 3, kind: "power", moveId: 115000, value: 25, name: "金科玉律的神招之神聖之火：威力+25" })
     ],
     "luckyExclusive": [
       {

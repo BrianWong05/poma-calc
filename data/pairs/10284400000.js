@@ -1,5 +1,6 @@
 /* 剛石（表演服）＆月月熊 — 來源：brybry 遊戲資料表（trainerId 10284400000，2026-12-14 取得，首次推出 2024-03-14）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, name: data.name, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10284400000",
     "releaseDate": "2024-03-14",
@@ -266,763 +267,183 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1028440000,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": 0, "z": -1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028440001,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 1, "y": -1, "z": 0,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028440002,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": -1, "z": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028440003,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 0, "z": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028440004,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": -1, "y": 1, "z": 0,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1028440005,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "x": 0, "y": 1, "z": -1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1028440006,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": 1, "z": -2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028440007,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": 1, "z": -3,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028440008,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": 3, "y": 1, "z": -4,
-        "kind": "passive",
-        "effect": {
-          "id": 17010101,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1028440000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028440001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028440002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028440003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028440004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1028440005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1028440006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028440007, 2, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028440008, 3, -4, 5, 60, {
+        name: "中毒無效", kind: "passive",
+        effect: { id: 17010101, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1028440009, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028440010, 2, -4, 3, 36, { name: "突飛猛撲・朦朧：威力+4", kind: "power", moveId: 6051, value: 4 }),
+      tile(1028440011, 3, -5, 3, 36, { name: "突飛猛撲・朦朧：威力+4", kind: "power", moveId: 6051, value: 4 }),
+      tile(1028440012, 1, -4, 3, 36, { name: "突飛猛撲・朦朧：威力+4", moveLevel: 2, kind: "power", moveId: 6051, value: 4 }),
+      tile(1028440013, 2, -5, 7, 84, {
+        name: "突飛猛撲・朦朧：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 6051,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6051, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1028440009,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": 1, "y": 2, "z": -3,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028440010,
-        "name": "突飛猛撲・朦朧：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": 2, "y": 2, "z": -4,
-        "kind": "power",
-        "moveId": 6051,
-        "value": 4
-      },
-      {
-        "cell": 1028440011,
-        "name": "突飛猛撲・朦朧：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": 3, "y": 2, "z": -5,
-        "kind": "power",
-        "moveId": 6051,
-        "value": 4
-      },
-      {
-        "cell": 1028440012,
-        "name": "突飛猛撲・朦朧：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": 1, "y": 3, "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6051,
-        "value": 4
-      },
-      {
-        "cell": 1028440013,
-        "name": "突飛猛撲・朦朧：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": 2, "y": 3, "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6051,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028440014, 3, -6, 5, 60, {
+        name: "灼傷抗性９", moveLevel: 2, kind: "passive",
+        effect: { id: 17020409, notes: "灼傷抗性：只影響灼傷造成的傷害和攻擊下降，攻擊下降已經由「熾烈熱舞」無視，未編碼。" }, encoded: false,
+        desc: "減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。"
+      }),
+      tile(1028440015, 1, -5, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1028440016, 2, -6, 10, 120, { name: "攻擊+30", moveLevel: 3, kind: "stat", stat: "atk", value: 30 }),
+      tile(1028440017, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028440018, -2, 3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1028440019, -3, 4, 3, 36, { name: "硬撐：威力+4", kind: "power", moveId: 263, value: 4 }),
+      tile(1028440020, -1, 3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028440021, -2, 4, 7, 84, {
+        name: "硬撐：招式後招式計量槽增加３", kind: "passive", moveId: 263,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 263, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028440022, -3, 5, 3, 36, { name: "硬撐：威力+4", kind: "power", moveId: 263, value: 4 }),
+      tile(1028440023, -1, 4, 3, 36, { name: "硬撐：威力+4", moveLevel: 2, kind: "power", moveId: 263, value: 4 }),
+      tile(1028440024, -2, 5, 8, 96, {
+        name: "硬撐：對手中招後賦予混亂４", moveLevel: 2, kind: "passive", moveId: 263,
+        effect: {
+          id: 17040704,
+          triggers: [{ on: "afterAttackHit", moveId: 263, do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 0.5 }] }],
+          notes: "50% 機率混亂（MoveAndPassiveSkillDigit），依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
+      }),
+      tile(1028440025, -3, 6, 7, 84, {
+        name: "這就是時代的變化！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 12844,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 12844, do: [{ op: "restoreUse", moveId: 12844, n: 1, chance: 0.3 }] }],
+          notes: "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+        },
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028440026, -1, 5, 10, 120, {
+        name: "灼傷時攻擊時招式計量槽２↑９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 12022309,
+          triggers: [{ on: "afterAttackHit", if: { k: "selfStatusKind", kind: "burn" }, do: [{ op: "gauge", n: 2 }] }],
+          notes: "灼傷時使出招式攻擊成功：增加２條計量槽（階級 9 沒有機率字樣，編成 100%）。"
+        },
+        encoded: true, desc: "當自己陷入灼傷狀態且使出招式攻擊成功時，會幫自己增加２條招式計量槽。"
+      }),
+      tile(1028440027, -2, 6, 10, 120, {
+        name: "灼傷時攻擊時賦予物理增強(１)９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17069309,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6051,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit", if: { k: "selfStatusKind", kind: "burn" },
+              do: [{ op: "upNext", who: "self", cat: "phys", n: 1 }]
             }
           ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "灼傷時使出招式攻擊成功：提高自己的下次物理招式威力增強１階段（階級 9 沒有機率字樣，編成 100%）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028440014,
-        "name": "灼傷抗性９",
-        "energy": 5,
-        "orbs": 60,
-        "x": 3, "y": 3, "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17020409,
-          "notes": "灼傷抗性：只影響灼傷造成的傷害和攻擊下降，攻擊下降已經由「熾烈熱舞」無視，未編碼。"
+        encoded: true,
+        desc: "當自己陷入灼傷狀態且使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1028440028, 2, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028440029, 3, -1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1028440030, 2, 0, 3, 36, { name: "突飛猛撲・朦朧：威力+4", kind: "power", moveId: 6051, value: 4 }),
+      tile(1028440031, 1, 1, 3, 36, { name: "突飛猛撲・朦朧：威力+4", kind: "power", moveId: 6051, value: 4 }),
+      tile(1028440032, 3, 0, 9, 108, {
+        name: "首次危機時物理招式增強３", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 17060403, triggers: [{ on: "firstPinch", do: [{ op: "upNext", who: "self", cat: "phys", n: 3 }] }],
+          notes: "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
         },
-        "encoded": false,
-        "desc": "減輕灼傷狀態所造成的傷害。減低灼傷狀態所造成的攻擊下降率。"
-      },
-      {
-        "cell": 1028440015,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "x": 1, "y": 4, "z": -5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "首次陷入危機時，會提高自己的下次物理招式威力增強３階段。"
+      }),
+      tile(1028440033, 2, 1, 10, 120, {
+        name: "傷藥：ＨＰ回復招式回復量增加１", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1028440034, 1, 2, 7, 84, {
+        name: "傷藥：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 19000,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 19000, do: [{ op: "restoreUse", moveId: 19000, n: 1, chance: 0.3 }] }],
+          notes: "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028440016,
-        "name": "攻擊+30",
-        "energy": 10,
-        "orbs": 120,
-        "x": 2, "y": 4, "z": -6,
-        "moveLevel": 3,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 30
-      },
-      {
-        "cell": 1028440017,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": -1, "z": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028440018,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": -1, "z": 3,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1028440019,
-        "name": "硬撐：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": -3, "y": -1, "z": 4,
-        "kind": "power",
-        "moveId": 263,
-        "value": 4
-      },
-      {
-        "cell": 1028440020,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": -1, "y": -2, "z": 3,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028440021,
-        "name": "硬撐：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "x": -2, "y": -2, "z": 4,
-        "kind": "passive",
-        "moveId": 263,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 263,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028440035, 3, 1, 10, 120, {
+        name: "首次危機時計數加速３", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 15012103, triggers: [{ on: "firstPinch", do: [{ op: "syncCd", n: -3 }] }],
+          notes: "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028440022,
-        "name": "硬撐：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": -3, "y": -2, "z": 5,
-        "kind": "power",
-        "moveId": 263,
-        "value": 4
-      },
-      {
-        "cell": 1028440023,
-        "name": "硬撐：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": -1, "y": -3, "z": 4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 263,
-        "value": 4
-      },
-      {
-        "cell": 1028440024,
-        "name": "硬撐：對手中招後賦予混亂４",
-        "energy": 8,
-        "orbs": 96,
-        "x": -2, "y": -3, "z": 5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 263,
-        "effect": {
-          "id": 17040704,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 263,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率混亂（MoveAndPassiveSkillDigit），依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "首次陷入危機時，會讓發動拍組招式所需的行動數減少３次。"
+      }),
+      tile(1028440036, 2, 2, 9, 108, {
+        name: "首次ＨＰ減半時下次傷害防禦", moveLevel: 3, kind: "passive",
+        effect: { id: 17045001, notes: "首次 HP 剩下一半以下時變成下次傷害防禦狀態：只影響我方受傷，未模擬。" }, encoded: false,
+        desc: "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1028440037, -2, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1028440038, -3, 1, 5, 60, {
+        name: "麻痺無效", kind: "passive", effect: { id: 17010301, immune: ["paralysis"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入麻痺狀態。"
+      }),
+      tile(1028440039, -2, 0, 3, 36, { name: "硬撐：威力+4", kind: "power", moveId: 263, value: 4 }),
+      tile(1028440040, -1, -1, 3, 36, { name: "硬撐：威力+4", kind: "power", moveId: 263, value: 4 }),
+      tile(1028440041, -3, 0, 10, 120, {
+        name: "無傷上場時挺住", moveLevel: 2, kind: "passive",
+        effect: { id: 17040201, notes: "HP 全滿上場時變成挺住狀態：引擎沒有追蹤挺住狀態，未模擬。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1028440042, -2, -1, 10, 120, {
+        name: "硬撐：攻擊時防禦下降９", moveLevel: 2, kind: "passive", moveId: 263,
+        effect: {
+          id: 18040709,
+          triggers: [{ on: "afterAttackHit", moveId: 263, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }],
+          notes: "等級 9 沒有機率字樣，編成 100%。"
         },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，有５０％的機率會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1028440025,
-        "name": "這就是時代的變化！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "x": -3, "y": -3, "z": 6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12844,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12844,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 12844,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
+      }),
+      tile(1028440043, -1, -2, 10, 120, {
+        name: "危機時灼傷時攻擊時ＨＰ中回復９", moveLevel: 2, kind: "passive",
+        effect: { id: 11014609, notes: "危機且灼傷時使出招式攻擊成功會回復自己的 HP，回復量遊戲資料沒有數字；只影響 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當自己陷入危機與灼傷狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
+      }),
+      tile(1028440044, -3, -1, 10, 120, {
+        name: "異常狀態時威力提升３", moveLevel: 3, kind: "passive",
+        effect: { id: 13010303, power: [{ scope: "move", value: 0.3, cond: "selfAilment" }], notes: "等級 3 → +30%（官方效果資料 13010303）。" },
+        encoded: true, desc: "當自己陷入異常狀態時，會提高招式的威力。"
+      }),
+      tile(1028440045, -2, -2, 10, 120, {
+        name: "ＨＰ減少時拍組招式威力提升９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16016009, power: [{ scope: "sync", value: 0.9, cond: "hpReduced" }],
+          notes: "ＨＰ減少時拍組招式威力提升９ = 階級 9 × 10% = +90%（HP 非全滿時）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028440026,
-        "name": "灼傷時攻擊時招式計量槽２↑９",
-        "energy": 10,
-        "orbs": 120,
-        "x": -1, "y": -4, "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 12022309,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "selfStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "灼傷時使出招式攻擊成功：增加２條計量槽（階級 9 沒有機率字樣，編成 100%）。"
-        },
-        "encoded": true,
-        "desc": "當自己陷入灼傷狀態且使出招式攻擊成功時，會幫自己增加２條招式計量槽。"
-      },
-      {
-        "cell": 1028440027,
-        "name": "灼傷時攻擊時賦予物理增強(１)９",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": -4, "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17069309,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": {
-                "k": "selfStatusKind",
-                "kind": "burn"
-              },
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "灼傷時使出招式攻擊成功：提高自己的下次物理招式威力增強１階段（階級 9 沒有機率字樣，編成 100%）。"
-        },
-        "encoded": true,
-        "desc": "當自己陷入灼傷狀態且使出招式攻擊成功時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1028440028,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": 2, "y": -1, "z": -1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028440029,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "x": 3, "y": -2, "z": -1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1028440030,
-        "name": "突飛猛撲・朦朧：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": 2, "y": -2, "z": 0,
-        "kind": "power",
-        "moveId": 6051,
-        "value": 4
-      },
-      {
-        "cell": 1028440031,
-        "name": "突飛猛撲・朦朧：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": 1, "y": -2, "z": 1,
-        "kind": "power",
-        "moveId": 6051,
-        "value": 4
-      },
-      {
-        "cell": 1028440032,
-        "name": "首次危機時物理招式增強３",
-        "energy": 9,
-        "orbs": 108,
-        "x": 3, "y": -3, "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17060403,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "phys",
-                  "n": 3
-                }
-              ]
-            }
-          ],
-          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會提高自己的下次物理招式威力增強３階段。"
-      },
-      {
-        "cell": 1028440033,
-        "name": "傷藥：ＨＰ回復招式回復量增加１",
-        "energy": 10,
-        "orbs": 120,
-        "x": 2, "y": -3, "z": 1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1028440034,
-        "name": "傷藥：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "x": 1, "y": -3, "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 19000,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19000,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19000,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30％機率該招式的使用次數回復 1，依「有機率的追加效果」設定（預設當作沒發生）。這個招式是道具／訓練家招式，只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028440035,
-        "name": "首次危機時計數加速３",
-        "energy": 10,
-        "orbs": 120,
-        "x": 3, "y": -4, "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15012103,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -3
-                }
-              ]
-            }
-          ],
-          "notes": "「首次陷入危機時」以 firstPinch 觸發（HP 第一次降到最大值的三分之一以下）。"
-        },
-        "encoded": true,
-        "desc": "首次陷入危機時，會讓發動拍組招式所需的行動數減少３次。"
-      },
-      {
-        "cell": 1028440036,
-        "name": "首次ＨＰ減半時下次傷害防禦",
-        "energy": 9,
-        "orbs": 108,
-        "x": 2, "y": -4, "z": 2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17045001,
-          "notes": "首次 HP 剩下一半以下時變成下次傷害防禦狀態：只影響我方受傷，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1028440037,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "x": -2, "y": 1, "z": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1028440038,
-        "name": "麻痺無效",
-        "energy": 5,
-        "orbs": 60,
-        "x": -3, "y": 2, "z": 1,
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1028440039,
-        "name": "硬撐：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": -2, "y": 2, "z": 0,
-        "kind": "power",
-        "moveId": 263,
-        "value": 4
-      },
-      {
-        "cell": 1028440040,
-        "name": "硬撐：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "x": -1, "y": 2, "z": -1,
-        "kind": "power",
-        "moveId": 263,
-        "value": 4
-      },
-      {
-        "cell": 1028440041,
-        "name": "無傷上場時挺住",
-        "energy": 10,
-        "orbs": 120,
-        "x": -3, "y": 3, "z": 0,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "HP 全滿上場時變成挺住狀態：引擎沒有追蹤挺住狀態，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1028440042,
-        "name": "硬撐：攻擊時防禦下降９",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": 3, "z": -1,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 263,
-        "effect": {
-          "id": 18040709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 263,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "def",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "等級 9 沒有機率字樣，編成 100%。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的防禦１階段。"
-      },
-      {
-        "cell": 1028440043,
-        "name": "危機時灼傷時攻擊時ＨＰ中回復９",
-        "energy": 10,
-        "orbs": 120,
-        "x": -1, "y": 3, "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11014609,
-          "notes": "危機且灼傷時使出招式攻擊成功會回復自己的 HP，回復量遊戲資料沒有數字；只影響 HP，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己陷入危機與灼傷狀態且使出招式攻擊成功時，會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1028440044,
-        "name": "異常狀態時威力提升３",
-        "energy": 10,
-        "orbs": 120,
-        "x": -3, "y": 4, "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010303,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": "selfAilment"
-            }
-          ],
-          "notes": "等級 3 → +30%（官方效果資料 13010303）。"
-        },
-        "encoded": true,
-        "desc": "當自己陷入異常狀態時，會提高招式的威力。"
-      },
-      {
-        "cell": 1028440045,
-        "name": "ＨＰ減少時拍組招式威力提升９",
-        "energy": 10,
-        "orbs": 120,
-        "x": -2, "y": 4, "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16016009,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": "hpReduced"
-            }
-          ],
-          "notes": "ＨＰ減少時拍組招式威力提升９ = 階級 9 × 10% = +90%（HP 非全滿時）。"
-        },
-        "encoded": true,
-        "desc": "當自己的ＨＰ非全滿狀態時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1028440046,
-        "name": "月光下起舞之地面衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": 3, "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106500,
-        "value": 25
-      },
-      {
-        "cell": 1028440047,
-        "name": "月光下起舞之地面衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "x": 0, "y": -3, "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 106500,
-        "value": 25
-      }
+        encoded: true, desc: "當自己的ＨＰ非全滿狀態時，會提高拍組招式的威力。"
+      }),
+      tile(1028440046, 0, -3, 5, 60, { name: "月光下起舞之地面衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 106500, value: 25 }),
+      tile(1028440047, 0, 3, 5, 60, { name: "月光下起舞之地面衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 106500, value: 25 })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 阿爾套裝可爾妮＆路卡利歐 — 來源：brybry 2.75 遊戲資料表（trainerId 10012900000）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10012900000",
     "releaseDate": "2026-04-01",
@@ -406,832 +407,191 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1001290000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001290001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001290002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001290003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001290004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001290005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001290006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "HP40",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 40
-      },
-      {
-        "cell": 1001290007,
-        "x": 0, "y": 3, "z": -3,
-        "name": "全力奮戰的神招之增強拳：威力50",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 64900,
-        "value": 50
-      },
-      {
-        "cell": 1001290008,
-        "x": 0, "y": 4, "z": -4,
-        "name": "上場時擊中要害率提升Ｇ3",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18096103,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "crit",
-                  "n": 3
-                }
-              ]
-            }
-          ]
+      tile(1001290000, 1, -1, 0, 5, { name: "HP10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001290001, 1, 0, 0, 5, { name: "攻擊5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001290002, 0, 1, 0, 5, { name: "防禦5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001290003, -1, 1, 0, 5, { name: "特攻5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001290004, -1, 0, 0, 5, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290005, 0, -1, 0, 5, { name: "速度5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001290006, 0, -2, 0, 5, { name: "HP40", moveLevel: 2, kind: "stat", stat: "hp", value: 40 }),
+      tile(1001290007, 0, -3, 0, 5, { name: "全力奮戰的神招之增強拳：威力50", moveLevel: 3, kind: "power", moveId: 64900, value: 50 }),
+      tile(1001290008, 0, -4, 0, 5, {
+        name: "上場時擊中要害率提升Ｇ3", moveLevel: 4, kind: "passive",
+        effect: { id: 18096103, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 3 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的擊中要害率３階段。"
+      }),
+      tile(1001290009, 0, -5, 0, 5, {
+        name: "首次拍組招式後變成拳頭領域＆拳頭領域時擊中要害無效Ｇ", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 19067201, triggers: [{ on: "afterSync", first: true, do: [{ op: "zone", type: "fighting" }] }],
+          notes: "「拳頭領域時對手的攻擊不會擊中我方要害」不影響輸出，未模擬。ＥＸ拳頭領域存在時再設定一般拳頭領域，不會覆蓋，只會讓ＥＸ拳頭領域延長 30 秒（Bulbapedia）；引擎的 zone 效果已照這個規則處理。引擎在拍組招式傷害算完之後才觸發這格，所以先用拍組招式時，這次拍組招式本身不吃拳頭領域。"
         },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的擊中要害率３階段。"
-      },
-      {
-        "cell": 1001290009,
-        "x": 0, "y": 5, "z": -5,
-        "name": "首次拍組招式後變成拳頭領域＆拳頭領域時擊中要害無效Ｇ",
-        "energy": 0,
-        "orbs": 5,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 19067201,
-          "triggers": [
+        encoded: true,
+        desc: "首次使出拍組招式時，會將領域變成拳頭領域。（拳頭領域會提高格鬥屬性的攻擊的威力。）當領域為拳頭領域時，對手的攻擊不會擊中我方全體拍組的要害。"
+      }),
+      tile(1001290010, 1, -2, 2, 24, { name: "HP10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001290011, 2, -2, 2, 24, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290012, 3, -2, 2, 24, { name: "特攻5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001290013, 2, -3, 5, 60, { name: "沙暴無效", kind: "passive", effect: null, encoded: false, desc: "不會受到沙暴所造成的傷害。" }),
+      tile(1001290014, 3, -3, 5, 60, {
+        name: "中毒無效", kind: "passive",
+        effect: { id: null, immune: ["poison", "toxic"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入中毒狀態和劇毒狀態。"
+      }),
+      tile(1001290015, 2, -4, 7, 84, {
+        name: "等待勝負關頭！：招式後閃避率提升1", moveLevel: 2, kind: "passive", moveId: 10128,
+        effect: {
+          id: 18046801,
+          triggers: [{ on: "afterTrainer", moveId: 10128, do: [{ op: "stat", who: "self", stat: "eva", n: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高自己的閃避率１階段。"
+      }),
+      tile(1001290016, 3, -4, 7, 84, {
+        name: "拳頭領域時ＨＰ回復1", moveLevel: 2, kind: "passive", effect: null, encoded: false,
+        desc: "當領域為拳頭領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1001290017, 3, -5, 8, 96, {
+        name: "鬥陣時攻擊招式威力↓2", moveLevel: 2, kind: "passive", effect: null, encoded: false,
+        desc: "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1001290018, 1, -4, 10, 120, {
+        name: "波導彈・神氣：首次波導彈・神氣次數為０時場地變成卡洛斯鬥陣（特殊）", moveLevel: 3, kind: "passive", moveId: 6185,
+        effect: {
+          id: null,
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "fighting"
-                }
-              ]
+              on: "firstDepleteMove", moveId: 6185,
+              do: [{ op: "circle", key: "kalos_spec", name: "卡洛斯鬥陣（特殊）", cat: "spec", tag: "卡洛斯" }]
             }
           ],
-          "notes": "「拳頭領域時對手的攻擊不會擊中我方要害」不影響輸出，未模擬。ＥＸ拳頭領域存在時再設定一般拳頭領域，不會覆蓋，只會讓ＥＸ拳頭領域延長 30 秒（Bulbapedia）；引擎的 zone 效果已照這個規則處理。引擎在拍組招式傷害算完之後才觸發這格，所以先用拍組招式時，這次拍組招式本身不吃拳頭領域。"
+          notes: "波導彈・神氣的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（特殊）。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將領域變成拳頭領域。（拳頭領域會提高格鬥屬性的攻擊的威力。）當領域為拳頭領域時，對手的攻擊不會擊中我方全體拍組的要害。"
-      },
-      {
-        "cell": 1001290010,
-        "x": 1, "y": 1, "z": -2,
-        "name": "HP10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001290011,
-        "x": 2, "y": 0, "z": -2,
-        "name": "特防5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001290012,
-        "x": 3, "y": -1, "z": -2,
-        "name": "特攻5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1001290013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "沙暴無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "不會受到沙暴所造成的傷害。"
-      },
-      {
-        "cell": 1001290014,
-        "x": 3, "y": 0, "z": -3,
-        "name": "中毒無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "immune": [
-            "poison",
-            "toxic"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true,
+        desc: "當「波導彈・神氣」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（特殊）。"
+      }),
+      tile(1001290019, 2, -5, 10, 120, {
+        name: "卡洛斯鬥陣（特殊）時間延長3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19067403, extends: [{ field: "circle", key: "kalos_spec", sec: 30 }],
+          notes: "等級 3 → 延長 30 秒，和超級進化的繼承者的延長相加（推測會疊加）。"
         },
-        "encoded": true,
-        "desc": "不會陷入中毒狀態和劇毒狀態。"
-      },
-      {
-        "cell": 1001290015,
-        "x": 2, "y": 2, "z": -4,
-        "name": "等待勝負關頭！：招式後閃避率提升1",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10128,
-        "effect": {
-          "id": 18046801,
-          "triggers": [
+        encoded: true,
+        desc: "我方場地變成卡洛斯鬥陣（特殊）的瞬間在場上時，會延長卡洛斯鬥陣（特殊）的持續時間。"
+      }),
+      tile(1001290020, -2, 2, 2, 24, { name: "HP10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001290021, -1, 2, 2, 24, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290022, -2, 3, 3, 36, { name: "碎岩・天破：威力2", kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290023, -1, 3, 3, 36, { name: "碎岩・天破：威力2", kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290024, -1, 4, 3, 36, { name: "碎岩・天破：威力2", kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290025, -3, 3, 3, 36, { name: "碎岩・天破：威力2", moveLevel: 2, kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290026, -3, 4, 7, 84, {
+        name: "碎岩・天破：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6186,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6186, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001290027, -2, 4, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: null, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1001290028, -3, 5, 10, 120, {
+        name: "攻擊時攻擊２↑Ｇ9", moveLevel: 3, kind: "passive",
+        effect: { id: 18128409, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "atk", n: 2 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的攻擊２階段。"
+      }),
+      tile(1001290029, -2, 5, 10, 120, {
+        name: "攻擊時攻擊下降9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18048309,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }] }],
+          notes: "對手的攻擊不影響我方輸出。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊１階段。"
+      }),
+      tile(1001290030, 2, 0, 2, 24, { name: "速度5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001290031, 1, 1, 2, 24, { name: "防禦5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001290032, 2, 1, 3, 36, { name: "波導彈・神氣：威力2", kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290033, 1, 2, 3, 36, { name: "波導彈・神氣：威力2", kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290034, 1, 3, 3, 36, { name: "波導彈・神氣：威力2", kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290035, 3, 0, 3, 36, { name: "波導彈・神氣：威力2", moveLevel: 2, kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290036, 3, 1, 7, 84, {
+        name: "波導彈・神氣：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6185,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 6185, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001290037, 2, 2, 9, 108, {
+        name: "拳頭領域時招式計量槽加速2", moveLevel: 2, kind: "passive",
+        effect: { id: null, gaugeAccel: [{ n: 2, cond: { k: "zone", type: "fighting" } }], notes: "拳頭領域時計量槽累積 ×[1＋2×25%÷拍組數]。" },
+        encoded: true, desc: "當領域為拳頭領域時，招式計量槽會累積得較快。"
+      }),
+      tile(1001290038, 3, 2, 10, 120, {
+        name: "攻擊時特攻２↑Ｇ9", moveLevel: 3, kind: "passive",
+        effect: { id: 18128509, triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "allies", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會提高我方全體拍組的特攻２階段。"
+      }),
+      tile(1001290039, 2, 3, 10, 120, {
+        name: "攻擊時特攻下降9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18105909,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }] }],
+          notes: "對手的特攻不影響我方輸出。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
+      }),
+      tile(1001290040, -2, 0, 3, 36, { name: "吸取拳：威力4", kind: "power", moveId: 409, value: 4 }),
+      tile(1001290041, -1, -1, 2, 24, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290042, -3, 1, 2, 24, { name: "攻擊5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001290043, -3, 0, 3, 36, { name: "吸取拳：威力4", kind: "power", moveId: 409, value: 4 }),
+      tile(1001290044, -2, -1, 3, 36, { name: "吸取拳：威力4", kind: "power", moveId: 409, value: 4 }),
+      tile(1001290045, -3, -1, 3, 36, { name: "吸取拳：威力4", moveLevel: 2, kind: "power", moveId: 409, value: 4 }),
+      tile(1001290046, -2, -2, 7, 84, {
+        name: "吸取拳：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 409,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 409, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1001290047, -3, -2, 7, 84, {
+        name: "上場時速度提升Ｇ2", moveLevel: 2, kind: "passive",
+        effect: { id: 18090302, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "spe", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的速度２階段。"
+      }),
+      tile(1001290048, -1, -3, 10, 120, {
+        name: "碎岩・天破：首次碎岩・天破次數為０時場地變成卡洛斯鬥陣（物理）", moveLevel: 3, kind: "passive", moveId: 6186,
+        effect: {
+          id: null,
+          triggers: [
             {
-              "on": "afterTrainer",
-              "moveId": 10128,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1001290016,
-        "x": 3, "y": 1, "z": -4,
-        "name": "拳頭領域時ＨＰ回復1",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "當領域為拳頭領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1001290017,
-        "x": 3, "y": 2, "z": -5,
-        "name": "鬥陣時攻擊招式威力↓2",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "當我方場地為任一鬥陣時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1001290018,
-        "x": 1, "y": 3, "z": -4,
-        "name": "波導彈・神氣：首次波導彈・神氣次數為０時場地變成卡洛斯鬥陣（特殊）",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 6185,
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 6185,
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "kalos_spec",
-                  "name": "卡洛斯鬥陣（特殊）",
-                  "cat": "spec",
-                  "tag": "卡洛斯"
-                }
-              ]
+              on: "firstDepleteMove", moveId: 6186,
+              do: [{ op: "circle", key: "kalos_phys", name: "卡洛斯鬥陣（物理）", cat: "phys", tag: "卡洛斯" }]
             }
           ],
-          "notes": "波導彈・神氣的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（特殊）。"
+          notes: "碎岩・天破的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（物理）。"
         },
-        "encoded": true,
-        "desc": "當「波導彈・神氣」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（特殊）。"
-      },
-      {
-        "cell": 1001290019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "卡洛斯鬥陣（特殊）時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19067403,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "kalos_spec",
-              "sec": 30
-            }
-          ],
-          "notes": "等級 3 → 延長 30 秒，和超級進化的繼承者的延長相加（推測會疊加）。"
+        encoded: true,
+        desc: "當「碎岩・天破」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（物理）。"
+      }),
+      tile(1001290049, -2, -3, 10, 120, {
+        name: "卡洛斯鬥陣（物理）時間延長3", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 19067603, extends: [{ field: "circle", key: "kalos_phys", sec: 30 }],
+          notes: "等級 3 → 延長 30 秒，和超級進化的繼承者的延長相加（推測會疊加）。"
         },
-        "encoded": true,
-        "desc": "我方場地變成卡洛斯鬥陣（特殊）的瞬間在場上時，會延長卡洛斯鬥陣（特殊）的持續時間。"
-      },
-      {
-        "cell": 1001290020,
-        "x": -2, "y": 0, "z": 2,
-        "name": "HP10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1001290021,
-        "x": -1, "y": -1, "z": 2,
-        "name": "特防5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001290022,
-        "x": -2, "y": -1, "z": 3,
-        "name": "碎岩・天破：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6186,
-        "value": 2
-      },
-      {
-        "cell": 1001290023,
-        "x": -1, "y": -2, "z": 3,
-        "name": "碎岩・天破：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6186,
-        "value": 2
-      },
-      {
-        "cell": 1001290024,
-        "x": -1, "y": -3, "z": 4,
-        "name": "碎岩・天破：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6186,
-        "value": 2
-      },
-      {
-        "cell": 1001290025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "碎岩・天破：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6186,
-        "value": 2
-      },
-      {
-        "cell": 1001290026,
-        "x": -3, "y": -1, "z": 4,
-        "name": "碎岩・天破：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6186,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6186,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001290027,
-        "x": -2, "y": -2, "z": 4,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1001290028,
-        "x": -3, "y": -2, "z": 5,
-        "name": "攻擊時攻擊２↑Ｇ9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18128409,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的攻擊２階段。"
-      },
-      {
-        "cell": 1001290029,
-        "x": -2, "y": -3, "z": 5,
-        "name": "攻擊時攻擊下降9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18048309,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "對手的攻擊不影響我方輸出。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1001290030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "速度5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1001290031,
-        "x": 1, "y": -2, "z": 1,
-        "name": "防禦5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1001290032,
-        "x": 2, "y": -3, "z": 1,
-        "name": "波導彈・神氣：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6185,
-        "value": 2
-      },
-      {
-        "cell": 1001290033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "波導彈・神氣：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6185,
-        "value": 2
-      },
-      {
-        "cell": 1001290034,
-        "x": 1, "y": -4, "z": 3,
-        "name": "波導彈・神氣：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6185,
-        "value": 2
-      },
-      {
-        "cell": 1001290035,
-        "x": 3, "y": -3, "z": 0,
-        "name": "波導彈・神氣：威力2",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6185,
-        "value": 2
-      },
-      {
-        "cell": 1001290036,
-        "x": 3, "y": -4, "z": 1,
-        "name": "波導彈・神氣：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 6185,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6185,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001290037,
-        "x": 2, "y": -4, "z": 2,
-        "name": "拳頭領域時招式計量槽加速2",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": null,
-          "gaugeAccel": [
-            {
-              "n": 2,
-              "cond": {
-                "k": "zone",
-                "type": "fighting"
-              }
-            }
-          ],
-          "notes": "拳頭領域時計量槽累積 ×[1＋2×25%÷拍組數]。"
-        },
-        "encoded": true,
-        "desc": "當領域為拳頭領域時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1001290038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "攻擊時特攻２↑Ｇ9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18128509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會提高我方全體拍組的特攻２階段。"
-      },
-      {
-        "cell": 1001290039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "攻擊時特攻下降9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18105909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "對手的特攻不影響我方輸出。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1001290040,
-        "x": -2, "y": 2, "z": 0,
-        "name": "吸取拳：威力4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 409,
-        "value": 4
-      },
-      {
-        "cell": 1001290041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特防5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1001290042,
-        "x": -3, "y": 2, "z": 1,
-        "name": "攻擊5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1001290043,
-        "x": -3, "y": 3, "z": 0,
-        "name": "吸取拳：威力4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 409,
-        "value": 4
-      },
-      {
-        "cell": 1001290044,
-        "x": -2, "y": 3, "z": -1,
-        "name": "吸取拳：威力4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 409,
-        "value": 4
-      },
-      {
-        "cell": 1001290045,
-        "x": -3, "y": 4, "z": -1,
-        "name": "吸取拳：威力4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 409,
-        "value": 4
-      },
-      {
-        "cell": 1001290046,
-        "x": -2, "y": 4, "z": -2,
-        "name": "吸取拳：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 409,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 409,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → ４０％ 機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依進階設定「有機率的追加效果」決定當作沒發生（預設）或發生。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1001290047,
-        "x": -3, "y": 5, "z": -2,
-        "name": "上場時速度提升Ｇ2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18090302,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spe",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的速度２階段。"
-      },
-      {
-        "cell": 1001290048,
-        "x": -1, "y": 4, "z": -3,
-        "name": "碎岩・天破：首次碎岩・天破次數為０時場地變成卡洛斯鬥陣（物理）",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 6186,
-        "effect": {
-          "id": null,
-          "triggers": [
-            {
-              "on": "firstDepleteMove",
-              "moveId": 6186,
-              "do": [
-                {
-                  "op": "circle",
-                  "key": "kalos_phys",
-                  "name": "卡洛斯鬥陣（物理）",
-                  "cat": "phys",
-                  "tag": "卡洛斯"
-                }
-              ]
-            }
-          ],
-          "notes": "碎岩・天破的次數首次用完（第 3 次）時重新設定卡洛斯鬥陣（物理）。"
-        },
-        "encoded": true,
-        "desc": "當「碎岩・天破」的使用次數首次變成０時，會讓我方場地變成卡洛斯鬥陣（物理）。"
-      },
-      {
-        "cell": 1001290049,
-        "x": -2, "y": 5, "z": -3,
-        "name": "卡洛斯鬥陣（物理）時間延長3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 19067603,
-          "extends": [
-            {
-              "field": "circle",
-              "key": "kalos_phys",
-              "sec": 30
-            }
-          ],
-          "notes": "等級 3 → 延長 30 秒，和超級進化的繼承者的延長相加（推測會疊加）。"
-        },
-        "encoded": true,
-        "desc": "我方場地變成卡洛斯鬥陣（物理）的瞬間在場上時，會延長卡洛斯鬥陣（物理）的持續時間。"
-      },
-      {
-        "cell": 1001290050,
-        "x": 3, "y": -2, "z": -1,
-        "name": "全力奮戰的神招之增強拳：威力25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 64900,
-        "value": 25
-      },
-      {
-        "cell": 1001290051,
-        "x": -3, "y": 1, "z": 2,
-        "name": "全力奮戰的神招之增強拳：威力25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 64900,
-        "value": 25
-      }
+        encoded: true,
+        desc: "我方場地變成卡洛斯鬥陣（物理）的瞬間在場上時，會延長卡洛斯鬥陣（物理）的持續時間。"
+      }),
+      tile(1001290050, 3, -1, 5, 60, { name: "全力奮戰的神招之增強拳：威力25", moveLevel: 3, kind: "power", moveId: 64900, value: 25 }),
+      tile(1001290051, -3, 2, 5, 60, { name: "全力奮戰的神招之增強拳：威力25", moveLevel: 3, kind: "power", moveId: 64900, value: 25 })
     ],
     "luckyExclusive": [
       {

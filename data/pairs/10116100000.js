@@ -1,5 +1,6 @@
 /* 美極套裝小光＆克雷色利亞 — 來源：brybry 遊戲資料表（trainerId 10116100000，2026-12-14 取得，首次推出 2022-02-14）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10116100000",
     "releaseDate": "2022-02-14",
@@ -329,891 +330,215 @@
       "notes": "PassiveSkillChild：17077101 首次上場時下次傷害防禦、17077209 訓練家出招後賦予物理／特殊增強(１)Ｇ９（afterTrainer，訓練家招式 做個快樂的夢！）、17077309 ＨＰ減半時賦予至多一次物理／特殊增強(２)Ｇ９（以首次 HP 降到 50% 以下 firstHalfHp 觸發一次表示）。"
     },
     "grid": [
-      {
-        "cell": 1011610000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011610001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011610002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011610003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011610004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011610005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011610006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011610007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011610008,
-        "x": 1, "y": 2, "z": -3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011610009,
-        "x": 3, "y": 1, "z": -4,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011610010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1011610011,
-        "x": 1, "y": 3, "z": -4,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1011610012,
-        "x": 3, "y": 2, "z": -5,
-        "name": "念力：妨害機率提升２",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 93,
-        "effect": {
-          "id": 22010202,
-          "moveId": 93,
-          "statusChanceMultiplier": 3,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升２：依官方效果資料 22010202，成功率變成 3 倍（念力的混亂 10% 變 30%）。"
+      tile(1011610000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011610001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011610002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011610003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011610004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011610005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011610006, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011610007, 2, -3, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011610008, 1, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011610009, 3, -4, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011610010, 2, -4, 3, 36, { name: "念力：威力+4", kind: "power", moveId: 93, value: 4 }),
+      tile(1011610011, 1, -4, 3, 36, { name: "念力：威力+4", moveLevel: 2, kind: "power", moveId: 93, value: 4 }),
+      tile(1011610012, 3, -5, 7, 84, {
+        name: "念力：妨害機率提升２", kind: "passive", moveId: 93,
+        effect: {
+          id: 22010202, moveId: 93, statusChanceMultiplier: 3, statusFamily: "interference",
+          notes: "妨害機率提升２：依官方效果資料 22010202，成功率變成 3 倍（念力的混亂 10% 變 30%）。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1011610013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "月光：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 236,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 236,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1011610013, 2, -5, 7, 84, {
+        name: "月光：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 236,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 236, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011610014,
-        "x": 1, "y": 4, "z": -5,
-        "name": "月光：ＨＰ回復招式回復量增加１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 236,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011610014, 1, -5, 10, 120, {
+        name: "月光：ＨＰ回復招式回復量增加１", moveLevel: 3, kind: "passive", moveId: 236,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1011610015, 3, -6, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1011610016, 2, -6, 10, 120, {
+        name: "月光：回復招式後場地招式計量槽加速", moveLevel: 3, kind: "passive", moveId: 236,
+        effect: {
+          id: 19021701,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 236, do: [{ op: "gaugeAccelField" }] }],
+          notes: "綁在月光（本組唯一會回復自己 HP 的寶可夢招式）上，編成月光使用後我方場地變成招式計量槽加速狀態。"
         },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1011610015,
-        "x": 3, "y": 3, "z": -6,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1011610016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "月光：回復招式後場地招式計量槽加速",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 236,
-        "effect": {
-          "id": 19021701,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 236,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ],
-          "notes": "綁在月光（本組唯一會回復自己 HP 的寶可夢招式）上，編成月光使用後我方場地變成招式計量槽加速狀態。"
+        encoded: true, desc: "當使出有回復效果的招式時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1011610017, -2, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1011610018, -3, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1011610019, -1, 2, 3, 36, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1011610020, -2, 3, 3, 36, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1011610021, -3, 4, 7, 84, {
+        name: "做個快樂的夢！：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 11161,
+        effect: {
+          id: 12020103, triggers: [{ on: "afterTrainer", moveId: 11161, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當使出有回復效果的招式時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1011610017,
-        "x": -2, "y": 0, "z": 2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1011610018,
-        "x": -3, "y": 0, "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1011610019,
-        "x": -1, "y": -1, "z": 2,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1011610020,
-        "x": -2, "y": -1, "z": 3,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1011610021,
-        "x": -3, "y": -1, "z": 4,
-        "name": "做個快樂的夢！：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11161,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11161,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011610022, -1, 3, 3, 36, { name: "月亮之力：威力+3", moveLevel: 2, kind: "power", moveId: 585, value: 3 }),
+      tile(1011610023, -2, 4, 7, 84, {
+        name: "做個快樂的夢！：招式後招式次數回復２", moveLevel: 2, kind: "passive", moveId: 11161,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11161, do: [{ op: "restoreUse", moveId: 11161, n: 1, chance: 0.3 }] }],
+          notes: "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011610022,
-        "x": -1, "y": -2, "z": 3,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1011610023,
-        "x": -2, "y": -2, "z": 4,
-        "name": "做個快樂的夢！：招式後招式次數回復２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11161,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11161,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11161,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30％機率回復該招式的使用次數 1，依「有機率的追加效果」設定（預設當作沒發生）。訓練家／道具招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1011610024, -3, 5, 10, 120, {
+        name: "做個快樂的夢！：招式後特攻提升Ｇ１", moveLevel: 3, kind: "passive", moveId: 11161,
+        effect: {
+          id: 18048601,
+          triggers: [{ on: "afterTrainer", moveId: 11161, do: [{ op: "stat", who: "allies", stat: "spa", n: 1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011610024,
-        "x": -3, "y": -2, "z": 5,
-        "name": "做個快樂的夢！：招式後特攻提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11161,
-        "effect": {
-          "id": 18048601,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11161,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的特攻１階段。"
+      }),
+      tile(1011610025, -1, 4, 12, 144, {
+        name: "首次ＨＰ減半時下次傷害防禦", moveLevel: 3, kind: "passive",
+        effect: { id: 17045001, notes: "下次傷害防禦狀態只影響我方受到的傷害，未編碼。" }, encoded: false,
+        desc: "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1011610026, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011610027, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011610028, 1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011610029, 3, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1011610030, 2, 2, 3, 36, { name: "月亮之力：威力+3", kind: "power", moveId: 585, value: 3 }),
+      tile(1011610031, 1, 3, 3, 36, { name: "月亮之力：威力+3", moveLevel: 2, kind: "power", moveId: 585, value: 3 }),
+      tile(1011610032, 3, 2, 7, 84, {
+        name: "月亮之力：招式後招式計量槽增加３", kind: "passive", moveId: 585,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 585, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的特攻１階段。"
-      },
-      {
-        "cell": 1011610025,
-        "x": -1, "y": -3, "z": 4,
-        "name": "首次ＨＰ減半時下次傷害防禦",
-        "energy": 12,
-        "orbs": 144,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17045001,
-          "notes": "下次傷害防禦狀態只影響我方受到的傷害，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011610033, 2, 3, 7, 84, {
+        name: "月亮之力：下降機率提升１", moveLevel: 2, kind: "passive", moveId: 585,
+        effect: {
+          id: 22010301, statDropChanceMultiplier: 2,
+          notes: "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高月亮之力本身的追加效果：月亮之力的特攻−1 30% → 60%。依「有機率的追加效果」設定。"
         },
-        "encoded": false,
-        "desc": "在自己的ＨＰ首次剩下一半以下時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1011610026,
-        "x": 1, "y": -2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011610027,
-        "x": 2, "y": -3, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011610028,
-        "x": 1, "y": -3, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011610029,
-        "x": 3, "y": -4, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1011610030,
-        "x": 2, "y": -4, "z": 2,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1011610031,
-        "x": 1, "y": -4, "z": 3,
-        "name": "月亮之力：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 585,
-        "value": 3
-      },
-      {
-        "cell": 1011610032,
-        "x": 3, "y": -5, "z": 2,
-        "name": "月亮之力：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 585,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 585,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1011610034, 1, 4, 10, 120, {
+        name: "ＨＰ減半時下次不消耗計量槽至多一次Ｇ９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17047709, triggers: [{ on: "firstHalfHp", do: [{ op: "freeNext", who: "allies" }] }],
+          notes: "「ＨＰ剩下一半以下時…此效果在對戰中僅會發揮１次」以首次 HP 降到 50% 以下（firstHalfHp，包含計算機設定的開場 HP）觸發一次表示。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011610033,
-        "x": 2, "y": -5, "z": 3,
-        "name": "月亮之力：下降機率提升１",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 585,
-        "effect": {
-          "id": 22010301,
-          "statDropChanceMultiplier": 2,
-          "notes": "下降機率提升１：依官方效果資料 22010301，成功率變成 2 倍。只提高月亮之力本身的追加效果：月亮之力的特攻−1 30% → 60%。依「有機率的追加效果」設定。"
+        encoded: true,
+        desc: "在自己的ＨＰ剩下一半以下時，會讓我方全體拍組變成下次計量槽消耗０狀態。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1011610035, 3, 3, 10, 120, {
+        name: "ＨＰ減半時計數加速至多一次９", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 15011909, triggers: [{ on: "firstHalfHp", do: [{ op: "syncCd", n: -1 }] }],
+          notes: "「ＨＰ剩下一半以下時…此效果在對戰中僅會發揮１次」以首次 HP 降到 50% 以下（firstHalfHp，包含計算機設定的開場 HP）觸發一次表示。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可降低對手能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1011610034,
-        "x": 1, "y": -5, "z": 4,
-        "name": "ＨＰ減半時下次不消耗計量槽至多一次Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17047709,
-          "triggers": [
-            {
-              "on": "firstHalfHp",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ],
-          "notes": "「ＨＰ剩下一半以下時…此效果在對戰中僅會發揮１次」以首次 HP 降到 50% 以下（firstHalfHp，包含計算機設定的開場 HP）觸發一次表示。"
+        encoded: true,
+        desc: "在自己的ＨＰ剩下一半以下時，會讓發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1011610036, 2, 4, 10, 120, {
+        name: "ＨＰ減半時計數加速至多一次９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 15011909, triggers: [{ on: "firstHalfHp", do: [{ op: "syncCd", n: -1 }] }],
+          notes: "「ＨＰ剩下一半以下時…此效果在對戰中僅會發揮１次」以首次 HP 降到 50% 以下（firstHalfHp，包含計算機設定的開場 HP）觸發一次表示。"
         },
-        "encoded": true,
-        "desc": "在自己的ＨＰ剩下一半以下時，會讓我方全體拍組變成下次計量槽消耗０狀態。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1011610035,
-        "x": 3, "y": -6, "z": 3,
-        "name": "ＨＰ減半時計數加速至多一次９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 15011909,
-          "triggers": [
-            {
-              "on": "firstHalfHp",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「ＨＰ剩下一半以下時…此效果在對戰中僅會發揮１次」以首次 HP 降到 50% 以下（firstHalfHp，包含計算機設定的開場 HP）觸發一次表示。"
+        encoded: true,
+        desc: "在自己的ＨＰ剩下一半以下時，會讓發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
+      }),
+      tile(1011610037, -2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1011610038, -1, -1, 3, 36, { name: "念力：威力+4", kind: "power", moveId: 93, value: 4 }),
+      tile(1011610039, -3, 0, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1011610040, -2, -1, 3, 36, { name: "念力：威力+4", kind: "power", moveId: 93, value: 4 }),
+      tile(1011610041, -1, -2, 3, 36, { name: "念力：威力+4", moveLevel: 2, kind: "power", moveId: 93, value: 4 }),
+      tile(1011610042, -3, -1, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1011610043, -2, -2, 7, 84, {
+        name: "念力：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 93,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 93, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "在自己的ＨＰ剩下一半以下時，會讓發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1011610036,
-        "x": 2, "y": -6, "z": 4,
-        "name": "ＨＰ減半時計數加速至多一次９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15011909,
-          "triggers": [
-            {
-              "on": "firstHalfHp",
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "「ＨＰ剩下一半以下時…此效果在對戰中僅會發揮１次」以首次 HP 降到 50% 以下（firstHalfHp，包含計算機設定的開場 HP）觸發一次表示。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1011610044, -1, -3, 10, 120, {
+        name: "無傷上場時挺住", moveLevel: 3, kind: "passive",
+        effect: { id: 17040201, notes: "在ＨＰ全滿時上場會變成挺住狀態：只影響我方 HP，引擎沒有追蹤挺住狀態，未編碼。" }, encoded: false,
+        desc: "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
+      }),
+      tile(1011610045, -3, -2, 10, 120, {
+        name: "首次拍組招式後回復次數回復１", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16020301,
+          triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", who: "self", moveId: 236, n: 1 }] }],
+          notes: "「自己有回復效果的招式」只有月光（236），所以編成月光回復 1 次使用次數。"
         },
-        "encoded": true,
-        "desc": "在自己的ＨＰ剩下一半以下時，會讓發動拍組招式所需的行動數減少１次。此效果在對戰中僅會發揮１次。"
-      },
-      {
-        "cell": 1011610037,
-        "x": -2, "y": 2, "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1011610038,
-        "x": -1, "y": 2, "z": -1,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1011610039,
-        "x": -3, "y": 3, "z": 0,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1011610040,
-        "x": -2, "y": 3, "z": -1,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1011610041,
-        "x": -1, "y": 3, "z": -2,
-        "name": "念力：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 93,
-        "value": 4
-      },
-      {
-        "cell": 1011610042,
-        "x": -3, "y": 4, "z": -1,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1011610043,
-        "x": -2, "y": 4, "z": -2,
-        "name": "念力：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 93,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 93,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40％機率增加 1 條招式計量槽，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "首次使出拍組招式時，會幫自己有回復效果的招式的使用次數回復１次。"
+      }),
+      tile(1011610046, 0, -3, 12, 144, {
+        name: "首次拍組招式後計數加速１", moveLevel: 3, kind: "passive",
+        effect: { id: 15010301, triggers: [{ on: "afterSync", first: true, do: [{ op: "syncCd", n: -1 }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
+      }),
+      tile(1011610047, 0, 3, 10, 120, {
+        name: "拍組招式後附帶回復", moveLevel: 3, kind: "passive", effect: { id: 17045501, notes: "附帶回復的持續 HP 效果不影響輸出，未模擬。" },
+        encoded: false, desc: "使出拍組招式後，會讓自己變成附帶回復狀態。"
+      }),
+      tile(1011610048, 0, -2, 5, 60, {
+        name: "麻痺無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010301, immune: ["paralysis"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "不會陷入麻痺狀態。"
+      }),
+      tile(1011610049, 0, -4, 10, 120, {
+        name: "全種類下降無效", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 18020901, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          notes: "對手的招式或被動造成這個效果時會擋下來。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1011610044,
-        "x": -1, "y": 4, "z": -3,
-        "name": "無傷上場時挺住",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17040201,
-          "notes": "在ＨＰ全滿時上場會變成挺住狀態：只影響我方 HP，引擎沒有追蹤挺住狀態，未編碼。"
+        encoded: true, desc: "所有的能力都不會降低。"
+      }),
+      tile(1011610050, -2, -3, 10, 120, {
+        name: "首次ＨＰ減半時ＨＰ回復４", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 11012604, triggers: [{ on: "firstHalfHp", do: [{ op: "healMaxHp", percent: 40 }] }],
+          notes: "首次 HP 降到 50% 以下時回復最大 HP 的 40%（firstHalfHp 觸發）。"
         },
-        "encoded": false,
-        "desc": "在ＨＰ全滿的狀態上場時，會讓自己變成挺住狀態。"
-      },
-      {
-        "cell": 1011610045,
-        "x": -3, "y": 5, "z": -2,
-        "name": "首次拍組招式後回復次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16020301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "who": "self",
-                  "moveId": 236,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「自己有回復效果的招式」只有月光（236），所以編成月光回復 1 次使用次數。"
+        encoded: true,
+        desc: "在自己的ＨＰ首次剩下一半以下時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1011610051, 0, 2, 5, 60, {
+        name: "灼傷無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010201, immune: ["burn"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入灼傷狀態。"
+      }),
+      tile(1011610052, 0, 4, 10, 120, {
+        name: "上場時特攻提升Ｇ２", moveLevel: 4, kind: "passive",
+        effect: { id: 18093202, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高我方全體拍組的特攻２階段。"
+      }),
+      tile(1011610053, -2, 5, 10, 120, {
+        name: "做個快樂的夢！：訓練家出招後賦予特殊增強(１)Ｇ９", moveLevel: 5, kind: "passive", moveId: 11161,
+        effect: {
+          id: 17046209,
+          triggers: [{ on: "afterTrainer", moveId: 11161, do: [{ op: "upNext", who: "allies", cat: "spec", n: 1 }] }],
+          notes: "訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己有回復效果的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1011610046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "首次拍組招式後計數加速１",
-        "energy": 12,
-        "orbs": 144,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 15010301,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "syncCd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓發動拍組招式所需的行動數減少１次。"
-      },
-      {
-        "cell": 1011610047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "拍組招式後附帶回復",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17045501,
-          "notes": "附帶回復的持續 HP 效果不影響輸出，未模擬。"
-        },
-        "encoded": false,
-        "desc": "使出拍組招式後，會讓自己變成附帶回復狀態。"
-      },
-      {
-        "cell": 1011610048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "麻痺無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010301,
-          "immune": [
-            "paralysis"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入麻痺狀態。"
-      },
-      {
-        "cell": 1011610049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18020901,
-          "statImmune": [
-            "atk",
-            "def",
-            "spa",
-            "spd",
-            "spe",
-            "acc",
-            "eva",
-            "crit"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "所有的能力都不會降低。"
-      },
-      {
-        "cell": 1011610050,
-        "x": -2, "y": 5, "z": -3,
-        "name": "首次ＨＰ減半時ＨＰ回復４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 11012604,
-          "triggers": [
-            {
-              "on": "firstHalfHp",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ],
-          "notes": "首次 HP 降到 50% 以下時回復最大 HP 的 40%（firstHalfHp 觸發）。"
-        },
-        "encoded": true,
-        "desc": "在自己的ＨＰ首次剩下一半以下時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1011610051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "灼傷無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010201,
-          "immune": [
-            "burn"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入灼傷狀態。"
-      },
-      {
-        "cell": 1011610052,
-        "x": 0, "y": -4, "z": 4,
-        "name": "上場時特攻提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18093202,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的特攻２階段。"
-      },
-      {
-        "cell": 1011610053,
-        "x": -2, "y": -3, "z": 5,
-        "name": "做個快樂的夢！：訓練家出招後賦予特殊增強(１)Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 11161,
-        "effect": {
-          "id": 17046209,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11161,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
-      }
+        encoded: true, desc: "在訓練家使出招式時，會提高我方全體拍組的下次特殊招式威力增強１階段。"
+      })
     ],
     "luckyExclusive": [
       {

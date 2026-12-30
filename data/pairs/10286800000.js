@@ -1,5 +1,6 @@
 /* 小春（輕便和服）＆遠古巨蜓 — 來源：brybry 遊戲資料表（trainerId 10286800000，初登場 v2.71.0） */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
     "id": "10286800000",
     "releaseDate": "2026-07-31",
@@ -366,1030 +367,179 @@
       "alwaysCritScope": "moveAndSync"
     },
     "grid": [
-      {
-        "cell": 1028680000,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028680001,
-        "energy": 0,
-        "orbs": 5,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028680002,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028680003,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028680004,
-        "energy": 0,
-        "orbs": 5,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028680005,
-        "energy": 0,
-        "orbs": 5,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028680006,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": 2,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除異常狀態",
-        "effect": {
-          "cureFirst": "abnormal"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1028680007,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": 4,
-        "z": -4,
-        "moveLevel": 4,
-        "kind": "passive",
-        "name": "命中時賦予拍組招式增強(１)９",
-        "effect": {
-          "triggers": [
+      tile(1028680000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028680001, 1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028680002, 0, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028680003, -1, 1, 0, 5, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028680004, -1, 0, 0, 5, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028680005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028680006, 0, -2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除異常狀態", effect: { cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1028680007, 0, -4, 10, 120, {
+        moveLevel: 4, kind: "passive", name: "命中時賦予拍組招式增強(１)９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 1, cat: "sync", who: "self" }] }] },
+        encoded: true,
+        desc: "使出招式攻擊命中時，會提高自己的下次拍組招式威力增強１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的下次拍組招式威力增強１階段。"
+      }),
+      tile(1028680008, -1, -3, 10, 120, {
+        moveLevel: 5, kind: "passive", name: "首次拍組招式後變成玉蟲領域",
+        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "zone", type: "bug", ex: false }] }] },
+        encoded: true,
+        desc: "首次使出拍組招式時，會將領域變成玉蟲領域。（玉蟲領域會提高蟲屬性的攻擊的威力。）"
+      }),
+      tile(1028680009, 0, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "解除妨害狀態", effect: { cureFirst: "interference" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1028680010, 0, 4, 10, 120, {
+        moveLevel: 4, moveId: 19058, kind: "passive", name: "ＥＸ速度強化：首次招式後招式次數回復１",
+        effect: {
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "sync",
-                  "who": "self"
-                }
-              ]
+              on: "afterTrainer", moveId: 19058, do: [{ op: "restoreUse", moveId: 19058, n: 1, chance: 1 }],
+              firstMoveUse: true
             }
           ]
         },
-        "encoded": true,
-        "desc": "使出招式攻擊命中時，會提高自己的下次拍組招式威力增強１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的下次拍組招式威力增強１階段。"
-      },
-      {
-        "cell": 1028680008,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": 4,
-        "z": -3,
-        "moveLevel": 5,
-        "kind": "passive",
-        "name": "首次拍組招式後變成玉蟲領域",
-        "effect": {
-          "triggers": [
+        encoded: true, desc: "首次招式成功時，會幫該招式的使用次數回復１次。"
+      }),
+      tile(1028680011, 1, 3, 10, 120, {
+        moveLevel: 5, moveId: 12868, kind: "passive", name: "慶典這才要開始！：招式後速度提升６",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 12868, do: [{ op: "stat", who: "self", stat: "spe", n: 6, chance: 1 }] }]
+        },
+        encoded: true, desc: "招式成功時，會提高自己的速度６階段。"
+      }),
+      tile(1028680012, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028680013, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028680014, 3, -4, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028680015, 1, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028680016, 2, -4, 3, 36, { moveLevel: 1, kind: "power", moveId: 4057, value: 2, name: "太晶爆發・翡翠：威力+2" }),
+      tile(1028680017, 3, -5, 3, 36, { moveLevel: 1, kind: "power", moveId: 4057, value: 2, name: "太晶爆發・翡翠：威力+2" }),
+      tile(1028680018, 1, -4, 3, 36, { moveLevel: 2, kind: "power", moveId: 4057, value: 2, name: "太晶爆發・翡翠：威力+2" }),
+      tile(1028680019, 2, -5, 8, 96, {
+        moveLevel: 2, kind: "passive", name: "玉蟲領域時ＨＰ回復１", effect: { notes: "此效果尚未模擬。" }, encoded: false,
+        desc: "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1028680020, 3, -6, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "攻擊時速度下降９",
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1, chance: 1 }] }] },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1028680021, 1, -5, 10, 120, {
+        moveLevel: 3, moveId: 4057, kind: "passive", name: "太晶爆發・翡翠：招式後招式計量槽增加９",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4057, do: [{ op: "gauge", n: 1, chance: 1 }] }] },
+        encoded: true, desc: "招式成功時，會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028680022, 2, -6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊提升時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "selfStatUp", stat: "atk" } }] }, encoded: true,
+        desc: "當自己的攻擊提高時，會提高招式的威力。"
+      }),
+      tile(1028680023, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "atk", value: 5, name: "攻擊+5" }),
+      tile(1028680024, -2, 3, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
+      tile(1028680025, -3, 4, 5, 60, { moveLevel: 1, kind: "passive", name: "攻擊下降無效", effect: { statImmune: ["atk"] }, encoded: true, desc: "攻擊不會降低。" }),
+      tile(1028680026, -1, 3, 3, 36, { moveLevel: 1, kind: "power", moveId: 6214, value: 2, name: "猛撲・飛閃：威力+2" }),
+      tile(1028680027, -2, 4, 3, 36, { moveLevel: 1, kind: "power", moveId: 6214, value: 2, name: "猛撲・飛閃：威力+2" }),
+      tile(1028680028, -3, 5, 3, 36, { moveLevel: 1, kind: "power", moveId: 6214, value: 2, name: "猛撲・飛閃：威力+2" }),
+      tile(1028680029, -1, 4, 7, 84, {
+        moveLevel: 2, moveId: 6214, kind: "passive", name: "猛撲・飛閃：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 6214, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028680030, -2, 5, 4, 48, { moveLevel: 2, kind: "stat", stat: "spe", value: 10, name: "速度+10" }),
+      tile(1028680031, -3, 6, 7, 84, {
+        moveLevel: 2, moveId: 19058, kind: "passive", name: "ＥＸ速度強化：招式後場地招式計量槽加速９",
+        effect: { triggers: [{ on: "afterTrainer", moveId: 19058, do: [{ op: "gaugeAccelField" }] }] }, encoded: true,
+        desc: "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1028680032, -1, 5, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "攻擊時能力下降９",
+        effect: {
+          triggers: [
             {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "zone",
-                  "type": "bug",
-                  "ex": false
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會將領域變成玉蟲領域。（玉蟲領域會提高蟲屬性的攻擊的威力。）"
-      },
-      {
-        "cell": 1028680009,
-        "energy": 7,
-        "orbs": 84,
-        "x": 0,
-        "y": -2,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "解除妨害狀態",
-        "effect": {
-          "cureFirst": "interference"
-        },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1028680010,
-        "energy": 10,
-        "orbs": 120,
-        "x": 0,
-        "y": -4,
-        "z": 4,
-        "moveLevel": 4,
-        "moveId": 19058,
-        "kind": "passive",
-        "name": "ＥＸ速度強化：首次招式後招式次數回復１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19058,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19058,
-                  "n": 1,
-                  "chance": 1
-                }
-              ],
-              "firstMoveUse": true
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次招式成功時，會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1028680011,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "moveLevel": 5,
-        "moveId": 12868,
-        "kind": "passive",
-        "name": "慶典這才要開始！：招式後速度提升６",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12868,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spe",
-                  "n": 6,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的速度６階段。"
-      },
-      {
-        "cell": 1028680012,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028680013,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028680014,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028680015,
-        "energy": 2,
-        "orbs": 24,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028680016,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4057,
-        "value": 2,
-        "name": "太晶爆發・翡翠：威力+2"
-      },
-      {
-        "cell": 1028680017,
-        "energy": 3,
-        "orbs": 36,
-        "x": 3,
-        "y": 2,
-        "z": -5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4057,
-        "value": 2,
-        "name": "太晶爆發・翡翠：威力+2"
-      },
-      {
-        "cell": 1028680018,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": 3,
-        "z": -4,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 4057,
-        "value": 2,
-        "name": "太晶爆發・翡翠：威力+2"
-      },
-      {
-        "cell": 1028680019,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": 3,
-        "z": -5,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "玉蟲領域時ＨＰ回復１",
-        "effect": {
-          "notes": "此效果尚未模擬。"
-        },
-        "encoded": false,
-        "desc": "當領域為玉蟲領域時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1028680020,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": 3,
-        "z": -6,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "攻擊時速度下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1028680021,
-        "energy": 10,
-        "orbs": 120,
-        "x": 1,
-        "y": 4,
-        "z": -5,
-        "moveLevel": 3,
-        "moveId": 4057,
-        "kind": "passive",
-        "name": "太晶爆發・翡翠：招式後招式計量槽增加９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4057,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028680022,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊提升時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "atk"
-              }
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當自己的攻擊提高時，會提高招式的威力。"
-      },
-      {
-        "cell": 1028680023,
-        "energy": 2,
-        "orbs": 24,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5,
-        "name": "攻擊+5"
-      },
-      {
-        "cell": 1028680024,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5,
-        "name": "速度+5"
-      },
-      {
-        "cell": 1028680025,
-        "energy": 5,
-        "orbs": 60,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "passive",
-        "name": "攻擊下降無效",
-        "effect": {
-          "statImmune": [
-            "atk"
-          ]
-        },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1028680026,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6214,
-        "value": 2,
-        "name": "猛撲・飛閃：威力+2"
-      },
-      {
-        "cell": 1028680027,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6214,
-        "value": 2,
-        "name": "猛撲・飛閃：威力+2"
-      },
-      {
-        "cell": 1028680028,
-        "energy": 3,
-        "orbs": 36,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6214,
-        "value": 2,
-        "name": "猛撲・飛閃：威力+2"
-      },
-      {
-        "cell": 1028680029,
-        "energy": 7,
-        "orbs": 84,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "moveLevel": 2,
-        "moveId": 6214,
-        "kind": "passive",
-        "name": "猛撲・飛閃：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 6214,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028680030,
-        "energy": 4,
-        "orbs": 48,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 10,
-        "name": "速度+10"
-      },
-      {
-        "cell": 1028680031,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "moveLevel": 2,
-        "moveId": 19058,
-        "kind": "passive",
-        "name": "ＥＸ速度強化：招式後場地招式計量槽加速９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19058,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1028680032,
-        "energy": 10,
-        "orbs": 120,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "攻擊時能力下降９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": -1
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
             }
           ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1028680033,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "擊中要害無效",
-        "effect": {
-          "notes": "對手攻擊不會擊中要害：引擎不計我方受到的傷害。"
-        },
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1028680034,
-        "energy": 2,
-        "orbs": 24,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5,
-        "name": "防禦+5"
-      },
-      {
-        "cell": 1028680035,
-        "energy": 2,
-        "orbs": 24,
-        "x": 3,
-        "y": -2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028680036,
-        "energy": 3,
-        "orbs": 36,
-        "x": 2,
-        "y": -2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6214,
-        "value": 2,
-        "name": "猛撲・飛閃：威力+2"
-      },
-      {
-        "cell": 1028680037,
-        "energy": 3,
-        "orbs": 36,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 6214,
-        "value": 2,
-        "name": "猛撲・飛閃：威力+2"
-      },
-      {
-        "cell": 1028680038,
-        "energy": 7,
-        "orbs": 84,
-        "x": 3,
-        "y": -3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 95,
-        "kind": "passive",
-        "name": "催眠術：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
+        encoded: true,
+        desc: "使出招式攻擊成功時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1028680033, -2, 6, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "擊中要害無效", effect: { notes: "對手攻擊不會擊中要害：引擎不計我方受到的傷害。" }, encoded: false,
+        desc: "對手的攻擊不會擊中要害。"
+      }),
+      tile(1028680034, 2, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
+      tile(1028680035, 3, -1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028680036, 2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 6214, value: 2, name: "猛撲・飛閃：威力+2" }),
+      tile(1028680037, 1, 1, 3, 36, { moveLevel: 1, kind: "power", moveId: 6214, value: 2, name: "猛撲・飛閃：威力+2" }),
+      tile(1028680038, 3, 0, 7, 84, {
+        moveLevel: 2, moveId: 95, kind: "passive", name: "催眠術：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 95, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028680039, 2, 1, 8, 96, {
+        moveLevel: 2, moveId: 95, kind: "passive", name: "催眠術：對手中招後賦予混亂９",
+        effect: {
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 95,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterMove", requireHit: true, moveId: 95,
+              do: [{ op: "status", who: "hitTargets", kind: "confusion", chance: 1 }]
             }
           ]
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028680039,
-        "energy": 8,
-        "orbs": 96,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "moveLevel": 2,
-        "moveId": 95,
-        "kind": "passive",
-        "name": "催眠術：對手中招後賦予混亂９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 95,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "kind": "confusion",
-                  "chance": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當以對手為對象的招式成功時，會讓對手陷入混亂狀態。"
+      }),
+      tile(1028680040, 1, 2, 7, 84, {
+        moveLevel: 2, kind: "passive", name: "對手睡眠時威力提升３",
+        effect: { power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "sleep" } }] },
+        encoded: true, desc: "當對手陷入睡眠狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1028680041, 3, 1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "上場時防禦下降Ｇ２",
+        effect: { triggers: [{ on: "battleStart", do: [{ op: "stat", who: "opps", stat: "def", n: -2 }] }] },
+        encoded: true, desc: "上場時，會降低對手全體拍組的防禦２階段。"
+      }),
+      tile(1028680042, 2, 2, 10, 120, {
+        moveLevel: 3, moveId: 95, kind: "passive", name: "催眠術：寶可夢使出變化招式時賦予物理增強(１)９",
+        effect: {
+          triggers: [{ on: "afterMove", cat: "status", do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }], moveId: 95 }]
         },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，會讓對手陷入混亂狀態。"
-      },
-      {
-        "cell": 1028680040,
-        "energy": 7,
-        "orbs": 84,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "moveLevel": 2,
-        "kind": "passive",
-        "name": "對手睡眠時威力提升３",
-        "effect": {
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "sleep"
-              }
-            }
-          ]
+        encoded: true, desc: "在寶可夢使出變化招式時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1028680043, -2, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
+      tile(1028680044, -3, 1, 2, 24, { moveLevel: 1, kind: "stat", stat: "spd", value: 5, name: "特防+5" }),
+      tile(1028680045, -2, 0, 3, 36, { moveLevel: 1, kind: "power", moveId: 4057, value: 2, name: "太晶爆發・翡翠：威力+2" }),
+      tile(1028680046, -1, -1, 3, 36, { moveLevel: 1, kind: "power", moveId: 4057, value: 2, name: "太晶爆發・翡翠：威力+2" }),
+      tile(1028680047, -3, 0, 7, 84, {
+        moveLevel: 2, moveId: 4057, kind: "passive", name: "太晶爆發・翡翠：招式後招式計量槽增加３",
+        effect: { triggers: [{ on: "afterMove", requireHit: true, moveId: 4057, do: [{ op: "gauge", n: 1, chance: 0.4 }] }] },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1028680048, -2, -1, 7, 84, {
+        moveLevel: 2, moveId: 12868, kind: "passive", name: "慶典這才要開始！：招式後閃避率提升１",
+        effect: {
+          triggers: [{ on: "afterTrainer", moveId: 12868, do: [{ op: "stat", who: "self", stat: "eva", n: 1, chance: 1 }] }]
         },
-        "encoded": true,
-        "desc": "當對手陷入睡眠狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1028680041,
-        "energy": 10,
-        "orbs": 120,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "上場時防禦下降Ｇ２",
-        "effect": {
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會降低對手全體拍組的防禦２階段。"
-      },
-      {
-        "cell": 1028680042,
-        "energy": 10,
-        "orbs": 120,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "moveLevel": 3,
-        "moveId": 95,
-        "kind": "passive",
-        "name": "催眠術：寶可夢使出變化招式時賦予物理增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "cat": "status",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ],
-              "moveId": 95
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出變化招式時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1028680043,
-        "energy": 2,
-        "orbs": 24,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10,
-        "name": "HP+10"
-      },
-      {
-        "cell": 1028680044,
-        "energy": 2,
-        "orbs": 24,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "moveLevel": 1,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5,
-        "name": "特防+5"
-      },
-      {
-        "cell": 1028680045,
-        "energy": 3,
-        "orbs": 36,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4057,
-        "value": 2,
-        "name": "太晶爆發・翡翠：威力+2"
-      },
-      {
-        "cell": 1028680046,
-        "energy": 3,
-        "orbs": 36,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "moveLevel": 1,
-        "kind": "power",
-        "moveId": 4057,
-        "value": 2,
-        "name": "太晶爆發・翡翠：威力+2"
-      },
-      {
-        "cell": 1028680047,
-        "energy": 7,
-        "orbs": 84,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "moveLevel": 2,
-        "moveId": 4057,
-        "kind": "passive",
-        "name": "太晶爆發・翡翠：招式後招式計量槽增加３",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 4057,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1028680048,
-        "energy": 7,
-        "orbs": 84,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "moveLevel": 2,
-        "moveId": 12868,
-        "kind": "passive",
-        "name": "慶典這才要開始！：招式後閃避率提升１",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12868,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1,
-                  "chance": 1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1028680049,
-        "energy": 4,
-        "orbs": 48,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10,
-        "name": "攻擊+10"
-      },
-      {
-        "cell": 1028680050,
-        "energy": 10,
-        "orbs": 120,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "訓練家出招後賦予物理增強(１)９",
-        "effect": {
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "do": [
-                {
-                  "op": "upNext",
-                  "n": 1,
-                  "cat": "phys",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
-      },
-      {
-        "cell": 1028680051,
-        "energy": 10,
-        "orbs": 120,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "moveLevel": 3,
-        "kind": "passive",
-        "name": "依攻擊升幅拍組招式↑",
-        "effect": {
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1028680052,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201201,
-        "value": 25,
-        "name": "好奇心澎湃不已之太晶爆發：威力+25"
-      },
-      {
-        "cell": 1028680053,
-        "energy": 5,
-        "orbs": 60,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 201201,
-        "value": 25,
-        "name": "好奇心澎湃不已之太晶爆發：威力+25"
-      }
+        encoded: true, desc: "招式成功時，會提高自己的閃避率１階段。"
+      }),
+      tile(1028680049, -1, -2, 4, 48, { moveLevel: 2, kind: "stat", stat: "atk", value: 10, name: "攻擊+10" }),
+      tile(1028680050, -3, -1, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "訓練家出招後賦予物理增強(１)９",
+        effect: { triggers: [{ on: "afterTrainer", do: [{ op: "upNext", n: 1, cat: "phys", who: "self" }] }] },
+        encoded: true, desc: "在訓練家使出招式時，會提高自己的下次物理招式威力增強１階段。"
+      }),
+      tile(1028680051, -2, -2, 10, 120, {
+        moveLevel: 3, kind: "passive", name: "依攻擊升幅拍組招式↑",
+        effect: { power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }] },
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1028680052, 0, -3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201201, value: 25, name: "好奇心澎湃不已之太晶爆發：威力+25" }),
+      tile(1028680053, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 201201, value: 25, name: "好奇心澎湃不已之太晶爆發：威力+25" })
     ],
     "luckyExclusive": [
       {

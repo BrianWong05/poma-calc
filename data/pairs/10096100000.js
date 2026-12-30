@@ -1,5 +1,6 @@
 /* 志米（2019冬季）＆章魚桶 — 來源：brybry 遊戲資料表（trainerId 10096100000，2026-12-14 取得，首次推出 2019-12-12）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
     "id": "10096100000",
     "releaseDate": "2019-12-12",
@@ -247,732 +248,155 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1009610000,
-        "x": 1, "y": 0, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009610001,
-        "x": 1, "y": -1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009610002,
-        "x": 0, "y": -1, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009610003,
-        "x": -1, "y": 0, "z": 1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009610004,
-        "x": -1, "y": 1, "z": 0,
-        "energy": 0,
-        "orbs": 5,
-        "name": "特防+5",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009610005,
-        "x": 0, "y": 1, "z": -1,
-        "energy": 0,
-        "orbs": 5,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009610006,
-        "x": 1, "y": 1, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009610007,
-        "x": 2, "y": 1, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009610008,
-        "x": 1, "y": 2, "z": -3,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009610009,
-        "x": 3, "y": 1, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "name": "章魚桶炮：威力+4",
-        "kind": "power",
-        "moveId": 190,
-        "value": 4
-      },
-      {
-        "cell": 1009610010,
-        "x": 2, "y": 2, "z": -4,
-        "energy": 6,
-        "orbs": 72,
-        "name": "章魚桶炮：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 190,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
+      tile(1009610000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009610001, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009610002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009610003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009610004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009610005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009610006, 1, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009610007, 2, -3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009610008, 1, -3, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009610009, 3, -4, 3, 36, { name: "章魚桶炮：威力+4", kind: "power", moveId: 190, value: 4 }),
+      tile(1009610010, 2, -4, 6, 72, {
+        name: "章魚桶炮：招式後招式計量槽增加３", kind: "passive", moveId: 190,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 190, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009610011, 1, -4, 3, 36, { moveLevel: 2, name: "章魚桶炮：威力+4", kind: "power", moveId: 190, value: 4 }),
+      tile(1009610012, 3, -5, 3, 36, { name: "章魚桶炮：威力+4", kind: "power", moveId: 190, value: 4 }),
+      tile(1009610013, 2, -5, 2, 24, { moveLevel: 2, name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009610014, 1, -5, 10, 120, {
+        moveLevel: 3, name: "攻擊時能力提升４", kind: "passive",
+        effect: {
+          id: 18040904,
+          triggers: [
             {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 190,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
+              on: "afterAttackHit",
+              do: [{ op: "stat", who: "self", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: 1, chance: 0.5 }]
             }
           ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。50% 機率依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009610011,
-        "x": 1, "y": 3, "z": -4,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "章魚桶炮：威力+4",
-        "kind": "power",
-        "moveId": 190,
-        "value": 4
-      },
-      {
-        "cell": 1009610012,
-        "x": 3, "y": 2, "z": -5,
-        "energy": 3,
-        "orbs": 36,
-        "name": "章魚桶炮：威力+4",
-        "kind": "power",
-        "moveId": 190,
-        "value": 4
-      },
-      {
-        "cell": 1009610013,
-        "x": 2, "y": 3, "z": -5,
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009610014,
-        "x": 1, "y": 4, "z": -5,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "攻擊時能力提升４",
-        "kind": "passive",
-        "effect": {
-          "id": 18040904,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "randomStat": [
-                    "atk",
-                    "def",
-                    "spa",
-                    "spd",
-                    "spe",
-                    "acc",
-                    "eva"
-                  ],
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。50% 機率依「有機率的追加效果」設定。"
+        encoded: true,
+        desc: "使出招式攻擊成功時，有５０％的機率會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
+      }),
+      tile(1009610015, 3, -6, 7, 84, {
+        moveLevel: 2, name: "拍組招式後要害率提升１", kind: "passive",
+        effect: { id: 18047601, triggers: [{ on: "afterSync", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1009610016, 2, -6, 8, 96, {
+        moveLevel: 3, name: "依能力升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16012401, power: [{ scope: "sync", perTotalStage: 0.067, includeCrit: true, cap: 1.2 }],
+          notes: "依官方效果資料 16012401：把自己所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率、要害率）提升的階數加總，每階 +6.7%，最多 +120%；降低的不算。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會提高自己的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
-      },
-      {
-        "cell": 1009610015,
-        "x": 3, "y": 3, "z": -6,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "拍組招式後要害率提升１",
-        "kind": "passive",
-        "effect": {
-          "id": 18047601,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "自己的能力提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1009610017, -2, 1, 3, 36, {
+        name: "擊中要害率下降無效", kind: "passive", effect: { id: 18020801, statImmune: ["crit"] }, encoded: true,
+        desc: "擊中要害率不會降低。"
+      }),
+      tile(1009610018, -3, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009610019, -2, 2, 6, 72, {
+        name: "熱水：招式後招式計量槽增加３", kind: "passive", moveId: 503,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 503, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1009610016,
-        "x": 2,
-        "y": 4,
-        "z": -6,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "依能力升幅拍組招式↑",
-        "kind": "passive",
-        "effect": {
-          "id": 16012401,
-          "power": [
-            {
-              "scope": "sync",
-              "perTotalStage": 0.067,
-              "includeCrit": true,
-              "cap": 1.2
-            }
-          ],
-          "notes": "依官方效果資料 16012401：把自己所有能力（攻擊、防禦、特攻、特防、速度、命中率、閃避率、要害率）提升的階數加總，每階 +6.7%，最多 +120%；降低的不算。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009610020, -3, 3, 8, 96, {
+        moveLevel: 2, name: "對手灼傷時威力提升３", kind: "passive",
+        effect: {
+          id: 13011303, power: [{ scope: "move", value: 0.3, cond: { k: "targetStatusKind", kind: "burn" } }],
+          notes: "等級 3 → 招式威力 +30%（官方效果資料 13011303）。"
         },
-        "encoded": true,
-        "desc": "自己的能力提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009610017,
-        "x": -2, "y": 1, "z": 1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "擊中要害率下降無效",
-        "kind": "passive",
-        "effect": {
-          "id": 18020801,
-          "statImmune": [
-            "crit"
-          ]
+        encoded: true, desc: "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
+      }),
+      tile(1009610021, -1, 2, 4, 48, { name: "熱水：威力+3", kind: "power", moveId: 503, value: 3 }),
+      tile(1009610022, -2, 3, 4, 48, { moveLevel: 2, name: "熱水：威力+3", kind: "power", moveId: 503, value: 3 }),
+      tile(1009610023, -3, 4, 4, 48, { moveLevel: 2, name: "特防+10", kind: "stat", stat: "spd", value: 10 }),
+      tile(1009610024, -1, 3, 7, 84, { moveLevel: 3, name: "防禦+20", kind: "stat", stat: "def", value: 20 }),
+      tile(1009610025, -2, 4, 8, 96, {
+        moveLevel: 3, name: "依對手命中率降幅威力↑", kind: "passive",
+        effect: {
+          id: 13013001, power: [{ scope: "move", stat: "acc", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013001）：對手命中率每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "擊中要害率不會降低。"
-      },
-      {
-        "cell": 1009610018,
-        "x": -3, "y": 1, "z": 2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009610019,
-        "x": -2, "y": 0, "z": 2,
-        "energy": 6,
-        "orbs": 72,
-        "name": "熱水：招式後招式計量槽增加３",
-        "kind": "passive",
-        "moveId": 503,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 503,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率（招式後招式計量槽增加1–9 = 20%–100%）。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "對手的命中率降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1009610026, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009610027, 3, -1, 4, 48, { name: "熱水：威力+3", kind: "power", moveId: 503, value: 3 }),
+      tile(1009610028, 2, 0, 7, 84, {
+        name: "特防強化：招式後招式次數回復３", kind: "passive", moveId: 19040,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19040, do: [{ op: "restoreUse", moveId: 19040, n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009610020,
-        "x": -3, "y": 0, "z": 3,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "對手灼傷時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13011303,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.3,
-              "cond": {
-                "k": "targetStatusKind",
-                "kind": "burn"
-              }
-            }
-          ],
-          "notes": "等級 3 → 招式威力 +30%（官方效果資料 13011303）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009610029, 1, 1, 4, 48, { name: "熱水：威力+3", kind: "power", moveId: 503, value: 3 }),
+      tile(1009610030, 3, 0, 8, 96, {
+        moveLevel: 2, name: "章魚桶炮：寶可夢出招後要害率↑４", kind: "passive", moveId: 190,
+        effect: {
+          id: 18043604,
+          triggers: [{ on: "afterMove", moveId: 190, do: [{ op: "stat", who: "self", stat: "crit", n: 1, chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當對手陷入灼傷狀態時，會提高自己的招式的威力。"
-      },
-      {
-        "cell": 1009610021,
-        "x": -1, "y": -1, "z": 2,
-        "energy": 4,
-        "orbs": 48,
-        "name": "熱水：威力+3",
-        "kind": "power",
-        "moveId": 503,
-        "value": 3
-      },
-      {
-        "cell": 1009610022,
-        "x": -2, "y": -1, "z": 3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "熱水：威力+3",
-        "kind": "power",
-        "moveId": 503,
-        "value": 3
-      },
-      {
-        "cell": 1009610023,
-        "x": -3, "y": -1, "z": 4,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特防+10",
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1009610024,
-        "x": -1, "y": -2, "z": 3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "防禦+20",
-        "kind": "stat",
-        "stat": "def",
-        "value": 20
-      },
-      {
-        "cell": 1009610025,
-        "x": -2, "y": -2, "z": 4,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "依對手命中率降幅威力↑",
-        "kind": "passive",
-        "effect": {
-          "id": 13013001,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "acc",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013001）：對手命中率每降低 1 階，招式威力 +5%，最多 +30%。"
+        encoded: true, desc: "在寶可夢使出招式時，有５０％的機率會提高自己的擊中要害率１階段。"
+      }),
+      tile(1009610031, 2, 1, 4, 48, { moveLevel: 2, name: "熱水：威力+3", kind: "power", moveId: 503, value: 3 }),
+      tile(1009610032, 1, 2, 7, 84, { moveLevel: 3, name: "HP+30", kind: "stat", stat: "hp", value: 30 }),
+      tile(1009610033, 3, 1, 8, 96, {
+        moveLevel: 2, name: "危機時減輕物理傷害３", kind: "passive",
+        effect: { id: 13020203, notes: "危機時減輕受到物理招式攻擊時的傷害：只影響我方受傷，未模擬。" }, encoded: false,
+        desc: "在陷入危機時，會減輕受到物理招式攻擊時的傷害。"
+      }),
+      tile(1009610034, 2, 2, 8, 96, {
+        moveLevel: 3, name: "章魚桶炮：攻擊時命中率下降４", kind: "passive", moveId: 190,
+        effect: {
+          id: 18049104,
+          triggers: [{ on: "afterAttackHit", moveId: 190, do: [{ op: "stat", who: "hitTargets", stat: "acc", n: -1, chance: 0.5 }] }],
+          notes: "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "對手的命中率降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009610026,
-        "x": 2, "y": -1, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "速度+5",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009610027,
-        "x": 3, "y": -2, "z": -1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "熱水：威力+3",
-        "kind": "power",
-        "moveId": 503,
-        "value": 3
-      },
-      {
-        "cell": 1009610028,
-        "x": 2, "y": -2, "z": 0,
-        "energy": 7,
-        "orbs": 84,
-        "name": "特防強化：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 19040,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19040,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19040,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "使出招式攻擊成功時，有５０％的機率會降低對手的命中率１階段。"
+      }),
+      tile(1009610035, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1009610036, -2, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009610037, -1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009610038, -3, -1, 3, 36, { name: "章魚桶炮：威力+4", kind: "power", moveId: 190, value: 4 }),
+      tile(1009610039, -2, -2, 7, 84, {
+        name: "決不妥協！：招式後招式次數回復３", kind: "passive", moveId: 10961,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 10961, do: [{ op: "restoreUse", moveId: 10961, n: 1, chance: 0.4 }] }],
+          notes: "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009610029,
-        "x": 1, "y": -2, "z": 1,
-        "energy": 4,
-        "orbs": 48,
-        "name": "熱水：威力+3",
-        "kind": "power",
-        "moveId": 503,
-        "value": 3
-      },
-      {
-        "cell": 1009610030,
-        "x": 3, "y": -3, "z": 0,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "章魚桶炮：寶可夢出招後要害率↑４",
-        "kind": "passive",
-        "moveId": 190,
-        "effect": {
-          "id": 18043604,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 190,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有５０％的機率會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1009610031,
-        "x": 2, "y": -3, "z": 1,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "熱水：威力+3",
-        "kind": "power",
-        "moveId": 503,
-        "value": 3
-      },
-      {
-        "cell": 1009610032,
-        "x": 1, "y": -3, "z": 2,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "HP+30",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 30
-      },
-      {
-        "cell": 1009610033,
-        "x": 3, "y": -4, "z": 1,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "name": "危機時減輕物理傷害３",
-        "kind": "passive",
-        "effect": {
-          "id": 13020203,
-          "notes": "危機時減輕受到物理招式攻擊時的傷害：只影響我方受傷，未模擬。"
-        },
-        "encoded": false,
-        "desc": "在陷入危機時，會減輕受到物理招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1009610034,
-        "x": 2, "y": -4, "z": 2,
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "name": "章魚桶炮：攻擊時命中率下降４",
-        "kind": "passive",
-        "moveId": 190,
-        "effect": {
-          "id": 18049104,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 190,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "acc",
-                  "n": -1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "等級 4 → ５０％機率。引擎依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，有５０％的機率會降低對手的命中率１階段。"
-      },
-      {
-        "cell": 1009610035,
-        "x": -1, "y": 2, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "特攻+5",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1009610036,
-        "x": -2, "y": 3, "z": -1,
-        "energy": 2,
-        "orbs": 24,
-        "name": "防禦+5",
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009610037,
-        "x": -1, "y": 3, "z": -2,
-        "energy": 2,
-        "orbs": 24,
-        "name": "HP+10",
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009610038,
-        "x": -3, "y": 4, "z": -1,
-        "energy": 3,
-        "orbs": 36,
-        "name": "章魚桶炮：威力+4",
-        "kind": "power",
-        "moveId": 190,
-        "value": 4
-      },
-      {
-        "cell": 1009610039,
-        "x": -2, "y": 4, "z": -2,
-        "energy": 7,
-        "orbs": 84,
-        "name": "決不妥協！：招式後招式次數回復３",
-        "kind": "passive",
-        "moveId": 10961,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10961,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10961,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 3 → 40％機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具和訓練家招式只會觸發 afterTrainer。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009610040,
-        "x": -3, "y": 5, "z": -2,
-        "energy": 3,
-        "orbs": 36,
-        "name": "章魚桶炮：威力+4",
-        "kind": "power",
-        "moveId": 190,
-        "value": 4
-      },
-      {
-        "cell": 1009610041,
-        "x": -1, "y": 4, "z": -3,
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "name": "章魚桶炮：威力+4",
-        "kind": "power",
-        "moveId": 190,
-        "value": 4
-      },
-      {
-        "cell": 1009610042,
-        "x": -2, "y": 5, "z": -3,
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "name": "特攻+10",
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1009610043,
-        "x": -3, "y": 6, "z": -3,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "name": "對手灼傷傷害提升２",
-        "kind": "passive",
-        "effect": {
-          "id": 17050102,
-          "notes": "增加對手受到的灼傷傷害：引擎不模擬灼傷的持續傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "增加對手受到的灼傷傷害。"
-      },
-      {
-        "cell": 1009610044,
-        "x": -1, "y": 5, "z": -4,
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 3,
-        "name": "速度+20",
-        "kind": "stat",
-        "stat": "spe",
-        "value": 20
-      },
-      {
-        "cell": 1009610045,
-        "x": -2, "y": 6, "z": -4,
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "name": "擊中要害時威力提升３",
-        "kind": "passive",
-        "effect": {
-          "id": 13010603,
-          "power": [
-            {
-              "scope": "all",
-              "value": 0.3,
-              "cond": "crit"
-            }
-          ],
-          "notes": "擊中要害時威力提升３ = 階級 3 × 10% = +30%。"
-        },
-        "encoded": true,
-        "desc": "擊中對手要害時，會提高當下該攻擊的威力。"
-      },
-      {
-        "cell": 1009610046,
-        "x": 0, "y": 3, "z": -3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "本日主餐之章魚桶炮：威力+25",
-        "kind": "power",
-        "moveId": 77500,
-        "value": 25
-      },
-      {
-        "cell": 1009610047,
-        "x": 0, "y": -3, "z": 3,
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "name": "本日主餐之章魚桶炮：威力+25",
-        "kind": "power",
-        "moveId": 77500,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009610040, -3, -2, 3, 36, { name: "章魚桶炮：威力+4", kind: "power", moveId: 190, value: 4 }),
+      tile(1009610041, -1, -3, 3, 36, { moveLevel: 2, name: "章魚桶炮：威力+4", kind: "power", moveId: 190, value: 4 }),
+      tile(1009610042, -2, -3, 4, 48, { moveLevel: 2, name: "特攻+10", kind: "stat", stat: "spa", value: 10 }),
+      tile(1009610043, -3, -3, 7, 84, {
+        moveLevel: 2, name: "對手灼傷傷害提升２", kind: "passive",
+        effect: { id: 17050102, notes: "增加對手受到的灼傷傷害：引擎不模擬灼傷的持續傷害，未模擬。" }, encoded: false, desc: "增加對手受到的灼傷傷害。"
+      }),
+      tile(1009610044, -1, -4, 7, 84, { moveLevel: 3, name: "速度+20", kind: "stat", stat: "spe", value: 20 }),
+      tile(1009610045, -2, -4, 10, 120, {
+        moveLevel: 3, name: "擊中要害時威力提升３", kind: "passive",
+        effect: { id: 13010603, power: [{ scope: "all", value: 0.3, cond: "crit" }], notes: "擊中要害時威力提升３ = 階級 3 × 10% = +30%。" },
+        encoded: true, desc: "擊中對手要害時，會提高當下該攻擊的威力。"
+      }),
+      tile(1009610046, 0, -3, 5, 60, { moveLevel: 3, name: "本日主餐之章魚桶炮：威力+25", kind: "power", moveId: 77500, value: 25 }),
+      tile(1009610047, 0, 3, 5, 60, { moveLevel: 3, name: "本日主餐之章魚桶炮：威力+25", kind: "power", moveId: 77500, value: 25 })
     ],
     "luckyExclusive": [
       {

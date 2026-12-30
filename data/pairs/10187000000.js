@@ -1,5 +1,6 @@
 /* 吉娜＆冰伊布 — 來源：brybry 遊戲資料表（trainerId 10187000000，2026-12-14 取得，首次推出 2024-11-15）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10187000000",
     "releaseDate": "2024-11-15",
@@ -297,805 +298,165 @@
       "notes": "PassiveSkillChild：19025101 首次上場時變成冰柱領域、17071903 首次上場時特殊增強３、17040201 無傷上場時挺住。"
     },
     "grid": [
-      {
-        "cell": 1018700000,
-        "x": -1, "y": 1, "z": 0,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1018700001,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1018700002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1018700003,
-        "x": 1, "y": -1, "z": 0,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1018700004,
-        "x": 1, "y": 0, "z": -1,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1018700005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1018700006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "解除妨害狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030301,
-          "cureFirst": "interference",
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1018700000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1018700001, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1018700002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1018700003, 1, 0, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1018700004, 1, -1, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1018700005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1018700006, 0, -2, 7, 84, {
+        name: "解除妨害狀態", moveLevel: 2, kind: "passive",
+        effect: { id: 17030301, cureFirst: "interference", notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true,
+        desc: "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
+      }),
+      tile(1018700007, 0, -4, 10, 120, {
+        name: "拍組招式瞄準要害１", moveLevel: 4, kind: "passive",
+        effect: { id: 18050901, critStage: [{ scope: "sync", n: 1 }] }, encoded: true, desc: "使出拍組招式攻擊時，容易擊中要害。"
+      }),
+      tile(1018700008, 1, -4, 10, 120, {
+        name: "攻擊時特防下降２階段９", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 18118509,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -2 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入畏縮、混亂或束縛狀態時，會解除該狀態。"
-      },
-      {
-        "cell": 1018700007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "拍組招式瞄準要害１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18050901,
-          "critStage": [
-            {
-              "scope": "sync",
-              "n": 1
-            }
-          ]
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特防２階段。"
+      }),
+      tile(1018700009, 0, 2, 7, 84, {
+        name: "解除異常狀態", moveLevel: 2, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1018700010, 0, 4, 10, 120, {
+        name: "首次危機時ＨＰ回復４", moveLevel: 4, kind: "passive",
+        effect: { id: 11010104, triggers: [{ on: "firstPinch", do: [{ op: "healMaxHp", percent: 40 }] }] },
+        encoded: true, desc: "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1018700011, -1, 4, 10, 120, {
+        name: "首次拍組招式後樹果次數回復１", moveLevel: 5, kind: "passive",
+        effect: {
+          id: 13061701, triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 18500, n: 1 }] }],
+          notes: "「有樹果效果的招式」只有一個（moveId 18500）。"
         },
-        "encoded": true,
-        "desc": "使出拍組招式攻擊時，容易擊中要害。"
-      },
-      {
-        "cell": 1018700008,
-        "x": 1, "y": 3, "z": -4,
-        "name": "攻擊時特防下降２階段９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 18118509,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -2
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
+        encoded: true, desc: "首次使出拍組招式時，會幫自己有樹果效果的招式的使用次數回復１次。"
+      }),
+      tile(1018700012, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1018700013, 3, -2, 5, 60, {
+        name: "特攻下降無效", kind: "passive", effect: { id: 18020301, statImmune: ["spa"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "特攻不會降低。"
+      }),
+      tile(1018700014, 2, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1018700015, 1, -2, 3, 36, { name: "冰凍光束：威力+4", kind: "power", moveId: 58, value: 4 }),
+      tile(1018700016, 3, -3, 3, 36, { name: "冰凍光束：威力+4", moveLevel: 2, kind: "power", moveId: 58, value: 4 }),
+      tile(1018700017, 2, -3, 3, 36, { name: "冰凍光束：威力+4", moveLevel: 2, kind: "power", moveId: 58, value: 4 }),
+      tile(1018700018, 1, -3, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive",
+        effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1018700019, 3, -4, 10, 120, {
+        name: "冰凍光束：異常機率提升４", moveLevel: 3, kind: "passive", moveId: 58,
+        effect: {
+          id: 22010104, moveId: 58, statusChanceMultiplier: 5, statusFamily: "abnormal",
+          notes: "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍（冰凍光束的冰凍 10% 變 50%）。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特防２階段。"
-      },
-      {
-        "cell": 1018700009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "解除異常狀態",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1018700020, 2, -4, 10, 120, {
+        name: "上場時特攻提升２", moveLevel: 3, kind: "passive",
+        effect: { id: 18045102, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "self", stat: "spa", n: 2 }] }] },
+        encoded: true, desc: "上場時，會提高自己的特攻２階段。"
+      }),
+      tile(1018700021, -2, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1018700022, -3, 2, 5, 60, {
+        name: "冰雹無效", kind: "passive", effect: { id: 17010501, notes: "不會受到冰雹所造成的傷害：只影響我方受到的傷害，不影響輸出，未編碼。" },
+        encoded: false, desc: "不會受到冰雹所造成的傷害。"
+      }),
+      tile(1018700023, -2, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1018700024, -1, 2, 3, 36, { name: "冰凍光束：威力+4", kind: "power", moveId: 58, value: 4 }),
+      tile(1018700025, -3, 3, 3, 36, { name: "冰凍光束：威力+4", moveLevel: 2, kind: "power", moveId: 58, value: 4 }),
+      tile(1018700026, -2, 3, 10, 120, {
+        name: "文柚果：ＨＰ回復招式回復量增加１", moveLevel: 2, kind: "passive", moveId: 18500,
+        effect: { id: 11010201, notes: "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。" }, encoded: false,
+        desc: "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
+      }),
+      tile(1018700027, -1, 3, 7, 84, {
+        name: "冰凍光束：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 58,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 58, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1018700010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "首次危機時ＨＰ回復４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 11010104,
-          "triggers": [
-            {
-              "on": "firstPinch",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1018700028, -3, 4, 10, 120, {
+        name: "首次拍組招式後下次效果絕佳威力↑Ｇ", moveLevel: 3, kind: "passive",
+        effect: { id: 17062801, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "allies" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓我方全體拍組變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1018700029, -2, 4, 5, 60, { name: "美上加美之激狂大地萬里冰：威力+25", moveLevel: 3, kind: "power", moveId: 50601, value: 25 }),
+      tile(1018700030, 1, 1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1018700031, 2, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1018700032, 3, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1018700033, 1, 2, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1018700034, 2, 2, 3, 36, { name: "冰凍之風・麗冰：威力+4", kind: "power", moveId: 6088, value: 4 }),
+      tile(1018700035, 3, 2, 3, 36, { name: "冰凍之風・麗冰：威力+4", kind: "power", moveId: 6088, value: 4 }),
+      tile(1018700036, 1, 3, 3, 36, { name: "冰凍之風・麗冰：威力+4", moveLevel: 2, kind: "power", moveId: 6088, value: 4 }),
+      tile(1018700037, 2, 3, 8, 96, {
+        name: "Au revoir！再會！：招式後賦予特殊增強(１)９", moveLevel: 2, kind: "passive", moveId: 11870,
+        effect: {
+          id: 17048709,
+          triggers: [{ on: "afterTrainer", moveId: 11870, do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }],
+          notes: "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "首次陷入危機時，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1018700011,
-        "x": -1, "y": -3, "z": 4,
-        "name": "首次拍組招式後樹果次數回復１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 13061701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 18500,
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "「有樹果效果的招式」只有一個（moveId 18500）。"
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1018700038, 3, 3, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1018700039, 1, 4, 10, 120, {
+        name: "依閃避率升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010701, power: [{ scope: "sync", stat: "eva", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010701），閃避率 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會幫自己有樹果效果的招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1018700012,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1018700013,
-        "x": 3, "y": -1, "z": -2,
-        "name": "特攻下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020301,
-          "statImmune": [
-            "spa"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "自己的閃避率提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1018700040, 2, 4, 10, 120, {
+        name: "上場時閃避率提升Ｇ２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18115702, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "eva", n: 2 }] }],
+          notes: "算一次能力提高（allyStatUp）；也會開放冰凍之風・麗冰、並影響「依閃避率升幅拍組招式↑」。"
         },
-        "encoded": true,
-        "desc": "特攻不會降低。"
-      },
-      {
-        "cell": 1018700014,
-        "x": 2, "y": 0, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1018700015,
-        "x": 1, "y": 1, "z": -2,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1018700016,
-        "x": 3, "y": 0, "z": -3,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1018700017,
-        "x": 2, "y": 1, "z": -3,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1018700018,
-        "x": 1, "y": 2, "z": -3,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "上場時，會提高我方全體拍組的閃避率２階段。"
+      }),
+      tile(1018700041, -1, -1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1018700042, -2, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1018700043, -3, -1, 5, 60, {
+        name: "閃避率下降無效", kind: "passive", effect: { id: 18020701, statImmune: ["eva"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "閃避率不會降低。"
+      }),
+      tile(1018700044, -1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1018700045, -2, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1018700046, -3, -2, 3, 36, { name: "冰凍之風・麗冰：威力+4", kind: "power", moveId: 6088, value: 4 }),
+      tile(1018700047, -1, -3, 3, 36, { name: "冰凍之風・麗冰：威力+4", moveLevel: 2, kind: "power", moveId: 6088, value: 4 }),
+      tile(1018700048, -2, -3, 9, 108, {
+        name: "攻擊時速度下降９", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18049709,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
         },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1018700019,
-        "x": 3, "y": 1, "z": -4,
-        "name": "冰凍光束：異常機率提升４",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 58,
-        "effect": {
-          "id": 22010104,
-          "moveId": 58,
-          "statusChanceMultiplier": 5,
-          "statusFamily": "abnormal",
-          "notes": "異常機率提升４：依官方效果資料 22010104，成功率變成 5 倍（冰凍光束的冰凍 10% 變 50%）。"
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的速度１階段。"
+      }),
+      tile(1018700049, -3, -3, 4, 48, { name: "特攻+10", moveLevel: 2, kind: "stat", stat: "spa", value: 10 }),
+      tile(1018700050, -1, -4, 10, 120, {
+        name: "依對手速度降幅威力提升", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13013201, power: [{ scope: "move", stat: "spe", perStage: 0.05, cap: 0.3, target: "enemy" }],
+          notes: "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入異常狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1018700020,
-        "x": 2, "y": 2, "z": -4,
-        "name": "上場時特攻提升２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18045102,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "spa",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "上場時，會提高自己的特攻２階段。"
-      },
-      {
-        "cell": 1018700021,
-        "x": -2, "y": 1, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1018700022,
-        "x": -3, "y": 1, "z": 2,
-        "name": "冰雹無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010501,
-          "notes": "不會受到冰雹所造成的傷害：只影響我方受到的傷害，不影響輸出，未編碼。"
-        },
-        "encoded": false,
-        "desc": "不會受到冰雹所造成的傷害。"
-      },
-      {
-        "cell": 1018700023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1018700024,
-        "x": -1, "y": -1, "z": 2,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1018700025,
-        "x": -3, "y": 0, "z": 3,
-        "name": "冰凍光束：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 58,
-        "value": 4
-      },
-      {
-        "cell": 1018700026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "文柚果：ＨＰ回復招式回復量增加１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 18500,
-        "effect": {
-          "id": 11010201,
-          "notes": "官方效果資料 11010201 的數值是 10（單位沒有標明），引擎沒有這個加成，未編碼。"
-        },
-        "encoded": false,
-        "desc": "當自己使出會回復ＨＰ的招式時，會提高ＨＰ回復量。"
-      },
-      {
-        "cell": 1018700027,
-        "x": -1, "y": -2, "z": 3,
-        "name": "冰凍光束：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 58,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 58,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1018700028,
-        "x": -3, "y": -1, "z": 4,
-        "name": "首次拍組招式後下次效果絕佳威力↑Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17062801,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "allies"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓我方全體拍組變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1018700029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "美上加美之激狂大地萬里冰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 50601,
-        "value": 25
-      },
-      {
-        "cell": 1018700030,
-        "x": 1, "y": -2, "z": 1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1018700031,
-        "x": 2, "y": -3, "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1018700032,
-        "x": 3, "y": -4, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1018700033,
-        "x": 1, "y": -3, "z": 2,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1018700034,
-        "x": 2, "y": -4, "z": 2,
-        "name": "冰凍之風・麗冰：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6088,
-        "value": 4
-      },
-      {
-        "cell": 1018700035,
-        "x": 3, "y": -5, "z": 2,
-        "name": "冰凍之風・麗冰：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6088,
-        "value": 4
-      },
-      {
-        "cell": 1018700036,
-        "x": 1, "y": -4, "z": 3,
-        "name": "冰凍之風・麗冰：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6088,
-        "value": 4
-      },
-      {
-        "cell": 1018700037,
-        "x": 2, "y": -5, "z": 3,
-        "name": "Au revoir！再會！：招式後賦予特殊增強(１)９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11870,
-        "effect": {
-          "id": 17048709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11870,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1018700038,
-        "x": 3, "y": -6, "z": 3,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1018700039,
-        "x": 1, "y": -5, "z": 4,
-        "name": "依閃避率升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010701,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "eva",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010701），閃避率 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的閃避率提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1018700040,
-        "x": 2, "y": -6, "z": 4,
-        "name": "上場時閃避率提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18115702,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "eva",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "算一次能力提高（allyStatUp）；也會開放冰凍之風・麗冰、並影響「依閃避率升幅拍組招式↑」。"
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的閃避率２階段。"
-      },
-      {
-        "cell": 1018700041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1018700042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1018700043,
-        "x": -3, "y": 4, "z": -1,
-        "name": "閃避率下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020701,
-          "statImmune": [
-            "eva"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "閃避率不會降低。"
-      },
-      {
-        "cell": 1018700044,
-        "x": -1, "y": 3, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1018700045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1018700046,
-        "x": -3, "y": 5, "z": -2,
-        "name": "冰凍之風・麗冰：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6088,
-        "value": 4
-      },
-      {
-        "cell": 1018700047,
-        "x": -1, "y": 4, "z": -3,
-        "name": "冰凍之風・麗冰：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6088,
-        "value": 4
-      },
-      {
-        "cell": 1018700048,
-        "x": -2, "y": 5, "z": -3,
-        "name": "攻擊時速度下降９",
-        "energy": 9,
-        "orbs": 108,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18049709,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spe",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的速度１階段。"
-      },
-      {
-        "cell": 1018700049,
-        "x": -3, "y": 6, "z": -3,
-        "name": "特攻+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 10
-      },
-      {
-        "cell": 1018700050,
-        "x": -1, "y": 5, "z": -4,
-        "name": "依對手速度降幅威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13013201,
-          "power": [
-            {
-              "scope": "move",
-              "stat": "spe",
-              "perStage": 0.05,
-              "cap": 0.3,
-              "target": "enemy"
-            }
-          ],
-          "notes": "官方效果資料（PassiveSkillElement 13013201）：對手速度每降低 1 階，招式威力 +5%，最多 +30%。"
-        },
-        "encoded": true,
-        "desc": "對手的速度降低得越多，自己的招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1018700051,
-        "x": -2, "y": 6, "z": -4,
-        "name": "美上加美之激狂大地萬里冰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 50601,
-        "value": 25
-      },
-      {
-        "cell": 1018700052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "美上加美之激狂大地萬里冰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 50601,
-        "value": 25
-      },
-      {
-        "cell": 1018700053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "美上加美之激狂大地萬里冰：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 50601,
-        "value": 25
-      }
+        encoded: true, desc: "對手的速度降低得越多，自己的招式的威力就提高得越多。"
+      }),
+      tile(1018700051, -2, -4, 5, 60, { name: "美上加美之激狂大地萬里冰：威力+25", moveLevel: 3, kind: "power", moveId: 50601, value: 25 }),
+      tile(1018700052, 0, -3, 5, 60, { name: "美上加美之激狂大地萬里冰：威力+25", moveLevel: 3, kind: "power", moveId: 50601, value: 25 }),
+      tile(1018700053, 0, 3, 5, 60, { name: "美上加美之激狂大地萬里冰：威力+25", moveLevel: 3, kind: "power", moveId: 50601, value: 25 })
     ],
     "luckyExclusive": [
       {

@@ -1,5 +1,6 @@
 /* 步美＆伊布 — 來源：brybry 遊戲資料表（trainerId 10269000000，2026-12-14 取得，首次推出 2023-11-17）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10269000000",
     "releaseDate": "2023-11-17",
@@ -284,858 +285,188 @@
       "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、13081502 對手妨害狀態時威力↑Ｇ２（攻擊對象陷入畏縮、混亂或束縛時，我方全體拍組的招式 +20%，依官方效果資料；文字只寫「招式」，編成 scope move，這是推測；條件用引擎的 targetInterference）、17074809 訓練家出招後賦予拍組招式增強(１)Ｇ９（我方全體下次拍組招式威力增強 +1）。這組拍組自己的「攻擊時賦予１種妨害狀態９」依「隨機抽選的效果」設定（預設當作沒發生）；沒發生時，對手要靠其他拍組或手動設定妨害狀態，這個加成才會成立。"
     },
     "grid": [
-      {
-        "cell": 1026900000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1026900001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1026900002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1026900003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1026900004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1026900005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1026900006,
-        "x": 0, "y": 2, "z": -2,
-        "name": "防禦下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020201,
-          "statImmune": [
-            "def"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+      tile(1026900000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1026900001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1026900002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1026900003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1026900004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1026900005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1026900006, 0, -2, 5, 60, {
+        name: "防禦下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020201, statImmune: ["def"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "防禦不會降低。"
+      }),
+      tile(1026900007, 0, -4, 10, 120, {
+        name: "攻擊時賦予１種妨害狀態９", moveLevel: 4, kind: "passive",
+        effect: {
+          id: 17066609,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", randomKind: ["flinch", "confusion", "trap"] }] }],
+          notes: "「畏縮、混亂或束縛中的任一狀態」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "防禦不會降低。"
-      },
-      {
-        "cell": 1026900007,
-        "x": 0, "y": 4, "z": -4,
-        "name": "攻擊時賦予１種妨害狀態９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17066609,
-          "triggers": [
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入畏縮、混亂或束縛中的任一狀態。"
+      }),
+      tile(1026900008, -2, -3, 10, 120, {
+        name: "首次拍組招式後挺住Ｇ", moveLevel: 5, kind: "passive",
+        effect: { id: 17042101, notes: "首次使出拍組招式時讓我方全體拍組變成挺住狀態：只影響我方生存，未模擬。" }, encoded: false,
+        desc: "首次使出拍組招式時，會讓我方全體拍組變成挺住狀態。"
+      }),
+      tile(1026900009, 0, 2, 5, 60, {
+        name: "特防下降無效", moveLevel: 2, kind: "passive",
+        effect: { id: 18020401, statImmune: ["spd"], notes: "對手的招式或被動造成這個效果時會擋下來。" }, encoded: true, desc: "特防不會降低。"
+      }),
+      tile(1026900010, 0, 4, 10, 120, {
+        name: "拍組招式後賦予物理增強(２)Ｇ９", moveLevel: 4, kind: "passive",
+        effect: { id: 17067309, triggers: [{ on: "afterSync", do: [{ op: "upNext", who: "allies", cat: "phys", n: 2 }] }] },
+        encoded: true, desc: "使出拍組招式後，會提高我方全體拍組的下次物理招式威力增強２階段。"
+      }),
+      tile(1026900011, -2, 5, 10, 120, {
+        name: "大家一起Go！：訓練家出招後ＨＰ中回復９", moveLevel: 5, kind: "passive", moveId: 12690,
+        effect: { id: 11014009, notes: "在訓練家使出招式時回復自己的 HP，沒有公布回復量，未編碼。" }, encoded: false, desc: "在訓練家使出招式時，會回復自己的ＨＰ。"
+      }),
+      tile(1026900012, 1, -2, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1026900013, 2, -3, 5, 60, {
+        name: "束縛無效", kind: "passive", effect: { id: 17010901, immune: ["trap"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入束縛狀態。"
+      }),
+      tile(1026900014, 1, -3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1026900015, 3, -4, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1026900016, 2, -4, 3, 36, { name: "高速星星：威力+3", kind: "power", moveId: 129, value: 3 }),
+      tile(1026900017, 1, -4, 3, 36, { name: "高速星星：威力+3", moveLevel: 2, kind: "power", moveId: 129, value: 3 }),
+      tile(1026900018, 3, -5, 3, 36, { name: "高速星星：威力+3", kind: "power", moveId: 129, value: 3 }),
+      tile(1026900019, 2, -5, 7, 84, {
+        name: "高速星星：招式後招式計量槽增加３", moveLevel: 2, kind: "passive", moveId: 129,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 129, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1026900020, 1, -5, 8, 96, {
+        name: "攻擊時攻擊下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18048309,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式；對手的攻擊不影響我方輸出。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊１階段。"
+      }),
+      tile(1026900021, 3, -6, 10, 120, {
+        name: "上場時命中率提升Ｇ１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18093001, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "acc", n: 1 }] }],
+          notes: "算一次能力提高（allyStatUp）。"
+        },
+        encoded: true, desc: "上場時，會提高我方全體拍組的命中率１階段。"
+      }),
+      tile(1026900022, 2, -6, 8, 96, {
+        name: "大家一起Go！：招式後附帶回復Ｇ", moveLevel: 3, kind: "passive", moveId: 12690,
+        effect: { id: 17043001, notes: "招式成功時讓我方全體變成附帶回復狀態：只影響我方 HP，未模擬。" }, encoded: false,
+        desc: "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
+      }),
+      tile(1026900023, -2, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1026900024, -3, 3, 3, 36, { name: "電光一閃：威力+3", kind: "power", moveId: 98, value: 3 }),
+      tile(1026900025, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1026900026, -2, 3, 3, 36, { name: "電光一閃：威力+3", kind: "power", moveId: 98, value: 3 }),
+      tile(1026900027, -3, 4, 7, 84, {
+        name: "減輕特殊傷害２", moveLevel: 2, kind: "passive",
+        effect: { id: 13020502, notes: "可減輕受到特殊招式攻擊時的傷害：引擎不計我方受到的傷害，未模擬。" }, encoded: false, desc: "可減輕受到特殊招式攻擊時的傷害。"
+      }),
+      tile(1026900028, -1, 3, 2, 24, { name: "防禦+5", moveLevel: 2, kind: "stat", stat: "def", value: 5 }),
+      tile(1026900029, -2, 4, 4, 48, { name: "特防+10", moveLevel: 2, kind: "stat", stat: "spd", value: 10 }),
+      tile(1026900030, -3, 5, 10, 120, {
+        name: "異常無效", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17011701, immune: ["paralysis", "poison", "toxic", "burn", "sleep", "freeze"],
+          notes: "不會陷入異常狀態（麻痺、中毒、劇毒、灼傷、睡眠、冰凍）；對手的招式或被動造成這個效果時會擋下來。"
+        },
+        encoded: true, desc: "不會陷入異常狀態。"
+      }),
+      tile(1026900031, -1, 4, 10, 120, {
+        name: "大家一起Go！：招式後特防提升Ｇ２", moveLevel: 3, kind: "passive", moveId: 12690,
+        effect: {
+          id: 18048702,
+          triggers: [{ on: "afterTrainer", moveId: 12690, do: [{ op: "stat", who: "allies", stat: "spd", n: 2 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的特防２階段。"
+      }),
+      tile(1026900032, 1, 1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1026900033, 2, 1, 5, 60, {
+        name: "畏縮無效", kind: "passive", effect: { id: 17010801, immune: ["flinch"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1026900034, 1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1026900035, 3, 1, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1026900036, 2, 2, 3, 36, { name: "電光一閃：威力+3", kind: "power", moveId: 98, value: 3 }),
+      tile(1026900037, 1, 3, 3, 36, { name: "電光一閃：威力+3", moveLevel: 2, kind: "power", moveId: 98, value: 3 }),
+      tile(1026900038, 3, 2, 3, 36, { name: "電光一閃：威力+3", kind: "power", moveId: 98, value: 3 }),
+      tile(1026900039, 2, 3, 7, 84, {
+        name: "守住：招式後招式計量槽增加４", moveLevel: 2, kind: "passive", moveId: 182,
+        effect: {
+          id: 12020104,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 182, do: [{ op: "gauge", n: 1, chance: 0.5 }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        },
+        encoded: true, desc: "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1026900040, 1, 4, 8, 96, {
+        name: "攻擊時特攻下降９", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18105909,
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spa", n: -1 }] }],
+          notes: "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式；對手的特攻不影響我方輸出。"
+        },
+        encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
+      }),
+      tile(1026900041, 3, 3, 8, 96, {
+        name: "大家一起Go！：招式後閃避率提升１", moveLevel: 2, kind: "passive", moveId: 12690,
+        effect: {
+          id: 18046801,
+          triggers: [{ on: "afterTrainer", moveId: 12690, do: [{ op: "stat", who: "self", stat: "eva", n: 1 }] }],
+          notes: "閃避率本身不影響傷害，但算一次能力提高（allyStatUp）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
+        },
+        encoded: true, desc: "招式成功時，會提高自己的閃避率１階段。"
+      }),
+      tile(1026900042, 2, 4, 10, 120, {
+        name: "大家一起Go！：招式後攻擊特攻提升Ｇ９", moveLevel: 3, kind: "passive", moveId: 12690,
+        effect: {
+          id: 18112009,
+          triggers: [
             {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "status",
-                  "who": "hitTargets",
-                  "randomKind": [
-                    "flinch",
-                    "confusion",
-                    "trap"
-                  ]
-                }
-              ]
+              on: "afterTrainer", moveId: 12690,
+              do: [{ op: "stat", who: "allies", stat: "atk", n: 1 }, { op: "stat", who: "allies", stat: "spa", n: 1 }]
             }
           ],
-          "notes": "「畏縮、混亂或束縛中的任一狀態」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。"
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入畏縮、混亂或束縛中的任一狀態。"
-      },
-      {
-        "cell": 1026900008,
-        "x": -2, "y": 5, "z": -3,
-        "name": "首次拍組招式後挺住Ｇ",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": {
-          "id": 17042101,
-          "notes": "首次使出拍組招式時讓我方全體拍組變成挺住狀態：只影響我方生存，未模擬。"
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的攻擊和特攻１階段。"
+      }),
+      tile(1026900043, -2, 0, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1026900044, -1, -1, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1026900045, -3, 0, 3, 36, { name: "高速星星：威力+3", kind: "power", moveId: 129, value: 3 }),
+      tile(1026900046, -2, -1, 3, 36, { name: "高速星星：威力+3", kind: "power", moveId: 129, value: 3 }),
+      tile(1026900047, -1, -2, 2, 24, { name: "特防+5", moveLevel: 2, kind: "stat", stat: "spd", value: 5 }),
+      tile(1026900048, -3, -1, 7, 84, {
+        name: "減輕物理傷害２", moveLevel: 2, kind: "passive",
+        effect: { id: 13020102, notes: "可減輕受到物理招式攻擊時的傷害：引擎不計我方受到的傷害，未模擬。" }, encoded: false, desc: "可減輕受到物理招式攻擊時的傷害。"
+      }),
+      tile(1026900049, -2, -2, 4, 48, { name: "防禦+10", moveLevel: 2, kind: "stat", stat: "def", value: 10 }),
+      tile(1026900050, -1, -3, 10, 120, {
+        name: "大家一起Go！：招式後防禦提升Ｇ２", moveLevel: 3, kind: "passive", moveId: 12690,
+        effect: {
+          id: 18045802,
+          triggers: [{ on: "afterTrainer", moveId: 12690, do: [{ op: "stat", who: "allies", stat: "def", n: 2 }] }],
+          notes: "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
         },
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓我方全體拍組變成挺住狀態。"
-      },
-      {
-        "cell": 1026900009,
-        "x": 0, "y": -2, "z": 2,
-        "name": "特防下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18020401,
-          "statImmune": [
-            "spd"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "特防不會降低。"
-      },
-      {
-        "cell": 1026900010,
-        "x": 0, "y": -4, "z": 4,
-        "name": "拍組招式後賦予物理增強(２)Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 17067309,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "allies",
-                  "cat": "phys",
-                  "n": 2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會提高我方全體拍組的下次物理招式威力增強２階段。"
-      },
-      {
-        "cell": 1026900011,
-        "x": -2, "y": -3, "z": 5,
-        "name": "大家一起Go！：訓練家出招後ＨＰ中回復９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 12690,
-        "effect": {
-          "id": 11014009,
-          "notes": "在訓練家使出招式時回復自己的 HP，沒有公布回復量，未編碼。"
-        },
-        "encoded": false,
-        "desc": "在訓練家使出招式時，會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1026900012,
-        "x": 1, "y": 1, "z": -2,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1026900013,
-        "x": 2, "y": 1, "z": -3,
-        "name": "束縛無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010901,
-          "immune": [
-            "trap"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入束縛狀態。"
-      },
-      {
-        "cell": 1026900014,
-        "x": 1, "y": 2, "z": -3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1026900015,
-        "x": 3, "y": 1, "z": -4,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1026900016,
-        "x": 2, "y": 2, "z": -4,
-        "name": "高速星星：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 129,
-        "value": 3
-      },
-      {
-        "cell": 1026900017,
-        "x": 1, "y": 3, "z": -4,
-        "name": "高速星星：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 129,
-        "value": 3
-      },
-      {
-        "cell": 1026900018,
-        "x": 3, "y": 2, "z": -5,
-        "name": "高速星星：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 129,
-        "value": 3
-      },
-      {
-        "cell": 1026900019,
-        "x": 2, "y": 3, "z": -5,
-        "name": "高速星星：招式後招式計量槽增加３",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 129,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 129,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1026900020,
-        "x": 1, "y": 4, "z": -5,
-        "name": "攻擊時攻擊下降９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18048309,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "atk",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式；對手的攻擊不影響我方輸出。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的攻擊１階段。"
-      },
-      {
-        "cell": 1026900021,
-        "x": 3, "y": 3, "z": -6,
-        "name": "上場時命中率提升Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18093001,
-          "triggers": [
-            {
-              "on": "battleStart",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "acc",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "算一次能力提高（allyStatUp）。"
-        },
-        "encoded": true,
-        "desc": "上場時，會提高我方全體拍組的命中率１階段。"
-      },
-      {
-        "cell": 1026900022,
-        "x": 2, "y": 4, "z": -6,
-        "name": "大家一起Go！：招式後附帶回復Ｇ",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12690,
-        "effect": {
-          "id": 17043001,
-          "notes": "招式成功時讓我方全體變成附帶回復狀態：只影響我方 HP，未模擬。"
-        },
-        "encoded": false,
-        "desc": "招式成功時，會讓我方全體拍組變成附帶回復狀態。"
-      },
-      {
-        "cell": 1026900023,
-        "x": -2, "y": 0, "z": 2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1026900024,
-        "x": -3, "y": 0, "z": 3,
-        "name": "電光一閃：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 98,
-        "value": 3
-      },
-      {
-        "cell": 1026900025,
-        "x": -1, "y": -1, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1026900026,
-        "x": -2, "y": -1, "z": 3,
-        "name": "電光一閃：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 98,
-        "value": 3
-      },
-      {
-        "cell": 1026900027,
-        "x": -3, "y": -1, "z": 4,
-        "name": "減輕特殊傷害２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13020502,
-          "notes": "可減輕受到特殊招式攻擊時的傷害：引擎不計我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到特殊招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1026900028,
-        "x": -1, "y": -2, "z": 3,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1026900029,
-        "x": -2, "y": -2, "z": 4,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1026900030,
-        "x": -3, "y": -2, "z": 5,
-        "name": "異常無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17011701,
-          "immune": [
-            "paralysis",
-            "poison",
-            "toxic",
-            "burn",
-            "sleep",
-            "freeze"
-          ],
-          "notes": "不會陷入異常狀態（麻痺、中毒、劇毒、灼傷、睡眠、冰凍）；對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入異常狀態。"
-      },
-      {
-        "cell": 1026900031,
-        "x": -1, "y": -3, "z": 4,
-        "name": "大家一起Go！：招式後特防提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12690,
-        "effect": {
-          "id": 18048702,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12690,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的特防２階段。"
-      },
-      {
-        "cell": 1026900032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1026900033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1026900034,
-        "x": 1, "y": -3, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1026900035,
-        "x": 3, "y": -4, "z": 1,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1026900036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "電光一閃：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 98,
-        "value": 3
-      },
-      {
-        "cell": 1026900037,
-        "x": 1, "y": -4, "z": 3,
-        "name": "電光一閃：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 98,
-        "value": 3
-      },
-      {
-        "cell": 1026900038,
-        "x": 3, "y": -5, "z": 2,
-        "name": "電光一閃：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 98,
-        "value": 3
-      },
-      {
-        "cell": 1026900039,
-        "x": 2, "y": -5, "z": 3,
-        "name": "守住：招式後招式計量槽增加４",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 182,
-        "effect": {
-          "id": 12020104,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 182,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.5
-                }
-              ]
-            }
-          ],
-          "notes": "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有５０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1026900040,
-        "x": 1, "y": -5, "z": 4,
-        "name": "攻擊時特攻下降９",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18105909,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spa",
-                  "n": -1
-                }
-              ]
-            }
-          ],
-          "notes": "只在寶可夢招式（含同步招式）攻擊成功時觸發，不含拍組招式；對手的特攻不影響我方輸出。"
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會降低對手的特攻１階段。"
-      },
-      {
-        "cell": 1026900041,
-        "x": 3, "y": -6, "z": 3,
-        "name": "大家一起Go！：招式後閃避率提升１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 12690,
-        "effect": {
-          "id": 18046801,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12690,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "eva",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "閃避率本身不影響傷害，但算一次能力提高（allyStatUp）。這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的閃避率１階段。"
-      },
-      {
-        "cell": 1026900042,
-        "x": 2, "y": -6, "z": 4,
-        "name": "大家一起Go！：招式後攻擊特攻提升Ｇ９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12690,
-        "effect": {
-          "id": 18112009,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12690,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "atk",
-                  "n": 1
-                },
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spa",
-                  "n": 1
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的攻擊和特攻１階段。"
-      },
-      {
-        "cell": 1026900043,
-        "x": -2, "y": 2, "z": 0,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1026900044,
-        "x": -1, "y": 2, "z": -1,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1026900045,
-        "x": -3, "y": 3, "z": 0,
-        "name": "高速星星：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 129,
-        "value": 3
-      },
-      {
-        "cell": 1026900046,
-        "x": -2, "y": 3, "z": -1,
-        "name": "高速星星：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 129,
-        "value": 3
-      },
-      {
-        "cell": 1026900047,
-        "x": -1, "y": 3, "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1026900048,
-        "x": -3, "y": 4, "z": -1,
-        "name": "減輕物理傷害２",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13020102,
-          "notes": "可減輕受到物理招式攻擊時的傷害：引擎不計我方受到的傷害，未模擬。"
-        },
-        "encoded": false,
-        "desc": "可減輕受到物理招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1026900049,
-        "x": -2, "y": 4, "z": -2,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1026900050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "大家一起Go！：招式後防禦提升Ｇ２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 12690,
-        "effect": {
-          "id": 18045802,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 12690,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "def",
-                  "n": 2
-                }
-              ]
-            }
-          ],
-          "notes": "這格掛在訓練家／道具招式上，這類招式只會觸發 afterTrainer，依規則用 afterTrainer 加 moveId。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，會提高我方全體拍組的防禦２階段。"
-      },
-      {
-        "cell": 1026900051,
-        "x": -3, "y": 5, "z": -2,
-        "name": "拍組招式後ＨＰ中回復Ｇ１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 11010701,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "who": "allies",
-                  "percent": 20
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
-      },
-      {
-        "cell": 1026900052,
-        "x": 0, "y": 3, "z": -3,
-        "name": "與最愛的搭檔同行之砰砰擊破：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 99600,
-        "value": 25
-      },
-      {
-        "cell": 1026900053,
-        "x": 0, "y": -3, "z": 3,
-        "name": "與最愛的搭檔同行之砰砰擊破：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 99600,
-        "value": 25
-      }
+        encoded: true, desc: "招式成功時，會提高我方全體拍組的防禦２階段。"
+      }),
+      tile(1026900051, -3, -2, 10, 120, {
+        name: "拍組招式後ＨＰ中回復Ｇ１", moveLevel: 3, kind: "passive",
+        effect: { id: 11010701, triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", who: "allies", percent: 20 }] }] },
+        encoded: true, desc: "使出拍組招式後，會回復我方全體拍組的ＨＰ，約為最大ＨＰ的２０％。"
+      }),
+      tile(1026900052, 0, -3, 5, 60, { name: "與最愛的搭檔同行之砰砰擊破：威力+25", moveLevel: 3, kind: "power", moveId: 99600, value: 25 }),
+      tile(1026900053, 0, 3, 5, 60, { name: "與最愛的搭檔同行之砰砰擊破：威力+25", moveLevel: 3, kind: "power", moveId: 99600, value: 25 })
     ],
     "luckyExclusive": [
       {

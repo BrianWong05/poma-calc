@@ -1,5 +1,6 @@
 /* 坂木＆鑽角犀獸 — 來源：brybry 遊戲資料表（trainerId 10140000001，2026-12-14 取得，首次推出 2023-09-06）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10140000001",
     "releaseDate": "2023-09-06",
@@ -282,838 +283,162 @@
     ],
     "saPassive": null,
     "grid": [
-      {
-        "cell": 1014000100,
-        "x": 1,
-        "y": 0,
-        "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014000101,
-        "x": 1,
-        "y": -1,
-        "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014000102,
-        "x": 0,
-        "y": -1,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014000103,
-        "x": -1,
-        "y": 0,
-        "z": 1,
-        "name": "特攻+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1014000104,
-        "x": -1,
-        "y": 1,
-        "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014000105,
-        "x": 0,
-        "y": 1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014000106,
-        "x": 2,
-        "y": -1,
-        "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014000107,
-        "x": 3,
-        "y": -1,
-        "z": -2,
-        "name": "特防+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1014000108,
-        "x": 2,
-        "y": 0,
-        "z": -2,
-        "name": "摧毀之地震：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6030,
-        "value": 3
-      },
-      {
-        "cell": 1014000109,
-        "x": 1,
-        "y": 1,
-        "z": -2,
-        "name": "摧毀之地震：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6030,
-        "value": 3
-      },
-      {
-        "cell": 1014000110,
-        "x": 1,
-        "y": 2,
-        "z": -3,
-        "name": "沙暴時攻擊招式威力↓2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 13021202,
-          "notes": "沙暴時減輕我方受到攻擊招式的傷害，不影響輸出，未編碼。"
+      tile(1014000100, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014000101, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014000102, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014000103, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1014000104, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014000105, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014000106, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014000107, 3, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1014000108, 2, -2, 3, 36, { name: "摧毀之地震：威力+3", kind: "power", moveId: 6030, value: 3 }),
+      tile(1014000109, 1, -2, 3, 36, { name: "摧毀之地震：威力+3", kind: "power", moveId: 6030, value: 3 }),
+      tile(1014000110, 1, -3, 10, 120, {
+        name: "沙暴時攻擊招式威力↓2", moveLevel: 2, kind: "passive",
+        effect: { id: 13021202, notes: "沙暴時減輕我方受到攻擊招式的傷害，不影響輸出，未編碼。" }, encoded: false, desc: "當天氣為沙暴時，會減輕受到招式攻擊時的傷害。"
+      }),
+      tile(1014000111, 2, -3, 7, 84, { name: "攻擊+20", moveLevel: 2, kind: "stat", stat: "atk", value: 20 }),
+      tile(1014000112, 3, -3, 3, 36, { name: "摧毀之地震：威力+3", moveLevel: 2, kind: "power", moveId: 6030, value: 3 }),
+      tile(1014000113, 2, -4, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": false,
-        "desc": "當天氣為沙暴時，會減輕受到招式攻擊時的傷害。"
-      },
-      {
-        "cell": 1014000111,
-        "x": 2,
-        "y": 1,
-        "z": -3,
-        "name": "攻擊+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 20
-      },
-      {
-        "cell": 1014000112,
-        "x": 3,
-        "y": 0,
-        "z": -3,
-        "name": "摧毀之地震：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6030,
-        "value": 3
-      },
-      {
-        "cell": 1014000113,
-        "x": 2,
-        "y": 2,
-        "z": -4,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
-        },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1014000114,
-        "x": 3,
-        "y": 1,
-        "z": -4,
-        "name": "擊中要害時下次必中要害9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17048209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            },
-            {
-              "on": "afterSync",
-              "if": "crit",
-              "do": [
-                {
-                  "op": "critNext",
-                  "who": "self"
-                }
-              ]
-            }
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1014000114, 3, -4, 10, 120, {
+        name: "擊中要害時下次必中要害9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17048209,
+          triggers: [
+            { on: "afterAttackHit", if: "crit", do: [{ op: "critNext", who: "self" }] },
+            { on: "afterSync", if: "crit", do: [{ op: "critNext", who: "self" }] }
           ]
         },
-        "encoded": true,
-        "desc": "擊中對手要害時，會讓自己變成下次必中要害狀態。"
-      },
-      {
-        "cell": 1014000115,
-        "x": -1,
-        "y": -1,
-        "z": 2,
-        "name": "特攻+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 5
-      },
-      {
-        "cell": 1014000116,
-        "x": -2,
-        "y": -1,
-        "z": 3,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014000117,
-        "x": -1,
-        "y": -2,
-        "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014000118,
-        "x": -3,
-        "y": -1,
-        "z": 4,
-        "name": "衝浪：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 57,
-        "value": 3
-      },
-      {
-        "cell": 1014000119,
-        "x": -2,
-        "y": -2,
-        "z": 4,
-        "name": "衝浪：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 57,
-        "value": 3
-      },
-      {
-        "cell": 1014000120,
-        "x": -1,
-        "y": -3,
-        "z": 4,
-        "name": "衝浪：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 57,
-        "value": 3
-      },
-      {
-        "cell": 1014000121,
-        "x": -3,
-        "y": -2,
-        "z": 5,
-        "name": "休想反抗……！：招式後招式次數回復2",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 11409,
-        "effect": {
-          "id": 13060202,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11409,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 11409,
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
+        encoded: true, desc: "擊中對手要害時，會讓自己變成下次必中要害狀態。"
+      }),
+      tile(1014000115, -1, 2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1014000116, -2, 3, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014000117, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014000118, -3, 4, 3, 36, { name: "衝浪：威力+3", kind: "power", moveId: 57, value: 3 }),
+      tile(1014000119, -2, 4, 3, 36, { name: "衝浪：威力+3", kind: "power", moveId: 57, value: 3 }),
+      tile(1014000120, -1, 4, 3, 36, { name: "衝浪：威力+3", kind: "power", moveId: 57, value: 3 }),
+      tile(1014000121, -3, 5, 7, 84, {
+        name: "休想反抗……！：招式後招式次數回復2", moveLevel: 2, kind: "passive", moveId: 11409,
+        effect: {
+          id: 13060202,
+          triggers: [{ on: "afterTrainer", moveId: 11409, do: [{ op: "restoreUse", moveId: 11409, n: 1, chance: 0.3 }] }],
+          notes: "30% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。道具類招式和訓練家招式只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1014000122,
-        "x": -2,
-        "y": -3,
-        "z": 5,
-        "name": "衝浪：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 57,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 57,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1014000122, -2, 5, 7, 84, {
+        name: "衝浪：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 57,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 57, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014000123,
-        "x": -1,
-        "y": -4,
-        "z": 5,
-        "name": "沙暴時ＨＰ回復１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17040901,
-          "notes": "沙暴時每次行動後回復自己的 HP，不影響輸出，未編碼。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014000123, -1, 5, 8, 96, {
+        name: "沙暴時ＨＰ回復１", moveLevel: 2, kind: "passive",
+        effect: { id: 17040901, notes: "沙暴時每次行動後回復自己的 HP，不影響輸出，未編碼。" }, encoded: false,
+        desc: "當天氣為沙暴時，寶可夢每次行動後都會回復自己的ＨＰ。"
+      }),
+      tile(1014000124, -3, 6, 10, 120, {
+        name: "休想反抗……！：招式後場地招式計量槽加速9", moveLevel: 3, kind: "passive", moveId: 11409,
+        effect: { id: 19023709, triggers: [{ on: "afterTrainer", moveId: 11409, do: [{ op: "gaugeAccelField" }] }] },
+        encoded: true, desc: "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
+      }),
+      tile(1014000125, -2, 6, 10, 120, {
+        name: "衝浪：招式後賦予特殊增強(１)9", moveLevel: 3, kind: "passive", moveId: 57,
+        effect: {
+          id: 17048709,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 57, do: [{ op: "upNext", who: "self", cat: "spec", n: 1 }] }]
         },
-        "encoded": false,
-        "desc": "當天氣為沙暴時，寶可夢每次行動後都會回復自己的ＨＰ。"
-      },
-      {
-        "cell": 1014000124,
-        "x": -3,
-        "y": -3,
-        "z": 6,
-        "name": "休想反抗……！：招式後場地招式計量槽加速9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 11409,
-        "effect": {
-          "id": 19023709,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 11409,
-              "do": [
-                {
-                  "op": "gaugeAccelField"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
+      }),
+      tile(1014000126, 1, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1014000127, 2, 1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1014000128, 1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1014000129, 3, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1014000130, 2, 2, 5, 60, {
+        name: "攻擊下降無效", kind: "passive", effect: { id: 18020101, statImmune: ["atk"], notes: "對手的招式或被動造成這個效果時會擋下來。" },
+        encoded: true, desc: "攻擊不會降低。"
+      }),
+      tile(1014000131, 1, 3, 3, 36, { name: "摧毀之地震：威力+3", kind: "power", moveId: 6030, value: 3 }),
+      tile(1014000132, 3, 2, 3, 36, { name: "摧毀之地震：威力+3", moveLevel: 2, kind: "power", moveId: 6030, value: 3 }),
+      tile(1014000133, 2, 3, 10, 120, {
+        name: "首次拍組招式後下次效果絕佳威力提升", moveLevel: 2, kind: "passive",
+        effect: { id: 17045101, triggers: [{ on: "afterSync", first: true, do: [{ op: "seNext", who: "self" }] }] },
+        encoded: true, desc: "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
+      }),
+      tile(1014000134, 1, 4, 10, 120, {
+        name: "沙暴時招式計量槽加速3", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 12010403, gaugeAccel: [{ n: 3, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "沙暴時計量槽累積 ×[1＋3×25%÷拍組數]（引擎的 gaugeAccel 公式，沿用下雨時計量槽加速的先例）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會讓我方場地變成招式計量槽加速狀態。"
-      },
-      {
-        "cell": 1014000125,
-        "x": -2,
-        "y": -4,
-        "z": 6,
-        "name": "衝浪：招式後賦予特殊增強(１)9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 57,
-        "effect": {
-          "id": 17048709,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 57,
-              "do": [
-                {
-                  "op": "upNext",
-                  "who": "self",
-                  "cat": "spec",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當天氣為沙暴時，招式計量槽會累積得較快。"
+      }),
+      tile(1014000135, 3, 3, 8, 96, {
+        name: "效果絕佳時威力提升５", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 13010405, power: [{ scope: "move", value: 0.5, cond: "superEffective" }],
+          notes: "等級 5 → +50%（官方效果資料 13010405）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，會提高自己的下次特殊招式威力增強１階段。"
-      },
-      {
-        "cell": 1014000126,
-        "x": 1,
-        "y": -2,
-        "z": 1,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1014000127,
-        "x": 2,
-        "y": -3,
-        "z": 1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1014000128,
-        "x": 1,
-        "y": -3,
-        "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1014000129,
-        "x": 3,
-        "y": -4,
-        "z": 1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1014000130,
-        "x": 2,
-        "y": -4,
-        "z": 2,
-        "name": "攻擊下降無效",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "passive",
-        "effect": {
-          "id": 18020101,
-          "statImmune": [
-            "atk"
-          ],
-          "notes": "對手的招式或被動造成這個效果時會擋下來。"
+        encoded: true, desc: "當效果絕佳時，會提高該招式的威力。"
+      }),
+      tile(1014000136, 2, 4, 10, 120, {
+        name: "沙暴時拍組招式提升9", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 16011809, power: [{ scope: "sync", value: 0.9, cond: { k: "weather", key: "sandstorm" } }],
+          notes: "等級 9 → +90%（官方效果資料 16011809）。"
         },
-        "encoded": true,
-        "desc": "攻擊不會降低。"
-      },
-      {
-        "cell": 1014000131,
-        "x": 1,
-        "y": -4,
-        "z": 3,
-        "name": "摧毀之地震：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 6030,
-        "value": 3
-      },
-      {
-        "cell": 1014000132,
-        "x": 3,
-        "y": -5,
-        "z": 2,
-        "name": "摧毀之地震：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 6030,
-        "value": 3
-      },
-      {
-        "cell": 1014000133,
-        "x": 2,
-        "y": -5,
-        "z": 3,
-        "name": "首次拍組招式後下次效果絕佳威力提升",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17045101,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "first": true,
-              "do": [
-                {
-                  "op": "seNext",
-                  "who": "self"
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "當天氣為沙暴時，會提高拍組招式的威力。"
+      }),
+      tile(1014000137, -2, 1, 3, 36, { name: "冰凍之風：命中率+5", kind: "accuracy", moveId: 196, value: 5 }),
+      tile(1014000138, -3, 1, 3, 36, { name: "冰凍之風：威力+3", kind: "power", moveId: 196, value: 3 }),
+      tile(1014000139, -2, 0, 3, 36, { name: "冰凍之風：威力+3", kind: "power", moveId: 196, value: 3 }),
+      tile(1014000140, -1, -1, 3, 36, { name: "冰凍之風：威力+3", kind: "power", moveId: 196, value: 3 }),
+      tile(1014000141, -3, 0, 7, 84, { name: "特攻+20", moveLevel: 2, kind: "stat", stat: "spa", value: 20 }),
+      tile(1014000142, -2, -1, 7, 84, {
+        name: "冰凍之風：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 196,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 196, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "首次使出拍組招式時，會讓自己變成下次效果絕佳威力提升狀態。"
-      },
-      {
-        "cell": 1014000134,
-        "x": 1,
-        "y": -5,
-        "z": 4,
-        "name": "沙暴時招式計量槽加速3",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 12010403,
-          "gaugeAccel": [
-            {
-              "n": 3,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "沙暴時計量槽累積 ×[1＋3×25%÷拍組數]（引擎的 gaugeAccel 公式，沿用下雨時計量槽加速的先例）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1014000143, -1, -2, 10, 120, {
+        name: "沙暴時全種類下降無效", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18021001, statImmune: ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
+          immuneIf: { k: "weather", key: "sandstorm" }
         },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，招式計量槽會累積得較快。"
-      },
-      {
-        "cell": 1014000135,
-        "x": 3,
-        "y": -6,
-        "z": 3,
-        "name": "效果絕佳時威力提升５",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 13010405,
-          "power": [
-            {
-              "scope": "move",
-              "value": 0.5,
-              "cond": "superEffective"
-            }
-          ],
-          "notes": "等級 5 → +50%（官方效果資料 13010405）。"
+        encoded: true, desc: "當天氣為沙暴時，所有的能力都不會降低。"
+      }),
+      tile(1014000144, -3, -1, 10, 120, {
+        name: "冰凍之風：對手中招後特防下降9", moveLevel: 3, kind: "passive", moveId: 196,
+        effect: {
+          id: 18099209,
+          triggers: [{ on: "afterAttackHit", moveId: 196, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }]
         },
-        "encoded": true,
-        "desc": "當效果絕佳時，會提高該招式的威力。"
-      },
-      {
-        "cell": 1014000136,
-        "x": 2,
-        "y": -6,
-        "z": 4,
-        "name": "沙暴時拍組招式提升9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 16011809,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.9,
-              "cond": {
-                "k": "weather",
-                "key": "sandstorm"
-              }
-            }
-          ],
-          "notes": "等級 9 → +90%（官方效果資料 16011809）。"
+        encoded: true, desc: "當以對手為對象的招式成功時，會降低對手的特防１階段。"
+      }),
+      tile(1014000145, -2, -2, 10, 120, {
+        name: "寶可夢出招後下次不消耗計量槽2", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 17044102, triggers: [{ on: "afterMove", do: [{ op: "freeNext", who: "self", chance: 0.3 }] }],
+          notes: "等級 2 → 30% 機率，依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1014000137,
-        "x": -2,
-        "y": 1,
-        "z": 1,
-        "name": "冰凍之風：命中率+5",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "accuracy",
-        "moveId": 196,
-        "value": 5
-      },
-      {
-        "cell": 1014000138,
-        "x": -3,
-        "y": 2,
-        "z": 1,
-        "name": "冰凍之風：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 196,
-        "value": 3
-      },
-      {
-        "cell": 1014000139,
-        "x": -2,
-        "y": 2,
-        "z": 0,
-        "name": "冰凍之風：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 196,
-        "value": 3
-      },
-      {
-        "cell": 1014000140,
-        "x": -1,
-        "y": 2,
-        "z": -1,
-        "name": "冰凍之風：威力+3",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "power",
-        "moveId": 196,
-        "value": 3
-      },
-      {
-        "cell": 1014000141,
-        "x": -3,
-        "y": 3,
-        "z": 0,
-        "name": "特攻+20",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spa",
-        "value": 20
-      },
-      {
-        "cell": 1014000142,
-        "x": -2,
-        "y": 3,
-        "z": -1,
-        "name": "冰凍之風：招式後招式計量槽增加3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 196,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 196,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 40% 機率計量槽 +1，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1014000143,
-        "x": -1,
-        "y": 3,
-        "z": -2,
-        "name": "沙暴時全種類下降無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18021001,
-          "statImmune": ["atk", "def", "spa", "spd", "spe", "acc", "eva", "crit"],
-          "immuneIf": { "k": "weather", "key": "sandstorm" }
-        },
-        "encoded": true,
-        "desc": "當天氣為沙暴時，所有的能力都不會降低。"
-      },
-      {
-        "cell": 1014000144,
-        "x": -3,
-        "y": 4,
-        "z": -1,
-        "name": "冰凍之風：對手中招後特防下降9",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 196,
-        "effect": {
-          "id": 18099209,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 196,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "hitTargets",
-                  "stat": "spd",
-                  "n": -1
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "當以對手為對象的招式成功時，會降低對手的特防１階段。"
-      },
-      {
-        "cell": 1014000145,
-        "x": -2,
-        "y": 4,
-        "z": -2,
-        "name": "寶可夢出招後下次不消耗計量槽2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17044102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "freeNext",
-                  "who": "self",
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "等級 2 → 30% 機率，依「有機率的追加效果」設定。"
-        },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有３０％的機率會讓自己變成下次計量槽消耗０狀態。"
-      },
-      {
-        "cell": 1014000146,
-        "x": 0,
-        "y": -3,
-        "z": 3,
-        "name": "憶起過往之 地面衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 100600,
-        "value": 25
-      },
-      {
-        "cell": 1014000147,
-        "x": 0,
-        "y": 3,
-        "z": -3,
-        "name": "憶起過往之 地面衝擊：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 100600,
-        "value": 25
-      }
+        encoded: true, desc: "在寶可夢使出招式時，有３０％的機率會讓自己變成下次計量槽消耗０狀態。"
+      }),
+      tile(1014000146, 0, 3, 5, 60, { name: "憶起過往之 地面衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 100600, value: 25 }),
+      tile(1014000147, 0, -3, 5, 60, { name: "憶起過往之 地面衝擊：威力+25", moveLevel: 3, kind: "power", moveId: 100600, value: 25 })
     ],
     "luckyExclusive": [
       {

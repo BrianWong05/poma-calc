@@ -1,5 +1,6 @@
 /* 大吾＆巨金怪 — 來源：brybry 遊戲資料表（trainerId 10090000000，2026-12-14 取得，首次推出 2020-02-14）；格式見 FORMAT.md */
 (function (root) {
+  const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
     "id": "10090000000",
     "releaseDate": "2020-02-14",
@@ -289,852 +290,182 @@
       "notes": "PassiveSkillChild：13081305 防禦提升時寶可夢招式及拍組招式↑５（+50%，依通用規則等級 × 10%，條件是自己的防禦階段大於 0）、17042101 首次拍組招式後賦予挺住Ｇ、17073909 快攻招式後賦予物理增強(１)Ｇ（快攻招式只有子彈拳 418）。"
     },
     "grid": [
-      {
-        "cell": 1009000000,
-        "x": 1, "y": 0, "z": -1,
-        "name": "HP+10",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009000001,
-        "x": 1, "y": -1, "z": 0,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1009000002,
-        "x": 0, "y": -1, "z": 1,
-        "name": "防禦+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009000003,
-        "x": -1, "y": 0, "z": 1,
-        "name": "攻擊+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1009000004,
-        "x": -1, "y": 1, "z": 0,
-        "name": "特防+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009000005,
-        "x": 0, "y": 1, "z": -1,
-        "name": "速度+5",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009000006,
-        "x": 1, "y": 1, "z": -2,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1009000007,
-        "x": 2, "y": 1, "z": -3,
-        "name": "攻擊+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1009000008,
-        "x": 3, "y": 1, "z": -4,
-        "name": "彗星拳：威力+4",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "power",
-        "moveId": 309,
-        "value": 4
-      },
-      {
-        "cell": 1009000009,
-        "x": 1, "y": 2, "z": -3,
-        "name": "彗星拳：威力+4",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "power",
-        "moveId": 309,
-        "value": 4
-      },
-      {
-        "cell": 1009000010,
-        "x": 2, "y": 2, "z": -4,
-        "name": "彗星拳：招式後招式計量槽增加2",
-        "energy": 6,
-        "orbs": 72,
-        "kind": "passive",
-        "moveId": 309,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 309,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+      tile(1009000000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009000001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1009000002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009000003, -1, 1, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1009000004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009000005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009000006, 1, -2, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1009000007, 2, -3, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1009000008, 3, -4, 2, 24, { name: "彗星拳：威力+4", kind: "power", moveId: 309, value: 4 }),
+      tile(1009000009, 1, -3, 2, 24, { name: "彗星拳：威力+4", kind: "power", moveId: 309, value: 4 }),
+      tile(1009000010, 2, -4, 6, 72, {
+        name: "彗星拳：招式後招式計量槽增加2", kind: "passive", moveId: 309,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 309, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009000011,
-        "x": 3, "y": 2, "z": -5,
-        "name": "彗星拳：威力+4",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "power",
-        "moveId": 309,
-        "value": 4
-      },
-      {
-        "cell": 1009000012,
-        "x": 1, "y": 3, "z": -4,
-        "name": "彗星拳：威力+4",
-        "energy": 2,
-        "orbs": 24,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 309,
-        "value": 4
-      },
-      {
-        "cell": 1009000013,
-        "x": 2, "y": 3, "z": -5,
-        "name": "彗星拳：招式後招式計量槽增加2",
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 309,
-        "effect": {
-          "id": 12020102,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 309,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009000011, 3, -5, 2, 24, { name: "彗星拳：威力+4", kind: "power", moveId: 309, value: 4 }),
+      tile(1009000012, 1, -4, 2, 24, { name: "彗星拳：威力+4", moveLevel: 2, kind: "power", moveId: 309, value: 4 }),
+      tile(1009000013, 2, -5, 6, 72, {
+        name: "彗星拳：招式後招式計量槽增加2", moveLevel: 2, kind: "passive", moveId: 309,
+        effect: {
+          id: 12020102,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 309, do: [{ op: "gauge", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009000014,
-        "x": 3, "y": 3, "z": -6,
-        "name": "彗星拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 309,
-        "value": 4
-      },
-      {
-        "cell": 1009000015,
-        "x": 1, "y": 4, "z": -5,
-        "name": "彗星拳：威力+4",
-        "energy": 3,
-        "orbs": 36,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 309,
-        "value": 4
-      },
-      {
-        "cell": 1009000016,
-        "x": 2, "y": 4, "z": -6,
-        "name": "彗星拳：提升機率↑1",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 309,
-        "effect": {
-          "statUpChanceMultiplier": 2,
-          "notes": "提升機率↑1：依官方效果資料 22010501，成功率變成 2 倍。只提高彗星拳本身的追加效果：彗星拳的攻擊+1 20% → 40%。依「有機率的追加效果」設定。"
+        encoded: true, desc: "招式成功時，有３０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009000014, 3, -6, 3, 36, { name: "彗星拳：威力+4", moveLevel: 2, kind: "power", moveId: 309, value: 4 }),
+      tile(1009000015, 1, -5, 3, 36, { name: "彗星拳：威力+4", moveLevel: 3, kind: "power", moveId: 309, value: 4 }),
+      tile(1009000016, 2, -6, 10, 120, {
+        name: "彗星拳：提升機率↑1", moveLevel: 3, kind: "passive", moveId: 309,
+        effect: {
+          statUpChanceMultiplier: 2,
+          notes: "提升機率↑1：依官方效果資料 22010501，成功率變成 2 倍。只提高彗星拳本身的追加效果：彗星拳的攻擊+1 20% → 40%。依「有機率的追加效果」設定。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可提高能力值時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1009000017,
-        "x": -1, "y": -1, "z": 2,
-        "name": "HP+10",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 10
-      },
-      {
-        "cell": 1009000018,
-        "x": -2, "y": -1, "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009000019,
-        "x": -3, "y": -1, "z": 4,
-        "name": "力量強化：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "kind": "passive",
-        "moveId": 19010,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 19010,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 19010,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "當招式的追加效果可提高能力值時，會提高該追加效果的成功率。"
+      }),
+      tile(1009000017, -1, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1009000018, -2, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009000019, -3, 4, 7, 84, {
+        name: "力量強化：招式後招式次數回復3", kind: "passive", moveId: 19010,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 19010, do: [{ op: "restoreUse", moveId: 19010, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009000020,
-        "x": -1, "y": -2, "z": 3,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009000021,
-        "x": -2, "y": -2, "z": 4,
-        "name": "防禦+10",
-        "energy": 4,
-        "orbs": 48,
-        "kind": "stat",
-        "stat": "def",
-        "value": 10
-      },
-      {
-        "cell": 1009000022,
-        "x": -3, "y": -2, "z": 5,
-        "name": "攻擊+10",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1009000023,
-        "x": -1, "y": -3, "z": 4,
-        "name": "誰叫我是第一呢：招式後招式次數回復3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 10900,
-        "effect": {
-          "id": 13060203,
-          "triggers": [
-            {
-              "on": "afterTrainer",
-              "moveId": 10900,
-              "do": [
-                {
-                  "op": "restoreUse",
-                  "moveId": 10900,
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009000020, -1, 3, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009000021, -2, 4, 4, 48, { name: "防禦+10", kind: "stat", stat: "def", value: 10 }),
+      tile(1009000022, -3, 5, 5, 60, { name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1009000023, -1, 4, 7, 84, {
+        name: "誰叫我是第一呢：招式後招式次數回復3", moveLevel: 2, kind: "passive", moveId: 10900,
+        effect: {
+          id: 13060203,
+          triggers: [{ on: "afterTrainer", moveId: 10900, do: [{ op: "restoreUse", moveId: 10900, n: 1, chance: 0.4 }] }],
+          notes: "40% 機率該招式的使用次數回復 1，依「有機率的追加效果」設定。訓練家招式和道具只會觸發 afterTrainer。"
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
-      },
-      {
-        "cell": 1009000024,
-        "x": -2, "y": -3, "z": 5,
-        "name": "特防+10",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 10
-      },
-      {
-        "cell": 1009000025,
-        "x": -3, "y": -3, "z": 6,
-        "name": "寶可夢出招後特防↑Ｇ１",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 18043701,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "allies",
-                  "stat": "spd",
-                  "n": 1,
-                  "chance": 0.2
-                }
-              ]
-            }
-          ],
-          "notes": "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。算一次能力提高（allyStatUp）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫該招式的使用次數回復１次。"
+      }),
+      tile(1009000024, -2, 5, 4, 48, { name: "特防+10", moveLevel: 2, kind: "stat", stat: "spd", value: 10 }),
+      tile(1009000025, -3, 6, 8, 96, {
+        name: "寶可夢出招後特防↑Ｇ１", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 18043701,
+          triggers: [{ on: "afterMove", do: [{ op: "stat", who: "allies", stat: "spd", n: 1, chance: 0.2 }] }],
+          notes: "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。算一次能力提高（allyStatUp）。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有２０％的機率會提高我方全體拍組的特防１階段。"
-      },
-      {
-        "cell": 1009000026,
-        "x": -1, "y": -4, "z": 5,
-        "name": "解除異常狀態",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 17030501,
-          "cureFirst": "abnormal"
+        encoded: true, desc: "在寶可夢使出招式時，有２０％的機率會提高我方全體拍組的特防１階段。"
+      }),
+      tile(1009000026, -1, 5, 4, 48, {
+        name: "解除異常狀態", moveLevel: 3, kind: "passive", effect: { id: 17030501, cureFirst: "abnormal" }, encoded: true,
+        desc: "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
+      }),
+      tile(1009000027, -2, 6, 8, 96, {
+        name: "寶可夢出招後防禦↑２", moveLevel: 3, kind: "passive",
+        effect: {
+          id: 18040802,
+          triggers: [{ on: "afterMove", do: [{ op: "stat", who: "self", stat: "def", n: 1, chance: 0.3 }] }],
+          notes: "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "當自己首次陷入異常狀態時，會解除自己的異常狀態。"
-      },
-      {
-        "cell": 1009000027,
-        "x": -2, "y": -4, "z": 6,
-        "name": "寶可夢出招後防禦↑２",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": {
-          "id": 18040802,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "def",
-                  "n": 1,
-                  "chance": 0.3
-                }
-              ]
-            }
-          ],
-          "notes": "30% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "在寶可夢使出招式時，有３０％的機率會提高自己的防禦１階段。"
+      }),
+      tile(1009000028, 2, -1, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1009000029, 3, -1, 5, 60, { name: "鐵頭：威力+5", kind: "power", moveId: 442, value: 5 }),
+      tile(1009000030, 2, 0, 3, 36, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009000031, 3, 0, 5, 60, { name: "鐵頭：威力+5", moveLevel: 2, kind: "power", moveId: 442, value: 5 }),
+      tile(1009000032, 1, 1, 3, 36, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1009000033, 2, 1, 6, 72, {
+        name: "鐵頭：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 442,
+        effect: {
+          id: 12020103,
+          triggers: [{ on: "afterMove", requireHit: true, moveId: 442, do: [{ op: "gauge", n: 1, chance: 0.4 }] }],
+          notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，有３０％的機率會提高自己的防禦１階段。"
-      },
-      {
-        "cell": 1009000028,
-        "x": 2, "y": -1, "z": -1,
-        "name": "速度+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "spe",
-        "value": 5
-      },
-      {
-        "cell": 1009000029,
-        "x": 3, "y": -2, "z": -1,
-        "name": "鐵頭：威力+5",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "power",
-        "moveId": 442,
-        "value": 5
-      },
-      {
-        "cell": 1009000030,
-        "x": 2, "y": -2, "z": 0,
-        "name": "特防+5",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009000031,
-        "x": 3, "y": -3, "z": 0,
-        "name": "鐵頭：威力+5",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 442,
-        "value": 5
-      },
-      {
-        "cell": 1009000032,
-        "x": 1, "y": -2, "z": 1,
-        "name": "特防+5",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "stat",
-        "stat": "spd",
-        "value": 5
-      },
-      {
-        "cell": 1009000033,
-        "x": 2, "y": -3, "z": 1,
-        "name": "鐵頭：招式後招式計量槽增加3",
-        "energy": 6,
-        "orbs": 72,
-        "moveLevel": 2,
-        "kind": "passive",
-        "moveId": 442,
-        "effect": {
-          "id": 12020103,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "requireHit": true,
-              "moveId": 442,
-              "do": [
-                {
-                  "op": "gauge",
-                  "n": 1,
-                  "chance": 0.4
-                }
-              ]
-            }
-          ],
-          "notes": "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
+        encoded: true, desc: "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
+      }),
+      tile(1009000034, 3, 1, 10, 120, {
+        name: "鐵頭：妨害機率提升１", moveLevel: 3, kind: "passive", moveId: 442,
+        effect: {
+          id: 22010201, statusChanceMultiplier: 2, statusFamily: "interference",
+          notes: "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。只作用在「狀態」類追加效果（畏縮）。", moveId: 442
         },
-        "encoded": true,
-        "desc": "招式成功時，有４０％的機率會幫自己增加１條招式計量槽。"
-      },
-      {
-        "cell": 1009000034,
-        "x": 3, "y": -4, "z": 1,
-        "name": "鐵頭：妨害機率提升１",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 442,
-        "effect": {
-          "id": 22010201,
-          "statusChanceMultiplier": 2,
-          "statusFamily": "interference",
-          "notes": "妨害機率提升１：依官方效果資料 22010201，成功率變成 2 倍。只作用在「狀態」類追加效果（畏縮）。",
-          "moveId": 442
+        encoded: true,
+        desc: "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
+      }),
+      tile(1009000035, 1, 2, 5, 60, { name: "鐵頭：威力+5", moveLevel: 2, kind: "power", moveId: 442, value: 5 }),
+      tile(1009000036, 2, 2, 5, 60, { name: "鐵頭：威力+5", moveLevel: 3, kind: "power", moveId: 442, value: 5 }),
+      tile(1009000037, -2, 1, 3, 36, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1009000038, -3, 1, 5, 60, { name: "攻擊+10", kind: "stat", stat: "atk", value: 10 }),
+      tile(1009000039, -2, 0, 10, 120, {
+        name: "依攻擊升幅拍組招式↑", kind: "passive",
+        effect: {
+          id: 16010601, power: [{ scope: "sync", stat: "atk", byStage: [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] }],
+          notes: "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
         },
-        "encoded": true,
-        "desc": "當招式的追加效果可使對手陷入畏縮、混亂或束縛狀態時，會提高該追加效果的成功率。"
-      },
-      {
-        "cell": 1009000035,
-        "x": 1, "y": -3, "z": 2,
-        "name": "鐵頭：威力+5",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "power",
-        "moveId": 442,
-        "value": 5
-      },
-      {
-        "cell": 1009000036,
-        "x": 2, "y": -4, "z": 2,
-        "name": "鐵頭：威力+5",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 442,
-        "value": 5
-      },
-      {
-        "cell": 1009000037,
-        "x": -2, "y": 1, "z": 1,
-        "name": "攻擊+5",
-        "energy": 3,
-        "orbs": 36,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 5
-      },
-      {
-        "cell": 1009000038,
-        "x": -3, "y": 2, "z": 1,
-        "name": "攻擊+10",
-        "energy": 5,
-        "orbs": 60,
-        "kind": "stat",
-        "stat": "atk",
-        "value": 10
-      },
-      {
-        "cell": 1009000039,
-        "x": -2, "y": 2, "z": 0,
-        "name": "依攻擊升幅拍組招式↑",
-        "energy": 10,
-        "orbs": 120,
-        "kind": "passive",
-        "effect": {
-          "id": 16010601,
-          "power": [
-            {
-              "scope": "sync",
-              "stat": "atk",
-              "byStage": [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1]
-            }
-          ],
-          "notes": "依官方效果資料（PassiveSkillElement 16010601），攻擊 +1～+6 時分別加成 17%、33%、50%、67%、84%、100%。"
+        encoded: true, desc: "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
+      }),
+      tile(1009000040, -3, 0, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1009000041, -1, -1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1009000042, -2, -1, 8, 96, {
+        name: "拍組招式後ＨＰ中回復2", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 11010602, triggers: [{ on: "afterSync", do: [{ op: "healMaxHp", percent: 40 }] }],
+          notes: "回復自己最大 HP 的 40%，以 healMaxHp 表示。"
         },
-        "encoded": true,
-        "desc": "自己的攻擊提高得越多，拍組招式的威力就提高得越多。"
-      },
-      {
-        "cell": 1009000040,
-        "x": -3, "y": 3, "z": 0,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1009000041,
-        "x": -1, "y": 2, "z": -1,
-        "name": "防禦+5",
-        "energy": 2,
-        "orbs": 24,
-        "kind": "stat",
-        "stat": "def",
-        "value": 5
-      },
-      {
-        "cell": 1009000042,
-        "x": -2, "y": 3, "z": -1,
-        "name": "拍組招式後ＨＰ中回復2",
-        "energy": 8,
-        "orbs": 96,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 11010602,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "healMaxHp",
-                  "percent": 40
-                }
-              ]
-            }
-          ],
-          "notes": "回復自己最大 HP 的 40%，以 healMaxHp 表示。"
+        encoded: true, desc: "使出拍組招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
+      }),
+      tile(1009000043, -3, -1, 10, 120, {
+        name: "再次挺住２", moveLevel: 3, kind: "passive", effect: null, encoded: false,
+        desc: "除了特定情況之外，當挺住的效果使ＨＰ剩下１時，有３０％的機率會讓自己再次變成挺住狀態。"
+      }),
+      tile(1009000044, -1, -2, 4, 48, { name: "HP+20", moveLevel: 2, kind: "stat", stat: "hp", value: 20 }),
+      tile(1009000045, -2, -2, 10, 120, {
+        name: "子彈拳：寶可夢出招後要害率↑９", moveLevel: 3, kind: "passive", moveId: 418,
+        effect: { id: 18043609, triggers: [{ on: "afterMove", moveId: 418, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }] },
+        encoded: true, desc: "在寶可夢使出招式時，會提高自己的擊中要害率１階段。"
+      }),
+      tile(1009000046, 0, -3, 5, 60, { name: "漂泊藏石家之彗星拳：威力+25", moveLevel: 3, kind: "power", moveId: 60700, value: 25 }),
+      tile(1009000047, 0, 3, 5, 60, { name: "漂泊藏石家之彗星拳：威力+25", moveLevel: 3, kind: "power", moveId: 60700, value: 25 }),
+      tile(1009000048, 0, -2, 5, 60, {
+        name: "畏縮無效", moveLevel: 2, kind: "passive", effect: { id: 17010801, immune: ["flinch"] }, encoded: true,
+        desc: "不會陷入畏縮狀態。"
+      }),
+      tile(1009000049, 0, -4, 10, 120, {
+        name: "拍組招式後防禦下降Ｇ2", moveLevel: 4, kind: "passive",
+        effect: { id: 18107702, triggers: [{ on: "afterSync", do: [{ op: "stat", who: "opps", stat: "def", n: -2 }] }] },
+        encoded: true, desc: "使出拍組招式後，會降低對手全體拍組的防禦２階段。"
+      }),
+      tile(1009000050, -1, -3, 10, 120, {
+        name: "子彈拳：攻擊時賦予畏縮９", moveLevel: 5, kind: "passive", moveId: 418,
+        effect: {
+          id: 17041309,
+          triggers: [{ on: "afterAttackHit", moveId: 418, do: [{ op: "status", who: "target", kind: "flinch" }] }]
         },
-        "encoded": true,
-        "desc": "使出拍組招式後，會回復自己的ＨＰ，約為自己最大ＨＰ的４０％。"
-      },
-      {
-        "cell": 1009000043,
-        "x": -3, "y": 4, "z": -1,
-        "name": "再次挺住２",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "除了特定情況之外，當挺住的效果使ＨＰ剩下１時，有３０％的機率會讓自己再次變成挺住狀態。"
-      },
-      {
-        "cell": 1009000044,
-        "x": -1, "y": 3, "z": -2,
-        "name": "HP+20",
-        "energy": 4,
-        "orbs": 48,
-        "moveLevel": 2,
-        "kind": "stat",
-        "stat": "hp",
-        "value": 20
-      },
-      {
-        "cell": 1009000045,
-        "x": -2, "y": 4, "z": -2,
-        "name": "子彈拳：寶可夢出招後要害率↑９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 3,
-        "kind": "passive",
-        "moveId": 418,
-        "effect": {
-          "id": 18043609,
-          "triggers": [
-            {
-              "on": "afterMove",
-              "moveId": 418,
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "self",
-                  "stat": "crit",
-                  "n": 1
-                }
-              ]
-            }
-          ]
+        encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
+      }),
+      tile(1009000051, 0, 2, 7, 84, {
+        name: "防禦提升時拍組招式威力提升3", moveLevel: 2, kind: "passive",
+        effect: {
+          id: 16014903, power: [{ scope: "sync", value: 0.3, cond: { k: "selfStatUp", stat: "def" } }],
+          notes: "防禦提升時拍組招式威力提升３：+30%（每階 10%），條件是自己的防禦階段大於 0。"
         },
-        "encoded": true,
-        "desc": "在寶可夢使出招式時，會提高自己的擊中要害率１階段。"
-      },
-      {
-        "cell": 1009000046,
-        "x": 0, "y": 3, "z": -3,
-        "name": "漂泊藏石家之彗星拳：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 60700,
-        "value": 25
-      },
-      {
-        "cell": 1009000047,
-        "x": 0, "y": -3, "z": 3,
-        "name": "漂泊藏石家之彗星拳：威力+25",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 3,
-        "kind": "power",
-        "moveId": 60700,
-        "value": 25
-      },
-      {
-        "cell": 1009000048,
-        "x": 0, "y": 2, "z": -2,
-        "name": "畏縮無效",
-        "energy": 5,
-        "orbs": 60,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 17010801,
-          "immune": [
-            "flinch"
-          ]
-        },
-        "encoded": true,
-        "desc": "不會陷入畏縮狀態。"
-      },
-      {
-        "cell": 1009000049,
-        "x": 0, "y": 4, "z": -4,
-        "name": "拍組招式後防禦下降Ｇ2",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": {
-          "id": 18107702,
-          "triggers": [
-            {
-              "on": "afterSync",
-              "do": [
-                {
-                  "op": "stat",
-                  "who": "opps",
-                  "stat": "def",
-                  "n": -2
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出拍組招式後，會降低對手全體拍組的防禦２階段。"
-      },
-      {
-        "cell": 1009000050,
-        "x": -1, "y": 4, "z": -3,
-        "name": "子彈拳：攻擊時賦予畏縮９",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "moveId": 418,
-        "effect": {
-          "id": 17041309,
-          "triggers": [
-            {
-              "on": "afterAttackHit",
-              "moveId": 418,
-              "do": [
-                {
-                  "op": "status",
-                  "who": "target",
-                  "kind": "flinch"
-                }
-              ]
-            }
-          ]
-        },
-        "encoded": true,
-        "desc": "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
-      },
-      {
-        "cell": 1009000051,
-        "x": 0, "y": -2, "z": 2,
-        "name": "防禦提升時拍組招式威力提升3",
-        "energy": 7,
-        "orbs": 84,
-        "moveLevel": 2,
-        "kind": "passive",
-        "effect": {
-          "id": 16014903,
-          "power": [
-            {
-              "scope": "sync",
-              "value": 0.3,
-              "cond": {
-                "k": "selfStatUp",
-                "stat": "def"
-              }
-            }
-          ],
-          "notes": "防禦提升時拍組招式威力提升３：+30%（每階 10%），條件是自己的防禦階段大於 0。"
-        },
-        "encoded": true,
-        "desc": "當自己的防禦提高時，會提高拍組招式的威力。"
-      },
-      {
-        "cell": 1009000052,
-        "x": 0, "y": -4, "z": 4,
-        "name": "首次拍組招式後下次傷害防禦",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 4,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
-      },
-      {
-        "cell": 1009000053,
-        "x": 1, "y": -4, "z": 3,
-        "name": "擊中要害無效",
-        "energy": 10,
-        "orbs": 120,
-        "moveLevel": 5,
-        "kind": "passive",
-        "effect": null,
-        "encoded": false,
-        "desc": "對手的攻擊不會擊中要害。"
-      },
-      {
-        "cell": 1800102702,
-        "x": -4, "y": 2, "z": 2,
-        "name": "漂泊藏石家之彗星拳：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 60700,
-        "value": 30
-      },
-      {
-        "cell": 1800102703,
-        "x": -4, "y": 1, "z": 3,
-        "name": "漂泊藏石家之彗星拳：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 60700,
-        "value": 30
-      },
-      {
-        "cell": 1800102704,
-        "x": -4, "y": 0, "z": 4,
-        "name": "漂泊藏石家之彗星拳：威力+30",
-        "energy": 0,
-        "orbs": 5,
-        "kind": "power",
-        "moveId": 60700,
-        "value": 30
-      }
+        encoded: true, desc: "當自己的防禦提高時，會提高拍組招式的威力。"
+      }),
+      tile(1009000052, 0, 4, 10, 120, {
+        name: "首次拍組招式後下次傷害防禦", moveLevel: 4, kind: "passive", effect: null, encoded: false,
+        desc: "首次使出拍組招式時，會讓自己變成下次傷害防禦狀態。"
+      }),
+      tile(1009000053, 1, 3, 10, 120, { name: "擊中要害無效", moveLevel: 5, kind: "passive", effect: null, encoded: false, desc: "對手的攻擊不會擊中要害。" }),
+      tile(1800102702, -4, 2, 0, 5, { name: "漂泊藏石家之彗星拳：威力+30", kind: "power", moveId: 60700, value: 30 }),
+      tile(1800102703, -4, 3, 0, 5, { name: "漂泊藏石家之彗星拳：威力+30", kind: "power", moveId: 60700, value: 30 }),
+      tile(1800102704, -4, 4, 0, 5, { name: "漂泊藏石家之彗星拳：威力+30", kind: "power", moveId: 60700, value: 30 })
     ],
     "luckyExclusive": [
       {
