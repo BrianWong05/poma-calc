@@ -1,0 +1,38 @@
+name: Deploy site
+
+# GitHub Pages 讓瀏覽器把每個檔案留 10 分鐘，剛更新完會拿到新的頁面配舊的程式，頁面就壞了。
+# 所以發佈前在頁面裡的 .js 和 .css 網址後面加上內容的代碼（engine.js?v=1a2b3c4d5e）：內容改了，網址就跟著改。repo 裡的檔案不變。
+# Settings → Pages → Source 要選「GitHub Actions」
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version the script and stylesheet URLs
+        run: |
+          perl -i -pe 's{\b((?:src|href)="([^":?#]+\.(?:js|css)))"}{
+            my $hash = substr(`git hash-object "$2"`, 0, 10) or die "$ARGV: $2 not found\n";
+            qq($1?v=$hash")
+          }ge' *.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5
