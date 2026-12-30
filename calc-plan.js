@@ -26,10 +26,11 @@
     }));
   }
   const currentFoes = d => d.mode === 'tower' ? d.tower.foes : d.mode === 'sparring' ? d.sparring.foes : d.foes;
-  // 舊存檔：消耗次數的「剩下一半以下時」以前和「首次ＨＰ減半時」共用「開場前已觸發」，現在是自己的「不要發動」
-  function readAlly(a, t, i) {
+  // 舊存檔：消耗次數的「剩下一半以下時」以前和「首次ＨＰ減半時」共用「開場前已觸發」，現在是自己的「不要發動」。
+  // 新的存檔不換：那是清掉石盤的「首次ＨＰ減半時」之後留著的勾，沒有要關掉別的被動
+  function readAlly(a, t, i, old) {
     a = obj(a);
-    if (!a.halfHpUsed || !t) return a;
+    if (!old || !a.halfHpUsed || !t) return a;
     const triggers = E.buildUnit(PAIRS[t.pairId], t, i).passives.flatMap(p => p.triggers || []);
     if (triggers.some(x => x.on === 'firstHalfHp') || !triggers.some(x => x.on === 'hpDrop' && !x.firstForTrigger)) return a;
     const { halfHpUsed, ...rest } = a;
@@ -69,7 +70,7 @@
       seMode: (d.seMode || obj(d.config).seRuleMode) === 'multiply' ? 'multiply' : null,
       team,
       foes: readFoes(d.foes),
-      allies: [0, 1, 2].map(i => readAlly(arr(d.allies)[i], team[i], i)),
+      allies: [0, 1, 2].map(i => readAlly(arr(d.allies)[i], team[i], i, d.challenge?.cheer == null)),   // challenge.cheer 是分開之後才加的，每份新存檔都有
       field: (({ circlePhys, circleSpec, circleDef, ...f }) => (f.circles == null ? f : { ...f, circles: arr(f.circles)
         .filter(c => c && M.REGIONS.some(r => r[1] === c.region) && M.CIRCLE_CAT[c.cat])
         .map(c => ({ region: c.region, cat: c.cat, level: Math.min(3, Math.max(1, Number(c.level) || 1)) })) }))(obj(d.field)),
