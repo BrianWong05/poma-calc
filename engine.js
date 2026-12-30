@@ -3437,8 +3437,13 @@
     return Math.floor(base * Math.min(1, damage / total));
   }
 
-  // 石盤格子的效果沒有計算（encoded: false）時，告訴玩家的話。會讓對手多受到傷害的，和看不出減輕哪一方傷害的，不能說不影響傷害
-  const cellNote = c => c.encoded !== false ? '' : /增加對手受到的|攻擊自身|延長.+傷害場地|會減輕.屬性的/.test(c.desc) ? '對傷害的影響沒有計入' : '不影響傷害';
+  // 石盤格子的效果對傷害沒有作用時，告訴玩家的話。沒有計算的效果（encoded: false）裡，會讓對手多受到傷害的，和看不出減輕哪一方傷害的，不能說不影響傷害。
+  // 整格只有計量槽增加、計量槽加速或時間延長的，實戰有幫助，但各頁每個行動前都補滿計量槽、時間也不走，算不出來
+  const WAITING_ONLY = /^([^。]*(增加[^。]+條招式計量槽|招式計量槽會累積得較快|延長[^。]+持續時間)。）?)+$/;
+  const cellNote = c => {
+    const uncounted = c.encoded === false ? /增加對手受到的|攻擊自身|延長.+傷害場地|會減輕.屬性的/ : WAITING_ONLY;
+    return uncounted.test(c.desc) ? '對傷害的影響沒有計入' : c.encoded === false ? '不影響傷害' : '';
+  };
 
   return {
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, REGION_ZH, fieldName, needText, cellNote, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
