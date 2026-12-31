@@ -146,7 +146,8 @@ const GM = window.GearModel, M = window.CalcModel;
 //   over: { [src]: [null（照隊伍）|false（換成空位）|培養（換過拍組或改過培養）×3] }, conds: [對戰時成立的條件],
 //   field: { weather, terrain, zone, circles: [{ region, cat, level }] }（場上改過的才有，沒有的照開場）,
 //   boosts: { move|sync: { up: 下次招式／拍組招式威力增強的階數, seNext: 下次效果絕佳威力提升 } }（改過的才有，沒有的照開場）,
-//   mode: 'simple'|'full'（簡單／詳細）, duel: { cat: 'phys'|'spec', sets: [{ main: 手繩攻擊或領巾特攻, pin: 胸針, move: 招式 %, sync: 拍組招式 % } ×2] } }。
+//   mode: 'simple'|'full'（簡單／詳細）, duel: { cat: 'phys'|'spec', sets: [{ main: 手繩攻擊或領巾特攻, pin: 胸針, move: 招式 %, sync: 拍組招式 % } ×2] },
+//   taken: [收過的截圖裝備，每一批的 id] }。
 // 截圖加入的裝備多了 tags（標籤 id）、skills（技能 id）：招式 %、拍組招式 % 不用填，照拍組、招式和 conds 從技能算（gear-model.js 的 fires）
 // 我的隊伍和計算器的存檔只讀：拍組的培養從那裡拿；在這一頁換拍組、改培養只存在 over，不寫回去
 const GEAR_KEY = 'gym5-gear-v1', SCAN_KEY = 'gym5-gear-scan-v1';
@@ -177,6 +178,7 @@ function loadGear() {
       const x = obj(arr(duel.sets)[i]);
       return { main: num(x.main ?? 60), pin: num(x.pin), move: num(x.move), sync: num(x.sync) };
     }) },
+    taken: arr(d.taken),
   };
 }
 let D, saveFailed = false;
@@ -275,19 +277,21 @@ function addGear(s) {
   focusNext = `g:${id}:name`;
   edit();
 }
-// 截圖辨識頁（gear-scan.html）按「加到裝備比較」送過來的裝備：收進候選清單，存好了就刪掉送來的那一份（save），重新整理不會再加一次
+// 截圖辨識頁（gear-scan.html）按「加到裝備比較」送過來的裝備：收進候選清單，存好了就刪掉送來的那一份（save），重新整理不會再加一次。
+// 另一個分頁可能先看到存好的裝備、後看到那一份被刪掉：收過的（D.taken，和裝備一起存）不再收。更新前送來的沒有 id，照收
 function takeScan() {
   let backup = null, raw = null;
   try { backup = sessionStorage.getItem(SCAN_KEY); } catch {}
   try { raw = localStorage.getItem(SCAN_KEY); } catch {}
   const parse = s => { try { return arr(JSON.parse(s)); } catch { return []; } };
-  const rows = [...parse(backup), ...parse(raw)];
+  const rows = [...parse(backup), ...parse(raw)].filter(r => !D.taken.includes(obj(r).id));
   const got = rows.flatMap(r => arr(obj(r).cards)).map(GM.fromScan).filter(Boolean);
   if (!got.length) return false;
   unsaved = { raw, backup, rows };
   change('scan', 'scan', `已從截圖加入 ${got.length} 件裝備：` + GM.SLOTS.map(s => `${s.zh} ${got.filter(x => x.slot === s.key).length} 件`).join('、') + '。', () => {
     for (const { slot, gear } of got) D.gear[slot].push({ id: newId(), name: freeName(D.gear[slot]), ...gear });
     D.mode = 'full';   // 候選清單在「詳細」那邊
+    D.taken = [...new Set([...D.taken, ...rows.map(r => obj(r).id).filter(Boolean)])];
   });
   return true;
 }
@@ -521,7 +525,7 @@ function fullView() {
       paragraph('notice', '改了就會存在這個瀏覽器。'))];
 }
 // 重新讀：還沒存好的截圖裝備不在存檔裡，從送來的那一份再加一次
-function reload() { D = loadGear(); unsaved = null; takeScan() || render(); }
+function reload() { D = loadGear(); unsaved = null; saveFailed = false; takeScan() || render(); }
 watchSaves(GEAR_KEY, reload, TEAMS_KEY, CALC_KEY);
 reload();
 </script>

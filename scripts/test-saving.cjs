@@ -284,6 +284,30 @@ const cases = {
     }
   },
 
+  // 裝備比較開在另一個分頁：Chrome 先通知存好的裝備、後通知暫存被刪掉，那個分頁不能再收一次。一批有兩張截圖，兩張都要收到
+  async 'scanned gear with a second tab open'({ p, go }) {
+    await go('gear');
+    const other = await p.context().newPage(), want = [];
+    for (const value of [45, 55, 65]) {
+      await other.goto(pathToFileURL('gear-scan.html').href);
+      await other.waitForFunction(() => bank);
+      await other.evaluate(value => {
+        for (const v of [value, value + 5]) {
+          const c = { slot: '手繩', tags: [], skills: [], stats: [{ type: 'a', value: v }] };
+          duplicates.set(c, { check: { checked: false } });
+          entries.push({ file: v + '.png', lang: 'zh-TW', cards: [c] });
+        }
+        document.getElementById('send').onclick();
+      }, value);
+      await other.waitForURL(/gear\.html/);
+      want.push(value, value + 5);
+      await p.waitForFunction(n => D.gear.bracelet.length >= n, want.length);
+      await p.waitForTimeout(300);   // 多收的那一次會晚一點才出現
+      for (const q of [p, other]) assert.deepEqual(await q.evaluate(() => [D.gear.bracelet.map(g => g.atk), readJSON(GEAR_KEY).gear.bracelet.map(g => g.atk), localStorage.getItem(SCAN_KEY)]), [want, want, null]);
+    }
+    await other.close();
+  },
+
   // 每一頁都分成很多檔案，少了任何一個（或載到了但跑不起來）都要停在說明那一頁，不能動到存檔。人像、擴充功能放進來的檔案少了照樣能用
   'a script that does not load on the calculator page': ctx => lostScripts(ctx, 'index', /總傷害/, ['calc-ui.js', 'calc-compare.js'], ['theme.js', 'data/pairs-all.js', 'data/challenge-lineups.js', 'data/tower-portraits.js', 'hex-zoom.js', 'calc-settings.js', 'calc-analysis.js']),
   'a script that does not load on the teams page': ctx => lostScripts(ctx, 'teams', /加入隊伍/, ['team-io.js'], ['theme.js', 'data/pairs-all.js', 'engine.js', 'grid-board.js']),
