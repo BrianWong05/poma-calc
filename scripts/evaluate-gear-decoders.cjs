@@ -7,20 +7,20 @@
 // each directory. Scans with the UI's own flow, compares each field with
 // ../gear-samples/<folder>/scan.json and exits 1 if any field is filled wrongly.
 const root = process.cwd() + "/",
-  s = require(root + "gear-scan.js"),
+  s = require(root + "src/gear/gear-scan.js"),
   d = require(root + "data/skill-gear-names.json"),
   b = require(root + "data/gear-patterns.json"),
   fs = require("fs"),
   { PNG } = require("pngjs"),
   assert = require("node:assert/strict");
-const GearOCR = require(root + "gear-ocr"),
-  GearRec = require(root + "gear-rec"),
-  GearDraw = require(root + "gear-draw"),
+const GearOCR = require(root + "src/gear/gear-ocr"),
+  GearRec = require(root + "src/gear/gear-rec"),
+  GearDraw = require(root + "src/gear/gear-draw"),
   read = require("./gear-reader.cjs"),
   GearScan = s,
   bank = b,
   names = d;
-const {supplement,scanPanels}=require('../gear-pipeline')({
+const {supplement,scanPanels}=require('../src/gear/gear-pipeline')({
   GearScan,GearOCR,GearRec,GearDraw,names,bank,read,getMode:()=>"auto"
 });
 const [folder, ...dirs] = process.argv.slice(2);

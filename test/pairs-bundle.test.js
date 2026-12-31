@@ -40,7 +40,7 @@ t('三個頁面只載入 data/pairs-all.js，不再逐一載入拍組檔', () =>
 
 t('每個拍組的頭像都能由編號直接找到，空位和未知拍組沒有頭像', () => {
   const window = { PAIRS: Object.fromEntries(order.map(id => [id, { id }])) };
-  vm.runInNewContext(fs.readFileSync(path.join(root, 'pair-picker.js'), 'utf8'), { window });
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'src/team/pair-picker.js'), 'utf8'), { window });
   const src = window.PairPicker.iconSrc;
   assert.strictEqual(src(null), null);
   assert.strictEqual(src({ id: 'unknown' }), null);

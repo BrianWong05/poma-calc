@@ -11,7 +11,7 @@
 const {execFileSync}=require('node:child_process');
 const fs=require('node:fs');
 const names=require('../data/skill-gear-names.json');
-const {h,...stats}=require('../gear-rec').STATS;
+const {h,...stats}=require('../src/gear/gear-rec').STATS;
 const SIZE=32;
 // One em square per character, as hex digits 0-f. Digits and Latin letters
 // are full width in the game. Characters sit on a baseline at .88 em.

@@ -2,8 +2,8 @@
 const fs = require("node:fs"),
   path = require("node:path"),
   { PNG } = require("pngjs");
-const scan = require("../gear-scan"),
-  ocr = require("../gear-ocr");
+const scan = require("../src/gear/gear-scan"),
+  ocr = require("../src/gear/gear-ocr");
 const names = require("../data/skill-gear-names.json");
 const split = require("../../gear-samples/web-split.json");
 const samples = require("../../gear-samples/web/manifest.json");

@@ -1,11 +1,11 @@
 // node test/calc-plan.test.js — 一份計算的資料格式（calc-plan.js）
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const E = require('../engine');
-const M = require('../calc-model')(E);
+const E = require('../src/engine');
+const M = require('../src/calc/calc-model')(E);
 const PAIRS = Object.fromEntries(['10250800000', '10012900000', '10242400000'].map(id => [id, require('../data/pairs/' + id)]));
-const PairSlot = require('../pair-slot')(PAIRS);
-const { shape, packOf, noIds, codeOf, currentFoes, rolling, damageMode, luckyName } = require('../calc-plan')(PAIRS, E, require('../data/gym-events'), M, PairSlot, require('../data/pasio-towers'));
+const PairSlot = require('../src/team/pair-slot')(PAIRS);
+const { shape, packOf, noIds, codeOf, currentFoes, rolling, damageMode, luckyName } = require('../src/calc/calc-plan')(PAIRS, E, require('../data/gym-events'), M, PairSlot, require('../data/pasio-towers'));
 
 test('anything that is not a calculation becomes the empty one', () => {
   const empty = shape(null);

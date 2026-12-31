@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const E = require('../engine');
-const M = require('../calc-model')(E);
+const E = require('../src/engine');
+const M = require('../src/calc/calc-model')(E);
 const { forLeader } = require('../data/gym-events');
 const gym = forLeader('gym6-fighting');
 

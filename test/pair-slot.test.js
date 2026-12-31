@@ -1,7 +1,7 @@
 // node test/pair-slot.test.js — 拍組培養的預設值和舊存檔的補法（pair-slot.js）
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { blankSlot, readSlot } = require('../pair-slot')({ a: { exRole: 'tech' }, b: {} });
+const { blankSlot, readSlot } = require('../src/team/pair-slot')({ a: { exRole: 'tech' }, b: {} });
 
 test('a new pair starts at full level, with the EX role only when it has one', () => {
   assert.deepEqual(blankSlot('a'), { pairId: 'a', level: 200, moveLevel: 5, sa: 0, ex6: true, exRole: true, potential: 0, lucky: '', gearPct: 0, gearSyncPct: 0, grid: [], extra: {}, moves: [] });

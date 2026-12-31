@@ -1,8 +1,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const E = require('../engine');
-const M = require('../calc-model')(E);
+const E = require('../src/engine');
+const M = require('../src/calc/calc-model')(E);
 const lineups = require('../data/challenge-lineups');
 
 function check(stage, challenge, mode) {

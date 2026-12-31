@@ -2,7 +2,7 @@
 const assert = require('assert');
 const t = require('node:test');
 const path = require('path');
-const E = require(path.join(__dirname, '..', 'engine.js'));
+const E = require(path.join(__dirname, '..', 'src/engine.js'));
 const G = require(path.join(__dirname, '..', 'data', 'gym5.js'));
 
 // 只有一個攻擊招式的測試拍組

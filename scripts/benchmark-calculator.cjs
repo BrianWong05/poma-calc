@@ -6,12 +6,15 @@ const vm = require('node:vm');
 
 function workloads(root) {
   const load = file => require(path.join(root, file));
-  const E = load('engine'), M = load('calc-model')(E), O = load('calc-optimizer'), G = load('gear-model')(E, M);
+  // Older checkouts kept the modules at the repository root.
+  const flat = !fs.existsSync(path.join(root, 'src/engine.js'));
+  const loadSource = file => load(flat ? path.basename(file) : 'src/' + file);
+  const E = loadSource('engine'), M = loadSource('calc/calc-model')(E), O = loadSource('calc/calc-optimizer'), G = loadSource('gear/gear-model')(E, M);
   const pairs = Object.fromEntries(['10330000000', '10250800000', '10012900000'].map(id => [id, load('data/pairs/' + id)]));
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const source = html.match(/const EXAMPLE = [\s\S]*?\n};/)[0];
   const example = structuredClone(vm.runInNewContext(source + '\nEXAMPLE', { PAIRS: pairs }));
-  const team = example.team.map(load('pair-slot')(pairs).readSlot);
+  const team = example.team.map(loadSource('team/pair-slot')(pairs).readSlot);
   const ctx = { ...example, team, pairs, gym: load('data/gym5'), tickets: 3 };
   const current = M.run(ctx);
   const warnings = s => s.warn.filter(w => w !== s.lost).length;

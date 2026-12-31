@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const rec=require('../gear-rec');
+const rec=require('../src/gear/gear-rec');
 const names=require('../data/skill-gear-names.json');
 const statNames={'zh-TW':['HP','攻擊','防禦','特攻','特防','速度'],ja:['HP','こうげき','ぼうぎょ','とくこう','とくぼう','すばやさ'],
   en:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed']};

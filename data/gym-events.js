@@ -1,7 +1,7 @@
 // 第 6 次預告 https://pokemonmasters-game.com/ja-JP/announcements/Notice_8110_2W_1
 // 期數由關卡 key 判斷，讓舊存檔、分享連結和 A/B 方案各自載入正確的道館。
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./gym5'), require('../engine'));
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./gym5'), require('../src/engine'));
   else root.GymEvents = factory(root.GYM5, root.GymEngine);
 })(typeof self !== 'undefined' ? self : this, function (gym5, E) {
   'use strict';

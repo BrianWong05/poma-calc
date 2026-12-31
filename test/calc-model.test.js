@@ -3,9 +3,9 @@ const assert = require('assert');
 const t = require('node:test');
 const path = require('path');
 const root = path.join(__dirname, '..');
-const E = require(path.join(root, 'engine.js'));
+const E = require(path.join(root, 'src/engine.js'));
 const G = require(path.join(root, 'data', 'gym5.js'));
-const M = require(path.join(root, 'calc-model.js'))(E);
+const M = require(path.join(root, 'src/calc/calc-model.js'))(E);
 
 const BEA = '10250800000', KORRINA = '10012900000';
 const PAIRS = { [BEA]: require(path.join(root, 'data', 'pairs', BEA + '.js')), [KORRINA]: require(path.join(root, 'data', 'pairs', KORRINA + '.js')) };
@@ -1815,7 +1815,7 @@ t('下次必中：必中鎖定之後的招式不給勾「沒命中」，用掉�
 });
 
 t('三旋擊・碎：沒勾「擊中要害」時，要害率升到 100% 的那幾下照樣算要害，明細和總傷害一致', () => {
-  const { hitRangeStats } = require('../calc-insights.js');
+  const { hitRangeStats } = require('../src/calc/calc-insights.js');
   const run = (crit, ticked) => soloRun('10133100000', [{ slot: 0, key: 'm6022', crit: ticked ? '1' : '0', actor: { crit } }], { rules: [], config: { damageInsights: true } }).steps[0].hits.center;
   const [none, one, two, all] = [run(0, false), run(1, false), run(2, false), run(0, true)];
   assert.ok(none.avg < one.avg && one.avg < two.avg && two.avg < all.avg, [none, one, two, all].map(x => x.avg).join());

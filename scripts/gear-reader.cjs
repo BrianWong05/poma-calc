@@ -1,7 +1,7 @@
 // Node stand-in for the page's read(): the same model and scoring on a
 // decoded image. NODE_PATH must provide onnxruntime-web (see package-rec.cjs).
 const ort = require("onnxruntime-web"),
-  GearRec = require("../gear-rec"),
+  GearRec = require("../src/gear/gear-rec"),
   names = require("../data/skill-gear-names.json"),
   { vocab, model } = require("../data/gear-rec-model.js");
 const reader = GearRec.reader(vocab, names);

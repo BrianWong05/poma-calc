@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const scan = require('../gear-scan');
+const scan = require('../src/gear/gear-scan');
 const bank = require('../data/gear-patterns.json');
 const names = require('../data/skill-gear-names.json');
 

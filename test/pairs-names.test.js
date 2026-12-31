@@ -6,11 +6,11 @@ const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const E = require(path.join(root, 'engine.js'));
+const E = require(path.join(root, 'src/engine.js'));
 const dir = path.join(root, 'data', 'pairs');
 const pairs = fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f)).map(f => require(path.join(dir, f)));
 
-const src = read('engine.js');
+const src = read('src/engine.js');
 const casesIn = (from, to) => [...src.slice(src.indexOf(from), src.indexOf(to)).matchAll(/case '(\w+)'/g)].map(m => m[1]);
 const NAMES = {
   條件: new Set([...casesIn('function checkCond', 'function needText'), 'always']),
@@ -21,7 +21,7 @@ const NAMES = {
   stat: new Set(['hp', 'atk', 'def', 'spa', 'spd', 'spe', 'acc', 'eva', 'crit']),
 };
 // 其他欄位名稱和代號（屬性、異常狀態、體系…）只看程式裡有沒有這個字，註解不算
-const words = new Set(['engine.js', 'calc-model.js', 'pair-picker.js', 'teams.html'].map(read).join('\n').replace(/^\s*\/\/.*$/gm, '').match(/[a-z]\w*/gi));
+const words = new Set(['src/engine.js', 'src/calc/calc-model.js', 'src/team/pair-picker.js', 'teams.html'].map(read).join('\n').replace(/^\s*\/\/.*$/gm, '').match(/[a-z]\w*/gi));
 const FREE = ['id', 'key', 'name', 'mon', 'target', 'teamOnce', 'y'];   // 自己取的，或只給人看的
 
 // 走過一份資料，每個名稱交給 see(種類, 名稱, 位置)

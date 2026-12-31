@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>裝備截圖辨識 · 測試版</title>
-<script src="theme.js"></script>
-<link rel="stylesheet" href="tokens.css">
+<script src="src/ui/theme.js"></script>
+<link rel="stylesheet" href="styles/tokens.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-variant-numeric:tabular-nums;background:var(--color-paper);color:var(--color-ink);font:var(--text-md)/1.6 var(--font-body)}
@@ -33,8 +33,8 @@ canvas{width:100%;display:block;border-radius:10px;margin:12px 0}
 #results.pending :is(article,.card):not(:focus-within):not(:has(.unknown)):not(:has(p.warn)){display:none}
 #review{position:sticky;top:0;background:var(--color-paper);padding:8px 0;z-index:1}
 </style>
-<link rel="stylesheet" href="dropdown.css">
-<script src="dropdown.js"></script>
+<link rel="stylesheet" href="styles/dropdown.css">
+<script src="src/ui/dropdown.js"></script>
 <main>
 <header><h1>裝備截圖辨識 <small>測試版</small></h1><a href="gear.html">裝備比較</a></header>
 <script>document.querySelector('header').append(themeButton());</script>
@@ -63,11 +63,11 @@ canvas{width:100%;display:block;border-radius:10px;margin:12px 0}
 <section id="results"></section>
 </main>
 <script src="data/gear-scan-data.js"></script>
-<script src="gear-scan.js"></script>
+<script src="src/gear/gear-scan.js"></script>
 <script src="data/gear-font.js"></script>
-<script src="gear-ocr.js"></script>
-<script src="gear-rec.js"></script>
-<script src="gear-draw.js"></script>
-<script src="gear-pipeline.js"></script>
-<script src="gear-scan-ui.js"></script>
+<script src="src/gear/gear-ocr.js"></script>
+<script src="src/gear/gear-rec.js"></script>
+<script src="src/gear/gear-draw.js"></script>
+<script src="src/gear/gear-pipeline.js"></script>
+<script src="src/gear/gear-scan-ui.js"></script>
 </html>

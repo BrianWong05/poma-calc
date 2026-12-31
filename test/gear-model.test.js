@@ -3,9 +3,9 @@ const assert = require('assert');
 const t = require('node:test');
 const path = require('path');
 const root = path.join(__dirname, '..');
-const E = require(path.join(root, 'engine.js'));
-const M = require(path.join(root, 'calc-model.js'))(E);
-const GM = require(path.join(root, 'gear-model.js'))(E, M);
+const E = require(path.join(root, 'src/engine.js'));
+const M = require(path.join(root, 'src/calc/calc-model.js'))(E);
+const GM = require(path.join(root, 'src/gear/gear-model.js'))(E, M);
 
 const BEA = '10250800000', KORRINA = '10012900000';
 const PAIRS = { [BEA]: require(path.join(root, 'data', 'pairs', BEA + '.js')), [KORRINA]: require(path.join(root, 'data', 'pairs', KORRINA + '.js')) };
@@ -381,7 +381,7 @@ t('攻擊招式的防禦狀態：比再次使用、解除並攻擊的那一次�
 
 t('物理招式忽略特攻差異，保留平手順序和所有裝備列', () => {
   let runs = 0;
-  const model = require('../gear-model')(E, { ...M, run(ctx) { runs++; return M.run(ctx); } });
+  const model = require('../src/gear/gear-model')(E, { ...M, run(ctx) { runs++; return M.run(ctx); } });
   const gear = { bandana: Array.from({ length: 20 }, (_, id) => ({ id, spa: id * 5, atk: 10 })) };
   const r = model.compare({ pairs: PAIRS, team: team(), slot: 1, moveKey: PUNCH, gear });
   for (const action of [r.move, r.sync]) {

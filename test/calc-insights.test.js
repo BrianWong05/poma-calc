@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { damageSeries, settingChanges } = require('../calc-insights');
+const { damageSeries, settingChanges } = require('../src/calc/calc-insights');
 
 test('damage breakdown includes all targets, follow-ups and zero-damage turns', () => {
   const result = damageSeries([
@@ -44,7 +44,7 @@ test('action differences keep A and B order and distinguish zero from missing', 
   ]);
 });
 
-const { hitRangeStats, hitComparison, allKoChance, compareActions } = require('../calc-insights');
+const { hitRangeStats, hitComparison, allKoChance, compareActions } = require('../src/calc/calc-insights');
 test('shared formulas keep HP, actual rolls and KO chances on each target', () => {
   const hit = (hp, damage) => ({
     avg: 10, analysis: { hp, per: [9, 10, 11], counts: [1, 1] },
@@ -124,7 +124,7 @@ test('comparison keeps running totals for shorter and empty plans', () => {
   assert.equal(compareActions([], a)[1].cumulative, 11);
 });
 
-const { actionDamageChanges, commonHitChanges } = require('../calc-insights');
+const { actionDamageChanges, commonHitChanges } = require('../src/calc/calc-insights');
 const comparedHit = (dealt, info = {}, rest = {}) => ({
   dealt, overkill: 0, lines: [], ...rest,
   analysis: { hp: 1000, additive: [], factors: [], bonus: 0, multiplier: 1, power: 100, ...info },
@@ -191,7 +191,7 @@ test('keep per-target HP and roll differences separate from shared effects', () 
 });
 
 test('a grid power cell and a conditional passive only appear when applied by the engine', () => {
-  const M = require('../calc-model')(require('../engine'));
+  const M = require('../src/calc/calc-model')(require('../src/engine'));
   const id = '10250800000', pair = require('../data/pairs/10250800000');
   const step = (grid, confusion) => M.run({
     gym: require('../data/gym5'), leader: 'brock', round: 7, tickets: 3, config: {}, rules: [],

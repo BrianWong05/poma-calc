@@ -93,7 +93,7 @@ const faint = p => p.evaluate(() => {
         await early.route(/^https:|\/(engine|gear-scan-data|dropdown)\.js$/, route => route.abort());
         await early.addInitScript(() => {
           new MutationObserver((_, o) => {
-            if (!document.querySelector('link[href="tokens.css"]')) return;
+            if (!document.querySelector('link[href="styles/tokens.css"]')) return;
             window.early = document.documentElement.dataset.theme;
             o.disconnect();
           }).observe(document, { childList: true, subtree: true });

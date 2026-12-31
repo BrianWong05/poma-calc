@@ -1,10 +1,10 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const zlib=require('node:zlib');
-const draw=require('../gear-draw');
+const draw=require('../src/gear/gear-draw');
 const letter=require('./gear-lettering');
 const names=require('../data/skill-gear-names.json');
-const {STATS}=require('../gear-rec');
+const {STATS}=require('../src/gear/gear-rec');
 const lead=(a,b)=>Math.log((1-b*b)/(1-a*a));
 const id=(kind,text,lang='zh-TW')=>Object.keys(names[kind]).find(k=>names[kind][k][lang]===text);
 const list=(kind,lang='zh-TW',keep=()=>true)=>Object.keys(names[kind]).filter(k=>keep(names[kind][k])).map(id=>({id,text:names[kind][id][lang]}));

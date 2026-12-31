@@ -3,8 +3,8 @@ const assert = require('assert');
 const t = require('node:test');
 const path = require('path');
 const root = path.join(__dirname, '..');
-const E = require(path.join(root, 'engine.js'));
-const T = require(path.join(root, 'team-io.js'))(E);
+const E = require(path.join(root, 'src/engine.js'));
+const T = require(path.join(root, 'src/team/team-io.js'))(E);
 
 const BEA = '10250800000', KORRINA = '10012900000', HOP = '10242410001';
 const PAIRS = Object.fromEntries([BEA, KORRINA, HOP].map(id => [id, require(path.join(root, 'data', 'pairs', id + '.js'))]));

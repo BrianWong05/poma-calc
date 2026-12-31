@@ -1,6 +1,6 @@
 # Pair data format
 
-The engine is `engine.js`. Read it: it is the ground truth for what each field means. This file summarises it. The pages run one action at a time through `calc-model.js`; `simulate` (a whole battle with a timer, in which the foes act) is used only by the tests since the simulator page was removed.
+The engine is `src/engine.js`. Read it: it is the ground truth for what each field means. This file summarises it. The pages run one action at a time through `src/calc/calc-model.js`; `simulate` (a whole battle with a timer, in which the foes act) is used only by the tests since the simulator page was removed.
 
 Source data: pokemon.brybry.ch `/masters/data/proto/<Table>.json` and `/masters/data/lsd/<table>_zh-TW.json` (official zh-TW strings). Add the new id at the end of `data/pairs/order.json` and run `node scripts/build-pairs.cjs`: the pages load `data/pairs-all.js`, built from these files in that order. Rebuild after every change to a pair file (`node --test` fails when the bundle is stale).
 
@@ -29,7 +29,7 @@ All names and descriptions must be the official zh-TW strings from the brybry ls
   type: 'fighting', weak: 'fairy',    // type keys: normal fire water electric grass ice fighting poison ground flying psychic bug rock ghost dragon dark steel fairy (game ids 1..18 in that order)
   role: 'sprint', exRole: 'field',    // role ids 0..6 = strikeP strikeS support tech sprint field multi; exRole null if none
   rarity: 5,                          // natural star rating (Trainer.rarity: 3, 4 or 5); decides the potential (潛力) stat per level before 6★EX
-  category: 'pokefairEx',             // 拍組分類, one of regular pokefair seasonal special variety mix pokefairEx gym bpMaster masterEx academy arcsuit master (labels in pair-picker.js); how to derive it: ADDING-A-PAIR.md
+  category: 'pokefairEx',             // 拍組分類, one of regular pokefair seasonal special variety mix pokefairEx gym bpMaster masterEx academy arcsuit master (labels in src/team/pair-picker.js); how to derive it: ADDING-A-PAIR.md
   tags: ['格鬥', '伽勒爾', ...],       // theme-skill tags (TeamSkill propNum 1 → lsd team_skill_tag), used for circles and "per extra pair with tag X" effects
   themeSkills: [                      // one per tag, same order as tags: this pair's own theme-skill values at level 4 (Trainer.teamSkill1Id..5Id → TeamSkillEffect → TeamSkillGrowth level 4)
     { tag: '格鬥', type: 'fighting', atk: 24, spe: 24 },   // effect 4002xxxx: atk = Attack and Sp. Atk, only for attacks of `type` (last two digits = type id)
@@ -200,7 +200,7 @@ One chance for several effects (「有２０％的機率會提高自己的防禦
 | `mega` | — | mega evolve the user |
 | `tera` | — | 「讓自己拍組太晶化」: the user terastallizes (type = the pair's `type`), then its `onTera` triggers fire; nothing when it already has |
 | `form` | `form` (key in the pair's `forms`) | 「變成攻擊形態直到對戰結束」「讓自己的招式變化成其他招式」「會切換歌聲形態及舞步形態」: the user takes that form; nothing happens if it is already in it. To toggle, write one `form` effect per direction, each with `if: { k: 'form', form: <the other one> }` |
-| `explosion` | — | 「陷入瀕死狀態前會使出大爆炸」 (with `on: 'beforeFaint'`): the user hits every foe with 大爆炸 (Move 153, defined in engine.js); the damage belongs to the action that made it faint (in that action's `res.extra` when its own move also hit). A pair that has fainted before the first action deals none |
+| `explosion` | — | 「陷入瀕死狀態前會使出大爆炸」 (with `on: 'beforeFaint'`): the user hits every foe with 大爆炸 (Move 153, defined in src/engine.js); the damage belongs to the action that made it faint (in that action's `res.extra` when its own move also hit). A pair that has fainted before the first action deals none |
 | `extraDamage` | `who` (`target` = the one foe the move that set it off was aimed at, `moveTargets` = every foe that move was aimed at, hit or not (all of them for a spread move), `opps` = every live foe; more than one foe splits the damage like a spread move), `type`, `cat`, `power`, `name` (default 追加傷害), `foeIf` (cond checked for each foe, with that foe as the target) | 「給予…追加傷害。（屬性：…　分類：…）此傷害不受一部分狀態變化的效果影響。」: a passive's own hit, calculated with this pair's stats. `power` is the move level 1 value; it rises 5% per level, rounded down, like a move (PoMaTools and PasioNavi agree, level by level, for 小光（2023新春） and 小楓（2023夏季）), with no 超覺醒 bonus. The level 1 power is official: the passive's PassiveSkillElement row with code 1090 has the hit's Move id in `u5`, and that Move row has `power`, `type` and `category` (14010201 → 9392, 14010301 → 9610, 14010401 → 9654). Cite it in `notes`; only the 5% per level comes from PoMaTools and PasioNavi. Passive power bonuses whose filters match (`scope` `move` or `all`, `cat`, `type`, `cond`) add up with the other bonuses as for a move, but a bonus tied to a move (`moveId`) and a grid cell's flat 「威力+N」 do not apply, not even for the move that set it off (the extra damage has its own id), and neither does 下次物理／特殊招式威力增強 (PoMaTools, checked for 小光（2023新春） and 小楓（2023夏季）, 2026-12-19). As in PasioNavi it takes no stat multiplier (also not the last-survivor one), no 下次必中要害, no sure-crit passive and no 太晶化 ×1.5 (its `group` is `extra`); gear, stat stages, crit-rate passives, weakness, 氣魄, weather, terrain, zone, circles, 屬性抵抗, 爆擊狀態, a `damageMultiplier` passive of its category and the foe field's reduction apply. Hitting several foes splits the power like a spread move (a guess; PasioNavi always splits by the number of live foes). It does not count as a hit for other triggers. The calculator page lists it after the move's own damage (`res.extra`), and the 要害 box covers it too |
 | `healMaxHp` | `percent`, `who` (default `self`; `allyTarget`, `allies`, `otherAllies`, `actingAlly`), `chance` (0..1, omit if 100%), `perMoveLevel` | 「回復我方的ＨＰ，約為最大ＨＰ的４０％」: adds `percent` points to the HP%, never above 100; a fainted pair is not healed, nor is a pair with a passive `noHeal: true` (「ＨＰ回復量變成０」). One effect per part (全體 30% and 自己再 30% are two). When the amount depends on the weather or zone (光合作用, 海神之守住), write one effect per amount with `if`, so that only one applies. `perMoveLevel: 5` adds 5 points for each sync move level above 1 (「每提高１招式等級，ＨＰ回復量＋５％」). When the text gives no amount (命中時ＨＰ回復９), do not guess: write a `note` effect instead and say so in the passive's `notCounted`; if another source gives the amount, use it and name the source in `notes` (天翻地覆的紀念自拍, 被攻擊時ＨＰ回復Ｇ９: 6.25%) |
 | `cure` | `who` (required), `kinds`, `chance` (0..1, omit if 100%) | 「解除…的異常狀態」: removes these statuses from our pairs. 異常狀態 only: `kinds` = paralysis poison toxic burn sleep freeze; without `kinds` it also removes 畏縮、混亂、束縛. Skipped, without rolling the chance, when there is nothing to remove |
@@ -388,7 +388,7 @@ file is loaded on its own.
 ```js
 {
   cell: 1025080020, name: '<lsd ability_name, template filled>', energy: 10, orbs: 120,
-  x: -1, y: 1, z: 0,                // AbilityPanel x/y/z (cube coordinates, x+y+z = 0, centre 0,0,0 is the Pokémon). grid-board.js draws the board from them:
+  x: -1, y: 1, z: 0,                // AbilityPanel x/y/z (cube coordinates, x+y+z = 0, centre 0,0,0 is the Pokémon). src/team/grid-board.js draws the board from them:
                                     // x = column (negative = left), row inside a column = z + x/2 (larger = lower), flat-top hexagons
   moveLevel: 3,                     // required sync move level (AbilityReleaseCondition types 6/7), omit if none
   kind: 'stat' | 'power' | 'passive' | 'learn' | 'other',
@@ -396,7 +396,7 @@ file is loaded on its own.
   moveId: 6244, value: 25,          // kind power (Ability.type 9) — flat power added to that move
   moveId: 6244,                     // kind passive attached to a move (Ability.type 8) or learn (type 11)
   effect: Passive | null,           // kind passive: encoded behaviour; null if not representable
-  encoded: true | false,            // false when nothing of the effect is modelled. The stone grid then marks the tile 「不影響傷害」, or 「對傷害的影響沒有計入」 when the text says it changes damage (`cellNote` in engine.js). Encoded tiles whose whole text is more gauge, a faster gauge or a longer field also get 「對傷害的影響沒有計入」: encode them as usual, the pages refill the gauge before every action and time stands still
+  encoded: true | false,            // false when nothing of the effect is modelled. The stone grid then marks the tile 「不影響傷害」, or 「對傷害的影響沒有計入」 when the text says it changes damage (`cellNote` in src/engine.js). Encoded tiles whose whole text is more gauge, a faster gauge or a longer field also get 「對傷害的影響沒有計入」: encode them as usual, the pages refill the gauge before every action and time stands still
   desc: '<passive description zh-TW>'   // for passive tiles
 }
 ```

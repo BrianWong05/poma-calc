@@ -41,32 +41,49 @@ python3 -m http.server 8000
 
 ## 開發
 
+四個入口頁面都在根目錄，直接載入 JavaScript 和 CSS。新增程式時，請在使用它的頁面依相依順序加入 `<script>`。
+
+| 目錄 | 內容 |
+| --- | --- |
+| [`src/calc/`](src/calc/) | [傷害計算](index.html)的行動、配置、分析、優化與分享 |
+| [`src/team/`](src/team/) | [我的隊伍](teams.html)及各頁共用的拍組選擇、培養、石盤與隊伍匯入匯出 |
+| [`src/gear/`](src/gear/) | [裝備比較](gear.html)、[截圖辨識](gear-scan.html)與裝備匯入 |
+| [`src/ui/`](src/ui/) | 跨頁共用的導覽、主題、選單與控制項 |
+| [`styles/`](styles/) | 共用樣式和傷害計算頁的樣式 |
+| [`data/`](data/) | 拍組、關卡、圖示及裝備辨識資料 |
+| [`scripts/`](scripts/) | 資料產生工具、效能測量與瀏覽器測試 |
+| [`test/`](test/) | Node.js 單元測試與測試資料 |
+
+### 主要檔案
+
 | 路徑 | 用途 |
 | --- | --- |
-| [`engine.js`](engine.js) | 共用傷害計算引擎 |
-| [`calc-model.js`](calc-model.js) | 傷害計算頁的計算層 |
-| [`index.html`](index.html) | 傷害計算頁：目前的計算 `S`、整頁重畫和開頁。樣式在 [`calc.css`](calc.css)，其他部分在下面的 `calc-*.js` |
-| [`calc-plan.js`](calc-plan.js) | 一份計算的資料格式，補齊舊存檔 |
-| [`calc-report.js`](calc-report.js) | 把計算寫成文字：結果摘要、A/B 的設定差異 |
-| [`calc-save.js`](calc-save.js) | 存檔，以及另一個分頁也改了存檔時的詢問 |
-| [`calc-history.js`](calc-history.js) | 復原、重做、配置存檔、範例和全部重設 |
-| [`calc-share.js`](calc-share.js)、[`calc-card.js`](calc-card.js) | 分享連結和展示模式、畫結果圖片 |
-| [`calc-compare.js`](calc-compare.js) | A/B 比較 |
-| [`calc-settings.js`](calc-settings.js)、[`calc-field.js`](calc-field.js) | 對手和我方的設定、場上狀態 |
-| [`calc-actions.js`](calc-actions.js)、[`calc-action-state.js`](calc-action-state.js) | 行動清單、每一筆行動「出招前」的狀態 |
-| [`calc-analysis.js`](calc-analysis.js)、[`calc-insights.js`](calc-insights.js) | 傷害分析和狀態時間軸的面板、裡面的數字 |
-| [`calc-optimizer-panel.js`](calc-optimizer-panel.js)、[`calc-optimizer.js`](calc-optimizer.js) | 配置優化的面板、候選配置和排名 |
-| [`calc-ui.js`](calc-ui.js) | 傷害計算頁共用的數字格式和控制項 |
-| [`page-controls.js`](page-controls.js) | 傷害計算、我的隊伍、裝備比較共用的控制項和鬥陣清單 |
-| [`team-editor.js`](team-editor.js) | 我的隊伍和裝備比較共用的培養、石盤和存檔 |
-| [`team-io.js`](team-io.js) | 隊伍代碼與 PoMaTools 分享連結處理 |
-| [`gear-model.js`](gear-model.js) | 裝備比較頁的計算層 |
+| [`src/engine.js`](src/engine.js) | 共用傷害計算引擎 |
+| [`src/calc/calc-model.js`](src/calc/calc-model.js) | 傷害計算頁的計算層 |
+| [`index.html`](index.html) | 傷害計算頁：目前的計算 `S`、整頁重畫和開頁。樣式在 [`styles/calc.css`](styles/calc.css)，其餘功能在 `src/calc/` |
+| [`src/calc/calc-plan.js`](src/calc/calc-plan.js) | 一份計算的資料格式，補齊舊存檔 |
+| [`src/calc/calc-report.js`](src/calc/calc-report.js) | 把計算寫成文字：結果摘要、A/B 的設定差異 |
+| [`src/calc/calc-save.js`](src/calc/calc-save.js) | 存檔，以及另一個分頁也改了存檔時的詢問 |
+| [`src/calc/calc-history.js`](src/calc/calc-history.js) | 復原、重做、配置存檔、範例和全部重設 |
+| [`src/calc/calc-share.js`](src/calc/calc-share.js)、[`src/calc/calc-card.js`](src/calc/calc-card.js) | 分享連結和展示模式、畫結果圖片 |
+| [`src/calc/calc-compare.js`](src/calc/calc-compare.js) | A/B 比較 |
+| [`src/calc/calc-settings.js`](src/calc/calc-settings.js)、[`src/calc/calc-field.js`](src/calc/calc-field.js) | 對手和我方的設定、場上狀態 |
+| [`src/calc/calc-actions.js`](src/calc/calc-actions.js)、[`src/calc/calc-action-state.js`](src/calc/calc-action-state.js) | 行動清單、每一筆行動「出招前」的狀態 |
+| [`src/calc/calc-analysis.js`](src/calc/calc-analysis.js)、[`src/calc/calc-insights.js`](src/calc/calc-insights.js) | 傷害分析和狀態時間軸的面板、裡面的數字 |
+| [`src/calc/calc-optimizer-panel.js`](src/calc/calc-optimizer-panel.js)、[`src/calc/calc-optimizer.js`](src/calc/calc-optimizer.js) | 配置優化的面板、候選配置和排名 |
+| [`src/calc/calc-ui.js`](src/calc/calc-ui.js) | 傷害計算頁共用的數字格式和控制項 |
+| [`src/ui/page-controls.js`](src/ui/page-controls.js) | 傷害計算、我的隊伍、裝備比較共用的控制項和鬥陣清單 |
+| [`src/team/team-editor.js`](src/team/team-editor.js) | 我的隊伍和裝備比較共用的培養、石盤和存檔 |
+| [`src/team/team-io.js`](src/team/team-io.js) | 隊伍代碼與 PoMaTools 分享連結處理 |
+| [`src/gear/gear-model.js`](src/gear/gear-model.js) | 裝備比較頁的計算層 |
 | [`data/gym-events.js`](data/gym-events.js) | 道館期數與第 6 次預覽關卡 |
 | [`data/gym5.js`](data/gym5.js) | 第 5 次帕希歐道館對戰資料 |
 | [`data/pasio-towers.js`](data/pasio-towers.js) | 帕希歐塔各屬性塔的樓層、對手與數值 |
 | [`data/pairs/`](data/pairs/) | 拍組數值、招式、被動與石盤資料 |
 
 新增拍組時，請參考[新增拍組指南](data/pairs/ADDING-A-PAIR.md)與[資料格式](data/pairs/FORMAT.md)。
+
+### 測試
 
 使用 Node.js 執行測試：
 

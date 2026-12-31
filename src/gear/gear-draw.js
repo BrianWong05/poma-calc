@@ -2,7 +2,7 @@
 // reader (gear-rec.js) and this comparison make different mistakes, so a
 // caption both name is rarely wrong.
 const GearDraw=(()=>{
-  const font=typeof module!=='undefined'?require('./data/gear-font'):gearFont;
+  const font=typeof module!=='undefined'?require('../../data/gear-font'):gearFont;
   // Pixels per em in the stored glyphs, and in the resampled field.
   const SIZE=32,EM=16,STEP=SIZE/EM,PAD=SIZE/2;
   function once(cache,key,make){

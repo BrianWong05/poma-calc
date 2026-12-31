@@ -1,9 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const O = require('../calc-optimizer');
-const E = require('../engine');
-const M = require('../calc-model')(E);
-const GM = require('../gear-model')(E, M);
+const O = require('../src/calc/calc-optimizer');
+const E = require('../src/engine');
+const M = require('../src/calc/calc-model')(E);
+const GM = require('../src/gear/gear-model')(E, M);
 const gym = require('../data/gym5');
 const pair = require('../data/pairs/10250800000');
 const slot = { pairId: pair.id, level: 200, moveLevel: 5, grid: [], extra: { spe: 12 } };
@@ -441,7 +441,7 @@ test('the fifth 濁流 grid survives even when lower-ranked grids have distinct 
 });
 
 test('the knockout chance follows the rolls, the crit rate and the hit rate', () => {
-  const I = require('../calc-insights');
+  const I = require('../src/calc/calc-insights');
   const max = plan([], { foes: alone(100) })().foes.center.maxHp;
   const normal = plan([punch], { foes: alone(100) })().steps[0], crit = plan([{ ...punch, crit: '1' }], { foes: alone(100) })().steps[0];
   const land = normal.acc == null ? 1 : normal.acc / 100, p = normal.hits.center.pCrit;

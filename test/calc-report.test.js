@@ -1,13 +1,13 @@
 // node test/calc-report.test.js — 把計算寫成文字：摘要、設定差異、比較圖片的內容（calc-report.js）
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const E = require('../engine');
-const M = require('../calc-model')(E);
+const E = require('../src/engine');
+const M = require('../src/calc/calc-model')(E);
 const gyms = require('../data/gym-events');
-const insights = require('../calc-insights');
+const insights = require('../src/calc/calc-insights');
 const PAIRS = Object.fromEntries(['10250800000', '10116410000'].map(id => [id, require('../data/pairs/' + id)]));
-const Plan = require('../calc-plan')(PAIRS, E, gyms, M, require('../pair-slot')(PAIRS), require('../data/pasio-towers'));
-const { battleLabels, resultSummary, compareSummary, damageDifference, planDiff } = require('../calc-report')(Plan, PAIRS, E, gyms, M, require('../gear-model')(E, M),
+const Plan = require('../src/calc/calc-plan')(PAIRS, E, gyms, M, require('../src/team/pair-slot')(PAIRS), require('../data/pasio-towers'));
+const { battleLabels, resultSummary, compareSummary, damageDifference, planDiff } = require('../src/calc/calc-report')(Plan, PAIRS, E, gyms, M, require('../src/gear/gear-model')(E, M),
   { t1: '格鬥', s1: '招式威力提升1' }, t => t.gridBudget || 70, insights, pair => pair.id + '.png', { protocol: 'https:', host: 'poma.test', pathname: '/calc/index.html' });
 
 // 一份計算和它的結果，跟頁面給的一樣

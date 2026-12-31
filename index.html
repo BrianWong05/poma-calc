@@ -18,21 +18,21 @@ addEventListener('error', e => {
   if (src && !/^\/\/|:|portraits/.test(src)) lostFile = src;
 }, true);
 </script>
-<script src="theme.js" charset="utf-8"></script>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="components.css">
-<link rel="stylesheet" href="pair-picker.css">
-<link rel="stylesheet" href="calc.css">
-<link rel="stylesheet" href="dropdown.css">
-<script src="dropdown.js"></script>
+<script src="src/ui/theme.js" charset="utf-8"></script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/pair-picker.css">
+<link rel="stylesheet" href="styles/calc.css">
+<link rel="stylesheet" href="styles/dropdown.css">
+<script src="src/ui/dropdown.js"></script>
 </head>
 <body>
 <main id="app"><div class="page"><header class="top"><h1>傷害計算</h1></header><p class="notice" role="status" id="loading">正在載入拍組資料…</p></div></main>
 
 <script src="data/gear-labels.js"></script>
-<script src="gear-import.js"></script>
-<script src="engine.js" charset="utf-8"></script>
-<script src="level-picker.js"></script>
+<script src="src/gear/gear-import.js"></script>
+<script src="src/engine.js" charset="utf-8"></script>
+<script src="src/team/level-picker.js"></script>
 <script src="data/pasio-towers.js" charset="utf-8"></script>
 <script src="data/challenge-lineups.js" charset="utf-8"></script>
 <script src="data/tower-portraits.js" charset="utf-8"></script>
@@ -40,32 +40,32 @@ addEventListener('error', e => {
 <script src="data/gym-events.js" charset="utf-8"></script>
 <script src="data/gym5-portraits.js" charset="utf-8"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
-<script src="pair-slot.js" charset="utf-8"></script>
-<script src="calc-insights.js" charset="utf-8"></script>
-<script src="calc-model.js" charset="utf-8"></script>
-<script src="gear-model.js"></script>
-<script src="calc-optimizer.js"></script>
-<script src="calc-card.js" charset="utf-8"></script>
-<script src="grid-budget.js"></script>
-<script src="redraw-later.js" charset="utf-8"></script>
-<script src="hex-zoom.js" charset="utf-8"></script>
-<script src="grid-board.js" charset="utf-8"></script>
-<script src="site-nav.js" charset="utf-8"></script>
-<script src="pair-picker.js" charset="utf-8"></script>
-<script src="calc-plan.js" charset="utf-8"></script>
-<script src="calc-report.js" charset="utf-8"></script>
-<script src="page-controls.js"></script>
-<script src="calc-ui.js" charset="utf-8"></script>
-<script src="calc-save.js" charset="utf-8"></script>
-<script src="calc-history.js" charset="utf-8"></script>
-<script src="calc-share.js" charset="utf-8"></script>
-<script src="calc-compare.js" charset="utf-8"></script>
-<script src="calc-settings.js" charset="utf-8"></script>
-<script src="calc-field.js" charset="utf-8"></script>
-<script src="calc-action-state.js" charset="utf-8"></script>
-<script src="calc-actions.js" charset="utf-8"></script>
-<script src="calc-analysis.js" charset="utf-8"></script>
-<script src="calc-optimizer-panel.js" charset="utf-8"></script>
+<script src="src/team/pair-slot.js" charset="utf-8"></script>
+<script src="src/calc/calc-insights.js" charset="utf-8"></script>
+<script src="src/calc/calc-model.js" charset="utf-8"></script>
+<script src="src/gear/gear-model.js"></script>
+<script src="src/calc/calc-optimizer.js"></script>
+<script src="src/calc/calc-card.js" charset="utf-8"></script>
+<script src="src/team/grid-budget.js"></script>
+<script src="src/ui/redraw-later.js" charset="utf-8"></script>
+<script src="src/team/hex-zoom.js" charset="utf-8"></script>
+<script src="src/team/grid-board.js" charset="utf-8"></script>
+<script src="src/ui/site-nav.js" charset="utf-8"></script>
+<script src="src/team/pair-picker.js" charset="utf-8"></script>
+<script src="src/calc/calc-plan.js" charset="utf-8"></script>
+<script src="src/calc/calc-report.js" charset="utf-8"></script>
+<script src="src/ui/page-controls.js"></script>
+<script src="src/calc/calc-ui.js" charset="utf-8"></script>
+<script src="src/calc/calc-save.js" charset="utf-8"></script>
+<script src="src/calc/calc-history.js" charset="utf-8"></script>
+<script src="src/calc/calc-share.js" charset="utf-8"></script>
+<script src="src/calc/calc-compare.js" charset="utf-8"></script>
+<script src="src/calc/calc-settings.js" charset="utf-8"></script>
+<script src="src/calc/calc-field.js" charset="utf-8"></script>
+<script src="src/calc/calc-action-state.js" charset="utf-8"></script>
+<script src="src/calc/calc-actions.js" charset="utf-8"></script>
+<script src="src/calc/calc-analysis.js" charset="utf-8"></script>
+<script src="src/calc/calc-optimizer-panel.js" charset="utf-8"></script>
 <script>
 'use strict';
 // 停在這裡：照常畫的話隊伍會是空的，或少了一塊，接著改任何東西都會蓋掉原本的存檔

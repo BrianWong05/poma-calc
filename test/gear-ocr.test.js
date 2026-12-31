@@ -1,9 +1,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const o=require('../gear-ocr');
+const o=require('../src/gear/gear-ocr');
 const d=require('../data/skill-gear-names.json');
 const letter=require('./gear-lettering');
-const createPipeline=parts=>require('../gear-pipeline')({GearDraw:require('../gear-draw'),...parts});
+const createPipeline=parts=>require('../src/gear/gear-pipeline')({GearDraw:require('../src/gear/gear-draw'),...parts});
 test('caption bank separates languages, colours and conflicting labels',()=>{
   const bank=require('../data/gear-patterns.json').captions;
   for(const lang of ['zh-TW','ja','en']){
@@ -76,7 +76,7 @@ test('Attack and Defense icons keep their hue in edited pictures',()=>{
   }
 });
 test('team cards check what the patterns filled against the reader and the icon colour',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec');
   const image=blank(923,220),id=(kind,text)=>Object.keys(d[kind]).find(k=>d[kind][k]['zh-TW']===text);
   const ice=id('skills','冰屬性招式威力提升1％'),water=id('skills','水屬性招式威力提升2％');
   const run=async(lead,{mode='zh-TW',colour='s',type='s',slot='胸針',value='15'}={})=>{
@@ -110,7 +110,7 @@ test('team cards check what the patterns filled against the reader and the icon 
   assert.equal((await run(4,{mode:'off'}))[1],'水屬性招式威力提升2％');
 });
 test('stat values settle the types the icons leave open',async()=>{
-  const {supplement}=createPipeline({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'ja',
+  const {supplement}=createPipeline({GearScan:require('../src/gear/gear-scan'),GearRec:require('../src/gear/gear-rec'),names:d,bank:{},getMode:()=>'ja',
     read:async()=>()=>[{id:'75',score:0},{id:'20',score:0}],GearOCR:{...o,lines:()=>[],statIcon:()=>''}});
   const run=async(slot,stats)=>{
     const card={top:0,slot,tags:[null,null,null],stats:stats.map(([type,value])=>({type,value})),skills:[null,null,null]};
@@ -122,7 +122,7 @@ test('stat values settle the types the icons leave open',async()=>{
   assert.deepEqual(await run('胸針',[['h','75'],['','20']]),['h','']);
 });
 test('a badly fitting tag on a small card does not replace the pattern',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec');
   const id=text=>Object.keys(d.tags).find(k=>d.tags[k]['zh-TW']===text);
   for(const [width,fit,expected] of [[300,3,['神奧','']],[300,1,['合眾','合眾']],[923,3,['合眾','合眾']]]){
     let reads=0;
@@ -139,7 +139,7 @@ test('a picture on which nothing reads as gear shows no cards',async()=>{
   const image=blank(923,1400),empty={type:'',value:''},tag=Object.keys(d.tags)[0],skill=Object.keys(d.skills)[0];
   const run=async(fields,{mode='auto',fail=false}={})=>{
     const warnings=[],card={top:300,slot:'',tags:['','',''],stats:[{...empty},null,null],skills:[{id:''},null,null],...fields};
-    const {scanPanels}=createPipeline({GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>mode,
+    const {scanPanels}=createPipeline({GearRec:require('../src/gear/gear-rec'),names:d,bank:{},getMode:()=>mode,
       read:async()=>{if(fail)throw Error('x');return (lang,kind)=>(d[kind+'s']?Object.keys(d[kind+'s']):['10','15']).slice(0,2).map(id=>({id,score:0}));},
       GearScan:{panels:()=>[image],locate:()=>[300],read:()=>({lang:'ja',cards:[card]})},
       GearOCR:{...o,lines:()=>[],feather:()=>null,statIcon:()=>''}});
@@ -157,7 +157,7 @@ test('a picture on which nothing reads as gear shows no cards',async()=>{
   assert.deepEqual(await run({},{fail:true}),[1,1]);
 });
 test('evenly spaced team cards are not taken for a cut feather screen',async()=>{
-  const GearRec=require('../gear-rec'),image=blank(923,1400),warnings=[];
+  const GearRec=require('../src/gear/gear-rec'),image=blank(923,1400),warnings=[];
   const run=async tops=>{
     const {scanPanels}=createPipeline({GearRec,names:d,bank:{},read:async()=>()=>[],
       GearScan:{panels:()=>[image],locate:()=>tops,read:()=>({lang:'en',cards:tops.map(top=>({top,slot:'胸針',tags:[null,null,null],stats:[],skills:[]}))})},
@@ -419,7 +419,7 @@ test('feather fields fall on the plaques, cells and bars of real screens',()=>{
 });
 
 test('feather screens read only the new roll and leave unclear fields unread',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec');
   // Wide enough to compare the lettering of its tags.
   const {image,paint}=featherScreen({W:600});
   const layout=o.feather(image);
@@ -522,7 +522,7 @@ test('feather screens read only the new roll and leave unclear fields unread',as
 });
 
 test('a detail dialog is read even when its frame passes for two team cards',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec');
   const card=()=>({top:0,slot:'胸針',tags:[null,null,null],stats:[null,null,null],skills:[null,null,null]});
   const skills=Object.keys(d.skills).slice(0,2);
   const run=async dialog=>{
@@ -536,7 +536,7 @@ test('a detail dialog is read even when its frame passes for two team cards',asy
 });
 
 test('a detail dialog names the slot from Attack alone only when no stat row is unclear',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec');
   // The first row reads as Attack 75, only 3.9 ahead of 15, which a pin
   // could roll.
   const values=[{id:'75',score:0},{id:'15',score:-3.9},{id:'70',score:-12},{id:'10',score:-13}];
@@ -560,7 +560,7 @@ test('a detail dialog names the slot from Attack alone only when no stat row is 
 
 test('an effect bar missed on a detail dialog does not move the others up',async()=>{
   const id=Object.keys(d.skills)[0],bar=y=>({x:0,y,w:200,h:15});
-  const {supplement}=createPipeline({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
+  const {supplement}=createPipeline({GearScan:require('../src/gear/gear-scan'),GearRec:require('../src/gear/gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
     read:async()=>(lang,kind,ids)=>ids.map(k=>({id:k,score:k===id?0:-20})),
     GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[bar(230)],orange:()=>d.skills[id].isBest,
       dialog:()=>({tags:[],stats:[],skills:[{...bar(204),filled:null},{...bar(230),filled:true},{...bar(256),filled:false}]})}});
@@ -569,7 +569,7 @@ test('an effect bar missed on a detail dialog does not move the others up',async
 });
 
 test('team cards re-read a Traditional Chinese stat value the reader left open or contradicted',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec');
   const image=blank(923,220),open=[{id:'45',score:0},{id:'15',score:-.5}];
   const run=async(lang,value,retry,reading=open)=>{
     let calls=0;
@@ -600,7 +600,7 @@ test('team cards re-read a Traditional Chinese stat value the reader left open o
 });
 
 test('fields the reader leaves open are compared with captions drawn at the size of their screen',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec'),GearDraw=require('../gear-draw');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec'),GearDraw=require('../src/gear/gear-draw');
   const id=(kind,text,lang)=>Object.keys(d[kind]).find(k=>d[kind][k][lang]===text);
   const ink=[70,90,100],white=[255,255,255];
   const paint=(image,{x,y,w,h},colour)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)image.data.set([...colour,255],4*(j*image.width+i));};
@@ -714,7 +714,7 @@ test('bars without a card are compared at the size of the screen they come from'
     const image=blank(460,height),box={x:10,y:40,w:442,h:40,...bar};
     for(let y=40;y<80;y++)for(let x=10;x<452;x++)image.data.set([...bar?[255,132,255]:cyan,255],4*(y*460+x));
     letter(image,box,'zh-TW',d.skills[water]['zh-TW'],442*share,[255,255,255]);
-    const {supplement}=createPipeline({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
+    const {supplement}=createPipeline({GearScan:require('../src/gear/gear-scan'),GearRec:require('../src/gear/gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
       GearOCR:{...o,feather:()=>null,comparisonRows:()=>compared?[box]:[],orange:()=>false,lines:()=>[box]},
       read:async()=>(lang,kind,ids)=>[[ice,0],[water,-1],...ids.filter(k=>k!==ice && k!==water).map(k=>[k,-20])].map(([id,score])=>({id,score}))});
     return (await supplement(image,null)).cards[0].skills[0].id;
@@ -730,7 +730,7 @@ test('bars without a card are compared at the size of the screen they come from'
 test('stats that contradict each other are not used to name another',async()=>{
   // The Sp. Atk tile of a picture with stronger colours passes for Sp. Def,
   // which the next row shows too.
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec'),values=['80','15','10'];
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec'),values=['80','15','10'];
   const run=async colours=>{
     const {supplement}=createPipeline({GearScan,GearRec,names:d,bank:{},getMode:()=>'en',
       GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[],statIcon:(image,top,i)=>colours[i]},
@@ -743,7 +743,7 @@ test('stats that contradict each other are not used to name another',async()=>{
 });
 
 test('a feather result is read in its own numbers and rows',async()=>{
-  const GearScan=require('../gear-scan'),GearRec=require('../gear-rec');
+  const GearScan=require('../src/gear/gear-scan'),GearRec=require('../src/gear/gear-rec');
   const run=async(filled,names,values)=>{
     const {image,paint}=featherScreen({W:600}),layout=o.feather(image);
     for(const box of [...layout.tags.map(tagIcon),...layout.skills])paint(box,slate);
@@ -766,7 +766,7 @@ test('stored captions that disagree about a bar do not help the reader',async()=
   const id=text=>Object.keys(d.skills).find(k=>d.skills[k]['zh-TW']===text),[water,ice]=['水屬性招式威力提升2％','冰屬性招式威力提升2％'].map(id);
   const image=blank(923,220),row=o.rowBox(image,0,0);
   const run=async bar=>{
-    const {supplement}=createPipeline({GearScan:require('../gear-scan'),GearRec:require('../gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
+    const {supplement}=createPipeline({GearScan:require('../src/gear/gear-scan'),GearRec:require('../src/gear/gear-rec'),names:d,bank:{},getMode:()=>'zh-TW',
       GearOCR:{...o,feather:()=>null,comparisonRows:()=>[],lines:()=>[{...row,x:row.x-1}],caption:(source,box)=>box.x===row.x?ice:bar,
         lookupCaption:id=>({id,same:false,score:9})},
       // Close at first, sure in the crops of a retry.
@@ -786,7 +786,7 @@ test('the scanner page loads the reader scripts in a working order',()=>{
   const page=vm.createContext({window:{},CSS:{supports:()=>true}});
   vm.runInContext(files.map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n'),page);
   assert.deepEqual(vm.runInContext('[typeof GearDraw.rank,typeof createGearPipeline]',page).join(),'function,function');
-  assert.match(fs.readFileSync(path.join(root,'gear-scan-ui.js'),'utf8'),/createGearPipeline\(\{[^}]*GearDraw/);
+  assert.match(fs.readFileSync(path.join(root,'src/gear/gear-scan-ui.js'),'utf8'),/createGearPipeline\(\{[^}]*GearDraw/);
 });
 
 test('the offline scanner embeds scripts and stylesheets, including the dropdown',()=>{
@@ -795,7 +795,7 @@ test('the offline scanner embeds scripts and stylesheets, including the dropdown
   const offline=require('node:child_process').execFileSync(process.execPath,[path.join(root,'scripts/build-gear-scan.cjs')],{maxBuffer:1e8,encoding:'utf8'});
   const external=offline.match(/<script\b[^>]*\bsrc\s*=[^>]*>|<link\b[^>]*\brel\s*=\s*["']stylesheet["'][^>]*>/gi);
   assert.deepEqual(external,null);
-  for(const file of ['dropdown.js','dropdown.css']){
+  for(const file of ['src/ui/dropdown.js','styles/dropdown.css']){
     assert.ok(offline.includes(fs.readFileSync(path.join(root,file),'utf8')),file+' missing from offline scanner');
   }
 });

@@ -9,8 +9,8 @@
 // while choosing thresholds. 1/4 as the last argument runs every fourth image.
 const fs=require('node:fs'),path=require('node:path'),{PNG}=require('pngjs');
 const names=require('../data/skill-gear-names.json');
-const {scanPanels}=require('../gear-pipeline')({
-  GearScan:require('../gear-scan'),GearOCR:require('../gear-ocr'),GearRec:require('../gear-rec'),GearDraw:require('../gear-draw'),
+const {scanPanels}=require('../src/gear/gear-pipeline')({
+  GearScan:require('../src/gear/gear-scan'),GearOCR:require('../src/gear/gear-ocr'),GearRec:require('../src/gear/gear-rec'),GearDraw:require('../src/gear/gear-draw'),
   names,bank:require('../data/gear-patterns.json'),read:require('./gear-reader.cjs')
 });
 const [,,file,variant='0',part='all',shard='1/1']=process.argv,data=JSON.parse(fs.readFileSync(file));

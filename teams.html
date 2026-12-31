@@ -18,10 +18,10 @@ addEventListener('error', e => {
   if (src && !/^\/\/|:/.test(src)) lostFile = src;
 }, true);
 </script>
-<script src="theme.js" charset="utf-8"></script>
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="components.css">
-<link rel="stylesheet" href="pair-picker.css">
+<script src="src/ui/theme.js" charset="utf-8"></script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/pair-picker.css">
 <style>
 /* 和傷害計算（index.html）同一套樣式，共用的在 components.css。版面：隊伍列 → 選中那一隊的三欄（拍組、幸運技能、滴晶和力量、培養、石盤）→ 加入隊伍
  * 寬螢幕三欄並排；窄螢幕一次一欄，用三組的概覽列切換 */
@@ -71,25 +71,25 @@ textarea.inp.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospa
 .src { display: grid; gap: var(--space-2xs); }
 .src + .src { padding-top: var(--space-sm); border-top: 1px solid var(--color-rule); }
 </style>
-<link rel="stylesheet" href="dropdown.css">
-<script src="dropdown.js"></script>
+<link rel="stylesheet" href="styles/dropdown.css">
+<script src="src/ui/dropdown.js"></script>
 </head>
 <body>
 <main id="app"><div class="page"><header class="top"><h1>我的隊伍</h1></header><p class="notice" role="status" id="loading">正在載入拍組資料…</p></div></main>
 
-<script src="engine.js" charset="utf-8"></script>
-<script src="level-picker.js"></script>
+<script src="src/engine.js" charset="utf-8"></script>
+<script src="src/team/level-picker.js"></script>
 <script src="data/pairs-all.js" charset="utf-8"></script>
-<script src="pair-slot.js" charset="utf-8"></script>
-<script src="team-io.js" charset="utf-8"></script>
-<script src="grid-budget.js"></script>
-<script src="redraw-later.js" charset="utf-8"></script>
-<script src="hex-zoom.js" charset="utf-8"></script>
-<script src="grid-board.js" charset="utf-8"></script>
-<script src="site-nav.js" charset="utf-8"></script>
-<script src="pair-picker.js" charset="utf-8"></script>
-<script src="page-controls.js"></script>
-<script src="team-editor.js"></script>
+<script src="src/team/pair-slot.js" charset="utf-8"></script>
+<script src="src/team/team-io.js" charset="utf-8"></script>
+<script src="src/team/grid-budget.js"></script>
+<script src="src/ui/redraw-later.js" charset="utf-8"></script>
+<script src="src/team/hex-zoom.js" charset="utf-8"></script>
+<script src="src/team/grid-board.js" charset="utf-8"></script>
+<script src="src/ui/site-nav.js" charset="utf-8"></script>
+<script src="src/team/pair-picker.js" charset="utf-8"></script>
+<script src="src/ui/page-controls.js"></script>
+<script src="src/team/team-editor.js"></script>
 <script>
 'use strict';
 // 停在這裡：照常畫的話隊伍會是空的，或少了一塊，接著改任何東西都會蓋掉原本的存檔
