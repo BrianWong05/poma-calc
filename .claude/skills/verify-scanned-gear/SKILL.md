@@ -43,10 +43,10 @@ Three rules make up the promise:
 
 "The check" means that the check runs the real page scripts and compares what they do with the model. For the warning and the send button, it compares them with answers that stand in `pages.mjs` (`did` and `compareSend`). If you change an answer there, change the model too. "You" means that the check does not see this, so compare it with the model yourself.
 
-**Sync commit:** `3a0f0f11e587d379b008c4be6b99f15f0ccff278`. The model was last confirmed to describe the code at this commit. If a later commit changed the pages and `ScannedGear.tla` together, the model already describes that one too: a commit cannot contain its own hash, so the hash moves later. This shows what changed since:
+**Sync commit:** `1d3f7b31d3c89d3d755e6d1c9def435c67b56ba3`. The model was last confirmed to describe the code at this commit. If a later commit changed the pages and `ScannedGear.tla` together, the model already describes that one too: a commit cannot contain its own hash, so the hash moves later. This shows what changed since:
 
 ```sh
-git diff 3a0f0f11e587d379b008c4be6b99f15f0ccff278 -- gear.html gear-scan.html gear-scan-ui.js team-editor.js theme.js page-controls.js gear-model.js redraw-later.js
+git diff 1d3f7b31d3c89d3d755e6d1c9def435c67b56ba3 -- gear.html gear-scan.html gear-scan-ui.js team-editor.js theme.js page-controls.js gear-model.js redraw-later.js
 ```
 
 ## 2. Run it
