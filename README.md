@@ -74,4 +74,4 @@ python3 -m http.server 8000
 node --test test/*.test.js
 ```
 
-每次 push，[GitHub Actions](.github/workflows/test.yml) 都會執行這些測試，以及 `scripts/test-*.cjs` 的瀏覽器測試。
+每次 push，[GitHub Actions](.github/workflows/test.yml) 都會執行這些測試、`scripts/test-*.cjs` 的瀏覽器測試，以及[截圖裝備只存一次的檢查](.claude/skills/verify-scanned-gear/SKILL.md)。

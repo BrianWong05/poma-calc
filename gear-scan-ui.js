@@ -292,10 +292,12 @@ const exported=()=>entries.map(({file,lang,cards})=>({file,lang,cards:cards.filt
 $('save').onclick=()=>download(JSON.stringify(exported(),null,2),'gear-scan.json');
 // The comparison page takes this key when it opens and adds the gear to its lists.
 // It keeps the key while it cannot save that gear: add to it, or the earlier batch would be lost.
+// Every screenshot of a batch carries the id of the batch, so that no tab adds a batch that another tab has saved.
 $('send').onclick=()=>{
   let waiting;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   try{waiting=JSON.parse(localStorage.getItem('gym5-gear-scan-v1'));}catch{}
-  try{localStorage.setItem('gym5-gear-scan-v1',JSON.stringify([...(Array.isArray(waiting)?waiting:[]),...exported()]));}catch{
+  try{localStorage.setItem('gym5-gear-scan-v1',JSON.stringify([...(Array.isArray(waiting)?waiting:[]),...exported().map(row=>({id,...row}))]));}catch{
     $('status').textContent='無法寫入瀏覽器，未能送到裝備比較。請改用匯出 JSON。';
     return;
   }
