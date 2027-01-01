@@ -12940,3 +12940,51 @@ t('沒有生效的加成：隨氣魄、HP、計量槽、下次威力增強變動
   st.syncBuff = 1; u.hpPct = 100; u.upNext.phys = 1; e.status.burn = { until: Infinity, acts: Infinity };
   assert.deepStrictEqual(look(), ['每格 每格 +5% 有招式計量槽', '計量槽 最多 +100% 有招式計量槽', '拳 ×1.5 自己的 HP 33% 以下', '拳 ×1.2 上一次也使出這一招並成功', '拳 ×1.25 → ×1.5 對手混亂']);
 });
+
+t('阿爾套裝的「神話」和「制裁」：威力照說明的每一對標籤加、有上限，全隊的招式都有、拍組招式沒有；對手全體的屬性抵抗 −1', () => {
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
+  const half = s => Number(s.replace(/[０-９]/g, c => c.charCodeAt(0) - 0xFF10));
+  const arcs = fs.readdirSync(dir).filter(f => /^\d+\.js$/.test(f)).map(f => require(path.join(dir, f))).filter(p => p.category === 'arcsuit');
+  assert.ok(arcs.length >= 19);
+  for (const arc of arcs) {
+    // 標籤和數字都從官方說明讀，不看資料的 power
+    const myth = arc.passives.find(p => /標籤的拍組越多/.test(p.desc));
+    const [, tag] = myth.desc.match(/擁有(.+?)標籤/), [base, per, cap] = [/招式的威力(.+?)％/, /威力提升＋(.+?)％/, /威力最多可提升(.+?)％/].map(re => half(myth.desc.match(re)[1]));
+    for (const count of [1, 2, 3]) {
+      const mate = (id, tagged) => testPair({ id: 1, name: '拳', group: 'move', type: 'normal', cat: 'phys', power: 100, acc: 0, gauge: 1, target: 'opp1' }, { id, tags: tagged ? [tag] : [] });
+      const pairs = { [arc.id]: arc, a: mate('a', count > 1), b: mate('b', count > 2) };
+      const st = battle(arc, { pairs, team: Object.keys(pairs).sort((a, b) => b.length - a.length).map(pairId => ({ pairId, level: 150, moveLevel: 5 })) });
+      const bonus = (u, move) => Object.fromEntries(E.calcDamage(st, u, move, 'center').lines)['威力加算區'].match(RegExp(`${myth.name} \\+(\\d+)%`))?.[1];
+      const want = String(Math.min(cap, base + per * (count - 1)));
+      for (const u of st.units) {
+        assert.strictEqual(bonus(u, u.moves.find(m => m.power && m.group !== 'trainer')), want, `${arc.name}：${count} 對${tag}，${u.name}的招式`);
+        assert.strictEqual(bonus(u, u.sync), undefined, `${arc.name}：${u.name}的拍組招式`);
+      }
+      assert.deepStrictEqual(Object.values(st.enemies).map(e => e.rebuff[arc.type]), [-1, -1, -1], arc.name);
+    }
+  }
+});
+
+t('石盤的實際數值（cellValue）：說明只寫「提高」「延長」的寫出多少，和引擎算的一樣', () => {
+  const value = (id, name) => E.cellValue(realPair(id).grid.find(c => c.name === name));
+  for (const [id, name, text] of [
+    ['10357900000', '青草場地時間延長５', '持續時間 +50 秒'], ['10357900000', '青草場地時寶可夢／拍組招式↑３', '威力 +30%'],
+    ['10357900000', '青草場地時招式計量槽加速２', '招式計量槽速度 +16.7%（3 對在場時）'],
+    ['10357900000', '青草場地時ＨＰ回復１', ''],
+  ]) assert.strictEqual(value(id, name), text, name);
+  const cell = effect => E.cellValue({ effect });
+  assert.deepStrictEqual([
+    { power: [{ perStage: .05, cap: .3, stat: 'atk' }] }, { power: [{ byStage: [0, .17, .33, .5, .67, .84, 1], stat: 'atk' }] }, { power: [{ perGauge: .05 }] },
+    { power: [{ value: .2 }], extends: [{ field: 'physDR', sec: 50 }, { field: 'specDR', sec: 50 }] }, { statusChanceMultiplier: 3 }, { critStage: [{ scope: 'sync', n: 1 }] }, undefined,
+  ].map(cell), ['威力最多 +30%', '威力最多 +100%', '威力每格 +5%', '威力 +20%、持續時間 +50 秒', '成功率 ×3', '擊中要害率 +1 階', '']);
+  // 計量槽：３對在場、條件成立時的速度
+  const st = squad(['10357900000', '10090000000', '10090000000'], { grid: [realPair('10357900000').grid.find(c => c.name === '青草場地時招式計量槽加速２').cell] });
+  const rate = terrain => { st.field.terrain = terrain; return E.gaugeRate(st); }, off = rate(null);
+  assert.strictEqual((rate({ type: 'grass', until: Infinity }) / off - 1).toFixed(3), '0.167');
+  // 每一組：有這些欄位的格子都寫得出來
+  const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
+  for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) for (const c of require(path.join(dir, f)).grid) {
+    const has = Object.keys(c.effect || {}).some(k => /^(power|extends|gaugeAccel|critStage)$|ChanceMultiplier$|^accMultiplier$/.test(k)), text = E.cellValue(c);
+    assert.ok(has ? /\d/.test(text) && !/NaN|undefined/.test(text) : text === '', `${f} ${c.name}：${text}`);
+  }
+});

@@ -1423,6 +1423,15 @@ const { pathToFileURL } = require('node:url');
       assert.deepEqual(notes.slice(0, 2), [[true, '不影響傷害', '不影響傷害'], [false, '對傷害的影響沒有計入', '對傷害的影響沒有計入']]);
       assert.deepEqual([notes[2][0], /傷害/.test(notes[2][1])], [false, false]);
       assert.deepEqual([await p.locator('.hex.is-idle').count(), await p.locator('.hexkey li').last().innerText()], [2, '斜線：不影響傷害']);
+      // 官方說明沒寫多少的格子，說明後面和游標提示都寫實際數值；沒有數值的不寫（阿爾套裝烏栗）
+      await p.evaluate(() => { S.team[0] = { ...S.team[0], pairId: '10357900000', grid: [] }; render(); });
+      const values = [];
+      for (const name of ['青草場地時間延長５', '青草場地時寶可夢／拍組招式↑３', '青草場地時ＨＰ回復１']) {
+        const hex = p.locator('.hex').filter({ hasText: name });
+        await hex.focus();
+        values.push([(await p.locator('.hexinfo').innerText()).split('。')[1], (await hex.getAttribute('title')).split(/。|　/)[1]]);
+      }
+      assert.deepEqual(values, ['實際數值：持續時間 +50 秒', '實際數值：威力 +30%', ''].map((x) => [x, x]));
       // 「開場前已觸發」列出的被動很多時會換行，不會把卡片裡的欄位撐到卡片外，勾選框也不會被擠扁（美極套裝小光的 HP 格子全開）
       assert.deepEqual(await p.evaluate(() => {
         const pairId = '10116100000';

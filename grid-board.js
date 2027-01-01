@@ -11,6 +11,7 @@ const GridBoard = (() => {
     return pair.max && [pair.max, ...(pair.otherMax || [])].some(m => m.id === c.moveId) ? 'max' : 'power';
   }
   const note = c => GymEngine.cellNote(c), idle = c => note(c) === '不影響傷害';
+  const value = c => { const text = GymEngine.cellValue(c); return text && `實際數值：${text}`; };
   const seen = {}, scroll = {};   // 每一面盤最後點的格子、捲到哪裡（不存檔）
 
   function zoomButtons(key) {
@@ -23,7 +24,7 @@ const GridBoard = (() => {
   function create(pair, picked, { key, fk, onPick, cost = c => `能量 ${c.energy || 0}` }) {
     const cells = pair.grid || [], on = new Set(picked);
     const info = paragraph('hexinfo');
-    const show = c => info.replaceChildren(...(c ? [bold(c.name), `　${cost(c)}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, note(c) && '・', note(c) && bold(note(c)), c.desc && h('br'), c.desc].filter(Boolean)
+    const show = c => info.replaceChildren(...(c ? [bold(c.name), `　${cost(c)}${c.moveLevel ? `・招式等級 ${c.moveLevel} 以上` : ''}`, note(c) && '・', note(c) && bold(note(c)), c.desc && h('br'), c.desc, value(c) && bold(value(c))].filter(Boolean)
       : ['點格子選取或取消，格子的說明會顯示在這裡。']));
     show(cells.find(c => c.cell === seen[key]));
     // 位置照遊戲資料的 x／z：x 是第幾直行，同一直行裡 z 越大越下面，相鄰直行錯開半格
@@ -31,7 +32,7 @@ const GridBoard = (() => {
     const all = [{ x: 0, z: 0 }, ...cells], minX = Math.min(...all.map(c => c.x)), minY = Math.min(...all.map(row));
     const at = c => `--x:${c.x - minX};--y:${row(c) - minY}`;
     const tile = c => buttonEl({ class: 'hex k-' + kindOf(pair, c) + (idle(c) ? ' is-idle' : ''), style: at(c), 'aria-pressed': String(on.has(c.cell)), 'data-fk': `${fk}:cell:${c.cell}`,
-      title: `${c.desc ? c.desc + '　' : ''}${cost(c)}${note(c) && '・' + note(c)}`, onmouseenter: () => show(c), onfocus: () => show(c),
+      title: `${c.desc ? c.desc + value(c) + '　' : ''}${cost(c)}${note(c) && '・' + note(c)}`, onmouseenter: () => show(c), onfocus: () => show(c),
       onclick: () => { if (!on.delete(c.cell)) on.add(c.cell); seen[key] = c.cell; onPick([...on]); } }, h('span', null, c.name));
     const board = h('div', { class: 'hexwrap', 'data-hex': key },
       h('div', { class: 'hexboard', style: `--w:${Math.max(...all.map(c => c.x)) - minX};--h:${Math.max(...all.map(row)) - minY}` },
