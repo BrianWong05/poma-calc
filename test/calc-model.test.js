@@ -756,19 +756,37 @@ t('帕希歐塔：對手防禦和特防的下降抗性都是 5（−6 階 ×1.25
   assert.deepStrictEqual([2, 16, 17, 20].map(opening), [[true, false, 'none'], [false, false, 'sandstorm'], [false, true, 'none'], [false, false, 'none']]);
 });
 
-// 第四支校正影片（2027-01-02，毒塔第 38 層，也慈＋阿爾套裝也慈＋烏羽，烏羽沒有點石盤）：60 個傷害數字都要在計算機列出的 11 段亂數裡。
+// 第四、第五支校正影片（2027-01-02，毒塔第 38 層，也慈＋阿爾套裝也慈＋烏羽，烏羽沒有點石盤）：傷害數字都要在計算機列出的 11 段亂數裡。
 // 每一筆是 [拍組, 招式, [左, 中央, 右]（沒打到是 null）, 照影片手動設定的狀態]；時間到了才結束的狀態和對手自己的行動，計算頁不會自己算
-t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數裡', () => {
+const [L, C, R] = [0, 1, 2], allFoes = foe => Object.fromEntries(M.POS.map(p => [p, foe]));
+function poisonTower38(log, geetaGear = 12) {
   const GEETA = '10295000000', ARC = '10295900000', CORBEAU = '10369000000';
   const cells = (base, ...list) => list.map(n => base + n);
   const gear = { gearPct: 12, extra: { hp: 75, atk: 65, spa: 80, spd: 20, spe: 25 }, lucky: 'critStrike2', ex6: true };   // 對手中毒 5%、異常狀態 4%、領域 3%
-  const team = geetaGear => [
+  const team = [
     { pairId: GEETA, level: 200, moveLevel: 4, exRole: true, ...gear, gearPct: geetaGear,
       grid: [...cells(1029500000, 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12, 13, 26, 38, 39, 40, 43, 45, 46, 47), 1800102551] },
     { pairId: ARC, level: 200, moveLevel: 5, exRole: true, ...gear,
       grid: cells(1029590000, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 18, 19, 31, 32, 33, 34, 35, 39, 48, 49) },
     { pairId: CORBEAU, level: 180, moveLevel: 1, ...gear }];
-  const [L, C, R] = [0, 1, 2], all = foe => Object.fromEntries(M.POS.map(p => [p, foe]));
+  return M.run({ mode: 'tower', towerStage: towers.stage('poison', 38), team, config: {},
+    pairs: Object.fromEntries([GEETA, ARC, CORBEAU].map(id => [id, require(`../data/pairs/${id}.js`)])),
+    actions: log.map(([slot, key, , state]) => ({ slot, key, crit: '1', target: 'center', ...state })) }).steps;
+}
+// 比對影片的數字，回傳 [對了幾個, 不在亂數裡的]；stepsFor：某個數字要改看另一次計算時用
+function matchRecording(log, stepsFor = () => null) {
+  const steps = poisonTower38(log), wrong = [];
+  let right = 0;
+  log.forEach(([, key, seen], i) => seen?.forEach((damage, k) => {
+    if (damage == null) return;
+    const hit = (stepsFor(damage) || steps)[i].hits[M.POS[k]], rolls = hit.zero ? [0] : hit.analysis.per;
+    if (rolls.includes(damage)) right++;
+    else wrong.push(`第 ${i + 1} 筆 ${key} ${M.POS[k]}：${damage} 不在 ${rolls[0]}～${rolls.at(-1)}`);
+  }));
+  return [right, wrong];
+}
+
+t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數裡', () => {
   const log = [
     [R, 'm398', [null, 6078, null]],
     [C, 'm6205', [1791, 1666, 1719]],
@@ -792,7 +810,7 @@ t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數
     [C, 'm12959', null, { field: { oppPhysDR: false } }],
     [L, 'm866', [33566, 34312, 36177]],
     [C, 'm19000'],
-    [R, 'sync', [null, 17837, null], { foes: all({ def: -2 }) }],   // 對手提高了自己的防禦
+    [R, 'sync', [null, 17837, null], { foes: allFoes({ def: -2 }) }],   // 對手提高了自己的防禦
     [C, 'm6205', [31527, 30877, 30227]],
     [L, 'm157', [null, 11101, 10860]],   // 左邊沒打中，所以下面只有 2＋2 階
     [R, 'm6257', [112787, 105881, 107032]],
@@ -807,21 +825,55 @@ t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數
     [L, 'faint'],
     [R, 'm6257', [170272, 172163, 189191]],   // 只剩烏羽：帕底亞的先驅、劇毒神話都還在
   ];
-  const run = geetaGear => M.run({ mode: 'tower', towerStage: towers.stage('poison', 38), team: team(geetaGear), config: {},
-    pairs: Object.fromEntries([GEETA, ARC, CORBEAU].map(id => [id, require(`../data/pairs/${id}.js`)])),
-    actions: log.map(([slot, key, , state]) => ({ slot, key, crit: '1', target: 'center', ...state })) }).steps;
-  const rolls = hit => (hit.zero ? [0] : hit.analysis.per);
-  const steps = run(12), wrong = [];
-  let count = 0;
-  log.forEach(([, key, seen], i) => seen?.forEach((damage, k) => {
-    if (damage == null) return;
-    count++;
-    const pos = M.POS[k], flinched = damage === 18725;   // 左邊畏縮中：「對手妨害時招式威力提升4％」也生效
-    const list = rolls((flinched ? run(16) : steps)[i].hits[pos]);
-    if (!list.includes(damage)) wrong.push(`第 ${i + 1} 筆 ${key} ${pos}：${damage} 不在 ${list[0]}～${list.at(-1)}`);
-  }));
-  assert.deepStrictEqual(wrong, []);
-  assert.strictEqual(count, 60);
+  const flinched = poisonTower38(log, 16);   // 18725：左邊畏縮中，「對手妨害時招式威力提升4％」也生效
+  assert.deepStrictEqual(matchRecording(log, damage => (damage === 18725 ? flinched : null)), [60, []]);
+});
+
+t('帕希歐塔：第五支校正影片（同一隊、同一層的另一場）的 70 個傷害數字都在 11 段亂數裡', () => {
+  // 重新開始之前的那一場
+  assert.deepStrictEqual(matchRecording([[R, 'm398', [null, 5768, null]], [L, 'm157', [3450, 1653, 1653]]]), [4, []]);
+  assert.deepStrictEqual(matchRecording([
+    [C, 'm12959'],
+    [R, 'm398', [null, 5830, null]],
+    [C, 'm12959'],
+    [R, 'm398', [null, 6078, null]],
+    [C, 'sync', [null, 9363, null]],
+    [R, 'm398', [null, 15717, null]],
+    [L, 'm157', [9104, 4360, 4648]],
+    [C, 'm6205', [10034, 10563, 9929]],
+    [R, 'm398', [null, 15916, null]],
+    [L, 'm866', [16311, 17552, 16843]],
+    [C, 'm19000'],
+    [R, 'm398', [null, 16424, null]],
+    [L, 'm866', [15956, 17729, 17375]],
+    [C, 'm6205', [8531, 8180, 7916]],
+    [R, 'm398', [null, 16198, null]],
+    [L, 'sync', [59380, 55138, 56350]],
+    [R, 'm8215'],
+    [C, 'm6205', [21697, 20341, 21697]],
+    [R, 'm6257', [84158, 80792, 77425]],
+    [L, 'm6049', [137745, 140557, 140557]],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'sync', [null, 35988, null], { foes: allFoes({ def: -4 }) }],   // 對手的防禦強化Ｇ
+    [L, 'm6049', [135325, 214141, 141273]],
+    [C, 'm6205', [49182, 67871, 46722]],
+    [R, 'm6257', [189731, 306489, 198071]],
+    [L, 'm12950', null, { ally: R }],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'm8215'],
+    [L, 'm866', [86574, 88436, 83781], { foes: { center: { brkPhys: false } } }],   // 爆擊狀態到期；毒液衝擊・神蝕只有首次會讓對手陷入
+    [C, 'm19000'],
+    [R, 'm6257', [302165, 302165, 308806]],
+    [R, 'sync', [null, 47278, null]],
+    [C, 'm6206', [null, 0, null]],
+    [L, 'm866', [97500, 91530, 94515]],
+    [R, 'm398', [null, 101190, null]],
+    [C, 'm6206', [null, 0, null]],
+    [L, 'm866', [98495, 94515, 98495]],
+    [C, 'faint'],
+    [R, 'm398', [null, 102302, null]],   // 阿爾套裝也慈瀕死後，劇毒神話還在
+    [L, 'm866', [60845, 62126, 58283], { field: { circles: [] } }],   // 鬥陣到期
+  ]), [66, []]);
 });
 
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
