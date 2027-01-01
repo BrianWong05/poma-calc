@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Does every batch of scanned gear end up in the saved gear exactly once? SKILL.md says how to read the answer.
-//   node .claude/skills/verify-scanned-gear/check.mjs
-// Exit code 0: the answer is the one in SKILL.md. 1: the check could not run. 2: the model does not describe
-// the code, or question 3 has no answer. 3: a rule gives another answer.
+// Does every batch of scanned gear end up in the saved gear exactly once?
+//   node scripts/scanned-gear/check.mjs
+// Exit code 0: every rule holds, or breaks only as FINDINGS says. 1: the check could not run. 2: the model does not
+// describe the code, or question 3 has no answer. 3: a rule gives another answer.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,12 +12,17 @@ import { change, compareGear, compareSend } from './pages.mjs';
 
 const SCENARIOS = ['one-tab', 'two-tabs', 'two-tabs-firefox', 'three-tabs', 'restart'];   // the .cfg files
 
-// The rules that the code breaks today, and the finding in SKILL.md that describes it, as in
-// { 'two-tabs NeverTwice': 'finding 1' }. All others must hold.
+// The rules that the code breaks today, and the bug, as in { 'two-tabs NeverTwice': 'both tabs save the batch' }.
+// All others must hold. A second bug that breaks the same rule in the same scenario stays unseen.
 const FINDINGS = {};
 
 // The files in the root folder and in data/ that may use the two storage keys. calc-optimizer-panel.js only reads the saved gear.
 const USERS = ['calc-optimizer-panel.js', 'gear-scan-ui.js', 'gear.html'];
+
+// Question 1 runs these functions of gear.html and its scripts. This many other lines use one that loads or saves, or a storage key: the
+// constant, watchSaves with its three lines, the first load, and the send button. One more is a new way in, and may need its own action in
+// the model. The callers of edit and typed are not counted: there are many, and compareGear fires every event that no person starts.
+const RUN = ['loadGear', 'saveGear', 'save', 'typed', 'takeScan', 'reload', 'edit'], WAYS_IN = 7;
 
 // One wrong line in gear.html, and the same mistake in the model. Each must break its rule in one-tab.cfg,
 // or in the scenario that it names: a rule that nobody has seen fail proves nothing.
@@ -33,7 +38,10 @@ const BROKEN = [
     model: [['saveFailed |-> TRUE', 'saveFailed |-> FALSE']] },
 ];
 
-const here = import.meta.dirname, repo = join(here, '../../..');
+// The model was last confirmed to describe the code at this commit, or at a later one that changed both. Move it in the commit after such a change.
+const SYNCED = '1d3f7b31d3c89d3d755e6d1c9def435c67b56ba3', FILES = 'gear.html gear-scan.html gear-scan-ui.js team-editor.js theme.js page-controls.js gear-model.js redraw-later.js';
+
+const here = import.meta.dirname, repo = join(here, '../..');
 const read = file => readFileSync(join(here, file), 'utf8');
 const work = mkdtempSync(join(tmpdir(), 'scanned-gear-'));
 process.on('exit', () => rmSync(work, { recursive: true }));
@@ -82,6 +90,19 @@ function runTLC(name, module, cfg, edits = []) {
   }
   return { breaks: status === 12, out: stdout };
 }
+
+function waysIn() {
+  const scripts = [...readFileSync(join(repo, 'gear.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(file => !file.startsWith('data/'));
+  return ['gear.html', 'gear-scan-ui.js', ...scripts].flatMap(file => {
+    let inside = '';
+    return readFileSync(join(repo, file), 'utf8').split('\n').map((line, i) => {
+      inside = line.match(/^(?:async )?function (\w+)/)?.[1] ?? inside;
+      const found = !RUN.includes(inside) && /(?<![\w$.'"])(save|reload|saveGear|loadGear|takeScan|GEAR_KEY|SCAN_KEY)(?![\w$'"])|setItem\('gym5/.test(line.replace(/(^|\s)\/\/.*$/, ''));
+      if (/^\}|^(async )?function .*\}\s*$/.test(line)) inside = '';
+      return found && `${file}:${i + 1}  ${line.trim()}`;
+    }).filter(Boolean);
+  });
+}
 const messageOf = error => (error.constructor === Error ? error.message : error.stack);   // the check's own errors say all that is needed
 const withRule = (cfg, rule) => cfg.replace(/^INVARIANT .*\n/gm, '') + `INVARIANT ${rule}\n`;
 
@@ -97,6 +118,8 @@ function simplest(different) {
 
 // ── The answer ──
 async function main() {
+  const left = readdirSync(here).filter(file => file.endsWith('.cfg') && !SCENARIOS.includes(file.slice(0, -4)));
+  if (left.length) throw Error(`SCENARIOS in check.mjs leaves out ${left.join(', ')}.`);
   await getTLC();
   const oneTab = read('one-tab.cfg');
 
@@ -106,11 +129,20 @@ async function main() {
     console.log(`   No. gym5-gear-v1 and gym5-gear-scan-v1 are now used in ${users.join(', ')}. The model knows ${USERS.join(', ')}.`);
     return 2;
   }
+  const ways = waysIn();
+  if (ways.length !== WAYS_IN) {
+    console.log(`   No. Other lines that save or load the gear: ${ways.length}. The model knows ${WAYS_IN}. Does Send, Load, Edit or HearSave describe the new one? Then change WAYS_IN in check.mjs.\n   ${ways.join('\n   ')}`);
+    return 2;
+  }
   const situations = situationsIn(runTLC('the situations', 'Situations', oneTab).out);
   const different = compareSend();
   if (!different.length) different.push(...compareGear(situations));   // uses the batches that the button sends
   if (different.length) {
-    console.log(`   No. ${simplest(different)}`);
+    console.log(`   No. ${simplest(different)}
+   Did you mean to change this? If not, the page has a bug now: fix it. If you did, write what the page does now into ScannedGear.tla, from the
+   code and not from this output, and the rules judge it. What the send button does and the words of the warning are also in pages.mjs.
+   Everything that changed since the model was last confirmed:
+   git diff ${SYNCED} -- ${FILES}`);
     return 2;
   }
   console.log(`   Yes. gear.html does what ScannedGear.tla says in all ${situations.length} situations. The send button of gear-scan.html does what pages.mjs says.`);
@@ -124,7 +156,10 @@ async function main() {
     console.log(`   ${name.padEnd(18)} ${rules.map(r => `${r.rule} ${r.breaks ? `BREAKS (${r.finding || 'NEW'})` : 'holds'}`).join(', ')}`);
     const news = rules.filter(r => r.breaks && !r.finding);
     for (const { rule, out } of news) {
-      console.log(`\n${rule} breaks in ${name}.cfg, and SKILL.md does not know this yet. Section 4 there says how to read it.`);
+      console.log(`\n${rule} breaks in ${name}.cfg, and that is new. What each task does was compared above, so ask only: can these steps happen in this order?
+If they can, it is a bug in the pages: report the steps and the harm, and do not change a rule or the model to make it pass. If not, correct the model.
+Which writes the browser refused: find the list that a step put into todo in Save, and read the conditions in front of it. To replay the steps on the
+real pages with only these writes refused, see limit and "scan recovery after consecutive failures" in scripts/test-saving.cjs.`);
       console.log(`The shortest way there, with what changes in each step:\n${out.slice(out.indexOf('State 1:'), out.search(/\n\d+ states generated/))}`);
     }
     if (news.length) return 3;   // with such a bug, the scenarios with more tabs can take very long
@@ -148,14 +183,11 @@ async function main() {
 
   console.log();
   const gone = answers.filter(r => r.finding && !r.breaks);
-  for (const { name, rule, finding } of gone) {
-    const left = answers.some(r => r.breaks && r.finding === finding);
-    console.log(`${rule} now holds in ${name}.cfg, where ${finding} used to break it. Take '${name} ${rule}' out of FINDINGS in check.mjs. ${left ? `But ${finding} still breaks another scenario.` : `Take ${finding} out of SKILL.md, too.`}\n`);
-  }
+  for (const { name, rule, finding } of gone) console.log(`${rule} now holds in ${name}.cfg, where ${finding} used to break it. Take '${name} ${rule}' out of FINDINGS in check.mjs.\n`);
   if (gone.length) return 3;
-  if (proven.includes(false)) { console.log('Question 3 has no answer for every rule. Repair BROKEN in check.mjs, see section 5 of SKILL.md.'); return 2; }
+  if (proven.includes(false)) { console.log('Question 3 has no answer for every rule. Write a bug for the new code that breaks the same rule into BROKEN in check.mjs.'); return 2; }
   const open = [...new Set(Object.values(FINDINGS))];
-  console.log(open.length ? `Nothing new. Still open, see SKILL.md: ${open.join(', ')}.` : 'Every rule holds.');
+  console.log(open.length ? `Nothing new. Still open: ${open.join(', ')}.` : 'Every rule holds.');
   return 0;
 }
 

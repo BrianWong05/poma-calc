@@ -1,13 +1,42 @@
 ---------------------------- MODULE ScannedGear ----------------------------
 \* How scanned gear gets from gear-scan.html into the saved gear of gear.html, with one or more
 \* tabs of the same browser open. Names are the ones the pages use. check.mjs runs this model and
-\* compares Save and Reloaded with the real pages. SKILL.md says how to read and update it.
+\* compares Save and Reloaded with the real pages.
+\*
+\* What it assumes. The first four were measured in Chrome 159, Firefox 162 and WebKit 27.2, at least
+\* 60 times in each:
+\* - A task sees one state of the storage, never a write that another tab makes meanwhile.
+\* - Chrome and Safari show other tabs the writes of one task one at a time, Firefox shows them
+\*   together (OneByOne). WebKit did so in fewer than 1 of 10 runs, so repeat a replay there many times
+\*   before you say that a step cannot happen. (A WebKit page gets storage events only after it has read
+\*   localStorage.)
+\* - A full storage refuses a write only if it needs more room than the text it replaces, so a task can
+\*   always put back what it took out ("putBack" in Save). If a browser refused that, several tabs could
+\*   lose a batch or save it twice.
+\* - Writing back the text that is already there counts as a write, and can bring back a batch that
+\*   another tab just took out. Only Chrome does so. Replay such a path there.
+\* - A person does not act in the few milliseconds in which another tab saves (Quiet).
+\*
+\* What it leaves out:
+\* - An edit or a second press of 加到裝備比較 while another tab saves or sends (1 to 2 ms in Chrome, up
+\*   to about 70 ms in WebKit). The pages have no lock, so one tab can overwrite the other, and a batch
+\*   can be lost.
+\* - A tab that dies in the middle of a save: the batch can wait in both copies, and takeScan adds both.
+\*   A tab that is duplicated while it holds the only copy of a batch.
+\* - Gear that comes back with 復原 after ✕ while storage is full: no copy waits, and the next load does
+\*   not have it.
+\* - Batches without an id, and tabs that still run the scripts from before 2026-12-31.
+\* - Firefox with three tabs or a restart, tabs that keep waking each other, site data that the user
+\*   clears, storage that is blocked for reading too, changes made by hand, and whether the scanner reads
+\*   a screenshot right.
 EXTENDS Naturals, Sequences, FiniteSets
 
 CONSTANTS
   Tabs,       \* the browser tabs
   Batches,    \* a batch is the gear that one press of 加到裝備比較 sends
-  Refusable,  \* the writes that the browser may refuse because storage is full, see Save
+  Refusable,  \* the writes that the browser may refuse because storage is full, see Save. Every task picks
+              \* them anew. If they do not fit together in a path that breaks a rule, look for a longer
+              \* path to the same end before you call the model wrong
   OneByOne    \* how other tabs see the writes of one task: one at a time (TRUE: Chrome and Safari)
               \* or all together (FALSE: Firefox)
 
@@ -92,7 +121,9 @@ Goes(t, to) ==
 
 -----------------------------------------------------------------------------
 \* What the user and the network start. This takes seconds and a task takes milliseconds, so it
-\* starts only when no tab is in the middle of something. SKILL.md, "Not covered", has the rest.
+\* starts only when no tab is in the middle of something. "What it leaves out" has the rest.
+\* A task that becomes two (a timer, a lock, an await) is two actions, because other tabs can act in
+\* between, and a timer does not wait for Quiet.
 Quiet == heard = {} /\ \A t \in Tabs : todo[t] = <<>>
 
 \* $('send').onclick in gear-scan-ui.js. When the browser refuses this write, nothing is sent.
@@ -110,7 +141,9 @@ Open(t) ==
   /\ UNCHANGED <<gear, scan, backup, heard, sent, gone>>
 
 \* gear.html has loaded, and calls reload(). When the browser reopens or reloads its tabs all at once,
-\* other tabs may be in the middle of something.
+\* other tabs may be in the middle of something. If open tabs react to the send button itself, every
+\* .cfg file needs this. To replay it in Chrome or WebKit, hold one tab in its task with a synchronous
+\* request in a patched getItem.
 LoadAtOnce(t) ==
   /\ page[t] = "loading"
   /\ page' = [page EXCEPT ![t] = "gear"]
@@ -120,7 +153,7 @@ Load(t) == Quiet /\ LoadAtOnce(t)
 
 \* The user changes something on gear.html: edit() or typed() calls save(). off: the batches that
 \* the change takes off the list (✕, or 復原 after they were added). It is empty for other changes.
-\* 復原 after ✕ puts gear back on the list. That is not in the model, see "Not covered" in SKILL.md.
+\* 復原 after ✕ puts gear back on the list. That is not in the model, see "What it leaves out".
 Edit(t) ==
   /\ Quiet /\ page[t] = "gear"
   /\ \E off \in SUBSET {b \in Batches : D[t].gear[b] > 0}, refused \in SUBSET Refusable :
@@ -196,7 +229,7 @@ SpecAtOnce == Init /\ [][NextAtOnce]_vars
 Short == Len(scan) <= 3 /\ \A t \in Tabs : Len(backup[t]) <= 3
 
 -----------------------------------------------------------------------------
-\* The rules.
+\* The rules. Change one only when the promise itself changed on purpose, and name the evidence for that.
 
 \* A batch is never in the saved gear twice.
 NeverTwice == \A b \in Batches : gear.gear[b] < 2
