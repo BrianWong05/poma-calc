@@ -4085,6 +4085,14 @@ t('計量槽消耗增加威力提升、小智的熱忱：乘在招式本身的�
   assert.ok(!fxLines(st, moveOf(st, 6001))['基本威力'].includes('小智的熱忱'));
 });
 
+t('計量槽消耗增加威力提升、小智的熱忱：威力和遊戲的招式詳細畫面一樣（使用者截圖，2027-01-02）', () => {
+  // 打雷和月亮之力分得出小數怎麼處理：四捨五入，或最後才捨去，都會多 1 以上
+  for (const [id, moveId, moveLevel, power] of [['10264000000', 87, 4, 184], ['10118420000', 585, 2, 193], ['10122900000', 665, 1, 150]]) {
+    const st = fxBattle(id, { moveLevel });
+    assert.match(fxLines(st, moveOf(st, moveId))['基本威力'], new RegExp(`：${power}$`), id);
+  }
+});
+
 t('計量槽消耗增加威力提升：先乘被動，再加石盤的「威力+N」，最後才乘加算區', () => {
   const st = fxBattle('10158000000', { grid: [1015800010] }), move = moveOf(st, 585);   // 月亮之力 98，石盤 +3
   st.units[0].upNext.spec = 3;
