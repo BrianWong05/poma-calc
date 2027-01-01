@@ -1,4 +1,4 @@
-/* 拉姆達＆雙彈瓦斯 — 來源：brybry 遊戲資料表（trainerId 10143000000，2026-12-14 取得，首次推出 2023-09-06）；格式見 FORMAT.md */
+/* 拉姆達＆雙彈瓦斯 — 來源：brybry 遊戲資料表（trainerId 10143000000，2026-12-14 取得，首次推出 2023-09-06）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
@@ -105,7 +105,7 @@
         "onHit": [
           {
             "op": "resetRaises",
-            "who": "target"
+            "who": "hitTargets"
           }
         ],
         "notes": "Move 標籤 SureHit：攻擊必定會命中（引擎本來就當作命中）。「讓對手提高的能力回到初始狀態」：resetRaises，放在 onHit（說明沒有「後攻擊」，當作打中之後）。"

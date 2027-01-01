@@ -1,4 +1,4 @@
-/* N（2021週年慶）＆萊希拉姆 — 來源：brybry 遊戲資料表（trainerId 10089400000，2026-12-13 取得，首次推出 2021-08-30）；格式見 FORMAT.md */
+/* N（2021週年慶）＆萊希拉姆 — 來源：brybry 遊戲資料表（trainerId 10089400000，2026-12-13 取得，首次推出 2021-08-30）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -449,7 +449,7 @@
       }),
       tile(1008940049, 0, 2, 0, 5, {
         moveLevel: 4, name: "青焰：命中時招式計量槽增加９", kind: "passive", moveId: 551,
-        effect: { id: 12021909, triggers: [{ on: "afterAttackHit", moveId: 551, do: [{ op: "gauge", n: 1 }] }] },
+        effect: { id: 12021909, triggers: [{ on: "afterAttackHit", moveId: 551, do: [{ op: "gauge", n: 1, perHit: true }] }] },
         encoded: true,
         desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
       })

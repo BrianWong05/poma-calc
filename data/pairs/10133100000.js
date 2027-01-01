@@ -1,4 +1,4 @@
-/* 美極套裝小銀＆狃拉 — 來源：brybry 遊戲資料表（trainerId 10133100000，2026-12-14 取得，首次推出 2023-06-17）；格式見 FORMAT.md */
+/* 美極套裝小銀＆狃拉 — 來源：brybry 遊戲資料表（trainerId 10133100000，2026-12-14 取得，首次推出 2023-06-17）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -227,48 +227,13 @@
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "spe",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterAttackHit",
-            "moveId": 813,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "spe",
-                "n": -1
-              },
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "spe",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterAttackHit",
-            "moveId": 6022,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "spe",
-                "n": -1
-              },
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "spe",
-                "n": -1
+                "n": -1,
+                "perHit": true
               }
             ]
           }
         ],
-        "notes": "三旋擊、三旋擊・碎連續攻擊 3 次，每次命中都降低速度 1 階段，所以這兩招共 −3（基本觸發 1 次再加 2 次）。只在寶可夢招式（含同步招式）攻擊命中時觸發，不含拍組招式。"
+        "notes": "三旋擊、三旋擊・碎連續攻擊 3 次，每次命中都降低速度 1 階段，所以這兩招共 −3。只在寶可夢招式（含同步招式）攻擊命中時觸發，不含拍組招式。"
       },
       {
         "id": 16010501,
@@ -317,43 +282,8 @@
               "op": "stat",
               "who": "hitTargets",
               "stat": "def",
-              "n": -1
-            }
-          ]
-        },
-        {
-          "on": "afterAttackHit",
-          "moveId": 813,
-          "do": [
-            {
-              "op": "stat",
-              "who": "hitTargets",
-              "stat": "def",
-              "n": -1
-            },
-            {
-              "op": "stat",
-              "who": "hitTargets",
-              "stat": "def",
-              "n": -1
-            }
-          ]
-        },
-        {
-          "on": "afterAttackHit",
-          "moveId": 6022,
-          "do": [
-            {
-              "op": "stat",
-              "who": "hitTargets",
-              "stat": "def",
-              "n": -1
-            },
-            {
-              "op": "stat",
-              "who": "hitTargets",
-              "stat": "def",
-              "n": -1
+              "n": -1,
+              "perHit": true
             }
           ]
         }
@@ -375,17 +305,8 @@
         name: "三旋擊：命中時防禦下降４", moveLevel: 4, kind: "passive", moveId: 813,
         effect: {
           id: 18044204,
-          triggers: [
-            {
-              on: "afterAttackHit", moveId: 813,
-              do: [
-                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.5 },
-                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.5 },
-                { op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.5 }
-              ]
-            }
-          ],
-          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）；三旋擊連續攻擊 3 次，每次命中都有 50% 機率，所以編成 3 個獨立的 50% 效果。"
+          triggers: [{ on: "afterAttackHit", moveId: 813, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1, chance: 0.5, perHit: true }] }],
+          notes: "50% 機率，依「有機率的追加效果」設定（預設當作沒發生）；三旋擊連續攻擊 3 次，每次命中各擲一次（perHit）。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，有５０％的機率會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都有５０％的機率會降低對手的防禦１階段。"
@@ -412,31 +333,8 @@
         name: "命中時能力下降９", moveLevel: 5, kind: "passive",
         effect: {
           id: 18102209,
-          triggers: [
-            {
-              on: "afterAttackHit",
-              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
-            },
-            {
-              on: "afterAttackHit", moveId: 813,
-              do: [
-                {
-                  op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1,
-                  times: 2
-                }
-              ]
-            },
-            {
-              on: "afterAttackHit", moveId: 6022,
-              do: [
-                {
-                  op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1,
-                  times: 2
-                }
-              ]
-            }
-          ],
-          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（三旋擊、三旋擊・碎）每次命中都會發動，另外加一個觸發補上多出來的次數。"
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1, perHit: true }] }],
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（三旋擊、三旋擊・碎）每次命中都會發動（perHit）。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"

@@ -1,4 +1,4 @@
-/* 美極套裝小光＆克雷色利亞 — 來源：brybry 遊戲資料表（trainerId 10116100000，2026-12-14 取得，首次推出 2022-02-14）；格式見 FORMAT.md */
+/* 美極套裝小光＆克雷色利亞 — 來源：brybry 遊戲資料表（trainerId 10116100000，2026-12-14 取得，首次推出 2022-02-14）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -370,7 +370,7 @@
         name: "月光：回復招式後場地招式計量槽加速", moveLevel: 3, kind: "passive", moveId: 236,
         effect: {
           id: 19021701,
-          triggers: [{ on: "afterMove", requireHit: true, moveId: 236, do: [{ op: "gaugeAccelField" }] }],
+          triggers: [{ on: "afterMove", moveId: 236, do: [{ op: "gaugeAccelField" }] }],
           notes: "綁在月光（本組唯一會回復自己 HP 的寶可夢招式）上，編成月光使用後我方場地變成招式計量槽加速狀態。"
         },
         encoded: true, desc: "當使出有回復效果的招式時，會讓我方場地變成招式計量槽加速狀態。"

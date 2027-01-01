@@ -1,4 +1,4 @@
-/* 克拉韋爾＆狂歡浪舞鴨 — 來源：brybry 遊戲資料表（trainerId 10318000000，2026-12-14 取得，首次推出 2024-10-02）；格式見 FORMAT.md */
+/* 克拉韋爾＆狂歡浪舞鴨 — 來源：brybry 遊戲資料表（trainerId 10318000000，2026-12-14 取得，首次推出 2024-10-02）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -243,7 +243,7 @@
             ]
           }
         ],
-        "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+        "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／param2=2，對應 Move 表 u3=2）。"
       }
     ],
     "saPassive": {
@@ -332,7 +332,7 @@
         name: "訓練家出招後賦予物理增強(１)Ｇ９", moveLevel: 5, kind: "passive",
         effect: {
           id: 17073709, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", who: "allies", cat: "phys", n: 1 }] }],
-          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／param2=2，對應 Move 表 u3=2）。"
         },
         encoded: true, desc: "在訓練家使出招式時，會提高我方全體拍組的下次物理招式威力增強１階段。"
       }),

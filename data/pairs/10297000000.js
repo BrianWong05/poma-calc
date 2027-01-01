@@ -1,4 +1,4 @@
-/* 望羅＆波克比 — 來源：brybry 遊戲資料表（trainerId 10297000000，2026-12-14 取得，首次推出 2024-03-29）；格式見 FORMAT.md */
+/* 望羅＆波克比 — 來源：brybry 遊戲資料表（trainerId 10297000000，2026-12-14 取得，首次推出 2024-03-29）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -301,7 +301,8 @@
               },
               {
                 "op": "gauge",
-                "n": 1
+                "n": 1,
+                "perHit": true
               }
             ]
           }
@@ -543,7 +544,7 @@
               do: [{ op: "stat", who: "self", stat: "atk", n: 1 }, { op: "stat", who: "self", stat: "spa", n: 1 }]
             }
           ],
-          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／param2=2，對應 Move 表 u3=2）。"
         },
         encoded: true, desc: "在訓練家使出招式時，會提高自己的攻擊和特攻１階段。"
       }),

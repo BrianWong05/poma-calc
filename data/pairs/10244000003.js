@@ -1,4 +1,4 @@
-/* 赫普＆蒼響（劍之王） — 來源：brybry 遊戲資料表（trainerId 10244000003，2026-12-14 取得，首次推出 2025-02-26）；格式見 FORMAT.md */
+/* 赫普＆蒼響（劍之王） — 來源：brybry 遊戲資料表（trainerId 10244000003，2026-12-14 取得，首次推出 2025-02-26）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
@@ -376,7 +376,7 @@
         moveLevel: 2, kind: "passive", name: "打倒對手時下次效果絕佳威力提升",
         effect: {
           id: 17045801, triggers: [{ on: "afterKO", do: [{ op: "seNext", who: "self" }] }],
-          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
+          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（elementType=67 param4=2；拍組招式是 param4=3，拍組極巨化招式是 param4=4）。"
         },
         encoded: true, desc: "使出招式打倒對手時，會讓自己變成下次效果絕佳威力提升狀態。"
       }),

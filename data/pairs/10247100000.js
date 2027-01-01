@@ -1,4 +1,4 @@
-/* 美極套裝丹帝＆無極汰那 — 來源：brybry 遊戲資料表（trainerId 10247100000，2026-12-14 取得，首次推出 2021-08-12）；格式見 FORMAT.md */
+/* 美極套裝丹帝＆無極汰那 — 來源：brybry 遊戲資料表（trainerId 10247100000，2026-12-14 取得，首次推出 2021-08-12）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -510,7 +510,7 @@
         name: "訓練家招式後賦予特殊增強(１)9", moveLevel: 4, kind: "passive",
         effect: {
           id: 17068709, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }],
-          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／param2=2，對應 Move 表 u3=2）。"
         },
         encoded: true, desc: "在訓練家使出招式時，會提高自己的下次特殊招式威力增強１階段。"
       }),

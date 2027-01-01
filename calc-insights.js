@@ -1,3 +1,4 @@
+// 傷害分析、狀態時間軸、逐筆傷害比較和 A/B 比較用的數字：累計、擊倒機率、兩邊的差異。沒有 DOM，瀏覽器和 node 都能用。
 // Keep the breakdown on the same basis as the calculator's dealt totals.
 function damageSeries(steps) {
   const pairs = new Map(), moves = new Map();

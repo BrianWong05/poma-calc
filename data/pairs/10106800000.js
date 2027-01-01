@@ -1,4 +1,4 @@
-/* 小菊兒（合眾）＆電飛鼠 — 來源：brybry 遊戲資料表（trainerId 10106800000，2026-12-14 取得，首次推出 2021-12-09）；格式見 FORMAT.md */
+/* 小菊兒（合眾）＆電飛鼠 — 來源：brybry 遊戲資料表（trainerId 10106800000，2026-12-14 取得，首次推出 2021-12-09）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "paralysis",
             "chance": 0.1
           }
@@ -120,7 +120,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "paralysis"
           }
         ]
@@ -546,7 +546,7 @@
         name: "電擊：攻擊時賦予畏縮1", moveLevel: 3, kind: "passive", moveId: 84,
         effect: {
           id: 17041301,
-          triggers: [{ on: "afterAttackHit", moveId: 84, do: [{ op: "status", who: "target", kind: "flinch", chance: 0.2 }] }],
+          triggers: [{ on: "afterAttackHit", moveId: 84, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.2 }] }],
           notes: "20% 機率畏縮，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
         encoded: true, desc: "使出招式攻擊成功時，有２０％的機率會讓對手陷入畏縮狀態。"

@@ -1,4 +1,4 @@
-/* 伯特＆爆香猿 — 來源：brybry 遊戲資料表（trainerId 10145000000，2026-12-14 取得，首次推出 2025-10-23）；格式見 FORMAT.md */
+/* 伯特＆爆香猿 — 來源：brybry 遊戲資料表（trainerId 10145000000，2026-12-14 取得，首次推出 2025-10-23）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -168,7 +168,8 @@
         "acc": 0,
         "gauge": 2,
         "uses": 1,
-        "target": "self"
+        "target": "self",
+        "notes": "「讓自己變成下次傷害防禦狀態」只影響我方受傷，未模擬。"
       },
       {
         "id": 11450,

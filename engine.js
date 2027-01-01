@@ -1,9 +1,9 @@
-/* GymEngine — 帕希歐道館對戰模擬器的計算核心（沒有 DOM，瀏覽器和 node 都能用）
+/* GymEngine — 傷害計算、我的隊伍和裝備比較共用的計算核心（沒有 DOM，瀏覽器和 node 都能用）
  *
  * 傷害公式（PoMaTools 程式碼、StDk 公式文件、日文 wiki 三方一致）：
  *   傷害 = floor(招式威力 × 攻擊 × 0.5 / 防禦 × 各種倍率 × 亂數)，亂數 0.90–1.00
  *   招式威力 = floor(floor((基本威力 + 石盤威力) × (1 + 加算區)) × 招式本身的條件倍率)
- * 不確定的機制都放在 DEFAULT_CONFIG，網頁的「進階設定」可以切換。
+ * 不確定的機制都放在 CONFIG_META，conf 是把握的程度。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -100,7 +100,7 @@
     { key: 'foeTrainerCost', group: '時間', label: '對手訓練家招式（速度強化Ｇ等）用掉的計量槽（格；資料沒寫，小剛錄影擬合是 2）', def: 2, conf: '低', number: true, min: 0, max: 4, step: 1 },
     { key: 'enemyEvery', group: '時間', label: '依行動數時：我方每幾次行動對手行動一次（拍組招式、極巨化不計）', def: 3, conf: '低', number: true, min: 1, max: 6 },
     { key: 'gaugeDuringAnim', group: '時間', label: '招式動畫期間計量槽繼續累積', def: true, conf: '低', bool: true },
-    { key: 'fieldSec', group: '狀態', label: '領域／天氣／場地／鬥陣的持續秒數', def: 50, conf: '中', number: true, min: 5, max: 300 },
+    { key: 'fieldSec', group: '狀態', label: '領域／天氣／場地／鬥陣的持續秒數', def: 50, conf: '中', number: true, min: 5, max: 300 },   // 照 PasioNavi
     { key: 'breakActs', group: '狀態', label: '爆擊狀態維持到該對手行動幾次', def: 2, conf: '高', number: true, min: 1, max: 10 },
     { key: 'confusionActs', group: '狀態', label: '混亂維持到該對手行動幾次（實際 1–4 次）', def: 2, conf: '中', number: true, min: 1, max: 10 },
     { key: 'trapActs', group: '狀態', label: '束縛維持到該對手行動幾次（實際 5–6 次）', def: 5, conf: '中', number: true, min: 1, max: 10 },
@@ -109,7 +109,7 @@
     { key: 'foeSyncCd', group: '狀態', label: '對手拍組招式倒數（中央）', def: 6, conf: '高', number: true, min: 1, max: 12 },
     { key: 'restrainedActs', group: '狀態', label: '禁止替換維持到陷入的那一方使出寶可夢招式幾次（遊戲資料沒寫，用 PasioNavi 的 5 次）', def: 5, conf: '低', number: true, min: 1, max: 10 },
     { key: 'noEvadeSec', group: '狀態', label: '無法閃避秒數（攻擊這個對手必定命中；遊戲資料沒寫，用 PasioNavi 的 48 秒）', def: 48, conf: '低', number: true, min: 1, max: 120 },
-    { key: 'nullSec', group: '狀態', label: '異常狀態妨害賦予無效狀態的秒數（對手的異常／妨害解除後；我方由招式或被動變成這個狀態時）', def: 48, conf: '中', number: true, min: 0, max: 120 },
+    { key: 'nullSec', group: '狀態', label: '異常狀態妨害賦予無效狀態的秒數（對手的異常／妨害解除後；我方由招式或被動變成這個狀態時）', def: 48, conf: '中', number: true, min: 0, max: 120 },   // 照 PasioNavi
   ];
   const DEFAULT_CONFIG = Object.assign(Object.fromEntries(CONFIG_META.map(m => [m.key, m.def])), { animOverrides: {} });
 
@@ -308,7 +308,7 @@
     [18040800, 'stoic', '寶可夢出招後防禦↑', 'Stoic', [1, 2], sometimes('afterMove', 'self', 'def', '防禦')],
     [12020100, 'moveGaugeRefresh', '招式後招式計量槽增加', 'Move Gauge Refresh', [2], () => ({ desc: '招式成功時，有３０％的機率會幫自己增加１條招式計量槽。', triggers: [{ on: 'afterMoveOrTrainer', requireHit: true, do: [{ op: 'gauge', n: 1, chance: 0.3 }] }] })],
     [12020400, 'revengeBoost', '被攻擊時招式計量槽增加', 'Revenge Boost', [4], () => ({ desc: '受到招式攻擊時，有５０％的機率會幫自己增加１條招式計量槽。', ...when('hitByMove', { op: 'gauge', n: 1, chance: 0.5 }) })],
-    // 只影響顯示的命中率
+    // 只影響命中率
     [18050300, 'troublemaker', '異常狀態命中率提升', 'Troublemaker', [1], () => ({ desc: '提高賦予異常狀態的變化招式的成功率。', accMultiplier: 2 })],
     // 自己的能力不會降低、不會陷入異常／妨害狀態。睡眠無效（17010601）、束縛無效（17010901）沒有收錄：道館對手和我方拍組都不會讓我方陷入這兩種狀態（青木（浴衣）自己會睡著，但睡眠無效擋不了）
     [18020101, 'headstrong', '攻擊下降無效', 'Headstrong', ONE, () => ({ desc: '攻擊不會降低。', statImmune: ['atk'] })],
@@ -520,6 +520,7 @@
         if (tr.boost && !(tr.boost === ctx.boost && ctx.from < tr.reach && unit.upNext[tr.boost] >= tr.reach)) continue;
         if (tr.if && !checkCond(state, unit, tr.if, { ...ctx, targetEnemy: state.enemies[ctx.target] })) continue;
         let hitTargets = ctx.hitTargets;
+        // 「當對手陷入…且攻擊成功時」：PassiveSkillElement 代碼 129 看每一隻打中的對手（hitTargetIf）；代碼 145 寫成看選擇的對手（if），是推測
         if (tr.hitTargetIf) {
           hitTargets = matchingHits(state, unit, tr.hitTargetIf, ctx);
           if (!hitTargets.length) continue;
@@ -599,7 +600,7 @@
     const ally = state.units[ctx.allyTarget];   // allyTarget
     return [alive(ally) ? ally : actor];
   }
-  // hitTargets：打到的對手；moveTargets：招式的對象，沒命中的也算
+  // hitTargets：打到的對手，被攻擊時是攻擊自己的對手；moveTargets：招式的對象，沒命中的也算
   function enemiesFor(state, who, ctx) {
     const at = who === 'opps' ? Object.keys(state.enemies) : who === 'target' ? [ctx.target] : ctx[who] || [];
     return at.map(p => state.enemies[p]).filter(e => e && !e.ko);
@@ -634,7 +635,7 @@
       const values = {
         ...actor.stages, syncBoost: actor.upNext.sync, syncBuff: state.syncBuff,
         hitTargets: ctx.hitTargets?.length || 0, spentGauge: ctx.spentGauge ?? 0, spentBoost: ctx.spentBoost ?? 0,
-        allyPairs: state.units.filter(alive).length,   // 「場上的我方拍組每１對」：還在場上的我方拍組，自己也算
+        allyPairs: state.units.filter(alive).length,   // 「場上的我方拍組每１對」：還在場上的我方拍組，自己也算；瀕死的不算是推測
         burnedFoes: liveFoes(state).filter(e => hasStatusKind(e, state.t, 'burn')).length,   // 「對手的場地上陷入灼傷狀態的寶可夢」
       };
       const x = (values[ef.scale] || 0) + (ef.offset || 0);
@@ -1185,6 +1186,7 @@
             for (const u of reversed) say(`${u.name}的能力下降反轉：${zh}+${-n}`);
             for (const u of doubled) note(state, `${u.name}的${zh}提升變成２倍（+${n * 2}）`);
             statFx('us', n > 0 || !normal.length ? 'statUp' : 'statDown');
+            // 一次改變好幾種能力時，每一種各發動一次，是推測
             for (const u of dropped) fire(state, u, 'ownStatDrop', { ...ctx, actor: u });
             allyStatUp(state, raised);
             break;
@@ -1288,7 +1290,7 @@
         // 已經是這個狀態時留下剩餘時間較長的那一個（照 PasioNavi）
         case 'guardField': case 'reductionField': case 'noRaiseField': {
           const key = sideKey(ef);
-          const until = state.t + (cfg.fieldSec + fieldExt(state, key));
+          const until = state.t + (cfg.fieldSec + fieldExt(state, key, key));
           if (!(state.field[key]?.until >= until)) state.field[key] = { until };
           say(`${key === 'oppNoRaise' ? '對手' : '我方'}場地變成${SIDE_ZH[key]}狀態（${secText(state.field[key].until - state.t)}）`);
           break;
@@ -1402,7 +1404,7 @@
         case 'clearSyncBoost': case 'clearBoost': actor.upNext[ef.cat || 'sync'] = 0; break;
         case 'clearField':
           for (const key of ef.fields) {
-            const wall = { oppPhysDR: '物理', oppSpecDR: '特殊' }[key];   // 劈瓦：解除對手場地的減輕物理／特殊傷害狀態（這兩個是 true／false）
+            const wall = { oppPhysDR: '物理', oppSpecDR: '特殊' }[key];   // 劈瓦：解除對手場地的減輕物理／特殊傷害狀態（這兩個是 true／false）；打完才解除是推測
             if (state.field[key] && key !== 'hazard') say(wall ? `解除對手場地的減輕${wall}傷害狀態` : `${fieldName(state.field[key])}解除了`);
             state.field[key] = wall ? false : null;
           }
@@ -1429,7 +1431,8 @@
           break;
         }
         case 'restoreUse':
-          // 沒有 moveId（「自己的招式」沒指定哪一招）：每個有使用次數限制的招式各回復 n 次，和 PasioNavi 一樣
+          // 沒有 moveId（「自己的招式」沒指定哪一招，日文「自分の技」）：每個有使用次數限制的招式各回復 n 次，訓練家招式和道具也算，和 PasioNavi 一樣。
+          // 「寶可夢的招式」不含道具和同步招式（日文另外叫「シンクロわざ」），這種一招一招寫 moveId
           for (const u of targets) {
             // 照當下的樣子找招式：超級進化後換掉的那一格（overrideIf）用換上去的招式編號和次數
             for (const m of u.moves.map(x => moveInForm(u, x)).filter(x => ef.moveId != null ? x.id === ef.moveId : x.uses > 0)) {
@@ -1446,7 +1449,8 @@
           break;
         }
         case 'extraDamage': {
-          // 被動的追加傷害：用這對拍組的能力算一下（不是招式，威力依招式等級），記在這次行動的 res.extra
+          // 被動的追加傷害：用這對拍組的能力算一下（不是招式，威力依招式等級每級 +5%，PoMaTools 和 PasioNavi 一致），記在這次行動的 res.extra。
+          // 打到好幾隻時和全體招式一樣降低威力，是推測
           if (!ctx.res) break;
           const move = { id: 'extraDamage', name: ef.name || '追加傷害', group: 'extra', type: ef.type, cat: ef.cat, power: ef.power };
           const at = targets.filter(e => checkCond(state, actor, ef.foeIf, { ...ctx, target: e.pos, targetEnemy: e }));
@@ -1498,7 +1502,8 @@
 
   // 這個招式還剩幾次；沒有次數限制的是 Infinity
   const usesLeft = (u, move) => (move.uses ? move.uses - (u.uses[move.id] || 0) : Infinity);
-  // 拍組倒數減少 n。「封印狀態下…所需的行動數減少Ｎ次時」開放的招式照實際減少的數字累計：倒數已經是 0 就沒有減少，那一招剩餘次數是 0 時也不累計（彼特的說明）
+  // 拍組倒數減少 n。「封印狀態下…所需的行動數減少Ｎ次時」開放的招式照實際減少的數字累計：倒數已經是 0 就沒有減少，那一招剩餘次數是 0 時也不累計（彼特的說明）。
+  // 上場時的計數加速也累計，是推測
   function cutSyncCd(state, n) {
     const before = state.syncCd;
     state.syncCd = Math.max(0, before - n);
@@ -1553,7 +1558,8 @@
       case 'form': return (ctx.actor === unit && ctx.form !== undefined ? ctx.form : unit.form) === c.form;
       case 'gaugeAccel': return hasGaugeAccel(state);
       case 'physDR': case 'specDR': return sideOn(state, c.k);
-      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這七種
+      // 僅影響我方場地的效果發揮時（PasioNavi 的「味方の場効果対象」，不含鬥陣）：只看引擎有記錄的這七種。
+      // PasioNavi 還算變化招式防禦、能力下降反彈、天氣變化防禦、我方的能力無法提升和屬性傷害場地，引擎沒有記錄
       case 'allyFieldEffect': return Object.keys(SIDE_ZH).some(k => k !== 'oppNoRaise' && sideOn(state, k));
       case 'anyField': return [state.field.weather, state.field.terrain, state.field.zone].some(f => liveField(state, f));
       case 'and': return (c.of || []).every(x => checkCond(state, unit, x, ctx));
@@ -1734,7 +1740,7 @@
     const L = (label, value) => { if (!cfg.summary) lines.push([label, value]); };
     // 被動的追加傷害（extraDamage）「不受一部分狀態變化的效果影響」：被動的威力加成照算（條件符合的才算，和其他加成加總），
     // 綁定某一招的（moveId）和石盤的「威力+N」對不上它的 id 所以不算，下次招式威力增強不算（PoMaTools 實測）；
-    // 照 PasioNavi 不吃被動的能力倍率、下次必中要害和必中要害的被動、超覺醒的威力；裝備、能力階段、效果絕佳、氣魄、場地、鬥陣、屬性抵抗照算
+    // 照 PasioNavi 不吃被動的能力倍率、下次必中要害和必中要害的被動、超覺醒的威力、太晶化的 ×1.5；裝備、能力階段、效果絕佳、氣魄、場地、鬥陣、屬性抵抗照算
     const bare = !!opts.extraDamage;
     if (!bare) move = moveAgainst(unit, moveInForm(unit, move), e);
     const { type } = move;
@@ -1784,7 +1790,7 @@
     if (kind === 'sync' && hasExRole(unit, 'tech')) basePow = Math.floor(basePow * 1.5);
     const levelPow = basePow;
     // 「計量槽消耗增加威力提升Ｎ」「小智的熱忱」：和形態變化的威力倍率一樣算在招式本身的威力上，石盤的「威力+N」之後才加。
-    // 依據：官方資料是同一個欄位（moveOverrideParams），日文 wiki 的招式威力也已經含這個倍率。
+    // 依據：官方資料是同一個欄位（moveOverrideParams），日文 wiki 的招式威力也已經含這個倍率。小數捨去沒有在遊戲裡確認。
     let ownPower = '';
     if (kind === 'move') for (const p of unit.passives) {
       if (!p.powerMultiplier || !boundTo(p.powerMultiplier, move)) continue;
@@ -2015,7 +2021,8 @@
       }
       // 爆擊狀態（只對寶可夢招式）
       if (kind === 'move' && e.brk[move.cat] > 0) mul(1.5, `${CAT_ZH[move.cat]}招式爆擊狀態`);
-      // 「增加對手受到物理／特殊…攻擊時造成的傷害」（damageMultiplier，見 FORMAT.md）：持有者在場上時，全隊這個分類的攻擊另外相乘
+      // 「增加對手受到物理／特殊…攻擊時造成的傷害」（damageMultiplier）：持有者在場上時，全隊這個分類的攻擊另外相乘（照 PoMaTools 和 PasioNavi）。
+      // 追加傷害也乘：PasioNavi 把它當作寶可夢招式，沒有在遊戲裡確認
       for (const u of state.units) {
         if (!alive(u)) continue;
         for (const p of u.passives) if (p.damageMultiplier?.cat === move.cat) mul(p.damageMultiplier.value, p.name);
@@ -2151,7 +2158,7 @@
   // ───────────────────────── 時間 ─────────────────────────
   // 計量槽（全隊共用）每秒回復格數 = 0.1 + (3A + 2B + C) / 22500，A ≥ B ≥ C 是三對拍組「目前」的速度（含速度階段）。
   // 來源：日本 seppin 與台灣巴哈姆特小狐狸兩份獨立的逐格實測，誤差 < 0.2%。場地「計量槽加速」狀態 ×1.5。
-  // 超級進化或型態變化後的能力值（不含之後才加的 flat）：倍率乘在「等級能力值＋潛力＋EX 體系」上，石盤能力格、裝備、主題技能之後才加。
+  // 超級進化或型態變化後的能力值（不含之後才加的 flat）：倍率乘在「等級能力值＋潛力＋EX 體系＋裝備」上，石盤能力格、主題技能之後才加。
   // 依據：PoMaTools 拍組信息頁的 Mega 形態數值和 pasionavi 一致（生彩 Lv140 6★EX 攻擊 (356＋40)×1.2＝475），
   // PoMaTools 開 EX 體系是 523、點滿攻擊格是 515。遊戲內沒有實測過。
   // 型態變化（美極套裝大吾）的倍率跟超級進化在同一張遊戲表（MonsterVariation），乘的位置當作一樣，沒有實測過。
@@ -2339,7 +2346,7 @@
 
   // 這一招打不打對手全體
   const hitsAll = (unit, move) => move.target === 'oppAll' || (move.group === 'max' && unit.passives.some(p => p.maxTargetsAll))
-      // 「招式的對象會變成全體」的被動：原本以１隻對手為對象的招式（含變化招式）改成全體，威力不分攤（spreadAll 只看招式原本的目標）
+      // 「招式的對象會變成全體」的被動：原本以１隻對手為對象的招式（含變化招式）改成全體，威力不分攤（act 的 nTargets 只看招式原本的目標）
       || (move.target === 'opp1' && targetsAllByPassive(unit, move))
       // 6★EX 攻擊型：拍組招式攻擊對手全體，威力不會降低（拍組招式本來就沒有多目標減傷）
       || (move.group === 'sync' && (hasExRole(unit, 'strikeP') || hasExRole(unit, 'strikeS')));
@@ -2586,6 +2593,7 @@
     const confused = kind === 'move' && move.cat !== 'status' && statusNow.includes('confusion') && u.status.confusion;
     if (confused) res.warn.push(`${u.name}混亂中：有機率攻擊自己（模擬當作成功）`);
     const form = u.form;   // 等待的期間被打到，可能換了型態
+    // 這一次本來就不用計量槽的（解除等待、防禦狀態）也會用掉，是推測
     if (u.freeNext && move.gauge) { u.freeNext = false; note(state, `${u.name}下次計量槽消耗０狀態被用掉`); }
     expireField(state);
     expireStatus(state);
@@ -2610,7 +2618,7 @@
         u.protecting = null;
         note(state, `${u.name}解除了防禦狀態`);
       }
-      countRestrained(state, u);   // 這一次也是使出寶可夢招式：算禁止替換的次數
+      countRestrained(state, u);   // 這一次也是使出寶可夢招式：算禁止替換的次數（沒有在遊戲裡確認）
       advanceTime(state, animFor(state, u, move).sec, true);
       res[charging ? 'charging' : 'protectReleased'] = true;
       res.foeActs = state.foeActs.slice();
@@ -2808,11 +2816,11 @@
     } else {
       if (landed) attackLanded(state, u, ctx);
       else if (isAttack) {
-        if (n) fire(state, u, 'afterMoveAtFoe', ctx);   // 有打中時和 afterAttackHit 一起，變化招式和 afterMove 一起（fire）
+        if (n) fire(state, u, 'afterMoveAtFoe', ctx);   // 有打中時和 afterAttackHit 一起，變化招式和 afterMove 一起（fire）。沒命中也算：杜若的變化招式在遊戲裡確認過（2026-12-29），攻擊招式還沒有
         if (missed) fire(state, u, 'ownMiss', ctx);
       }
       state.pokemonMoves = (state.pokemonMoves || 0) + 1;
-      // 連續攻擊每一下、全體攻擊每隻對手都算一次（依據見 FORMAT.md）。
+      // 連續攻擊每一下、全體攻擊每隻對手都算一次（遊戲資料沒寫，玩家 2026-12-16 確認）。
       // 使出需要累計的那一招就再次封印，從 0 開始；那一招自己是在封印前使出的，不算
       u.ownHits = (u.ownHits || 0) + landedHits;
       for (const o of state.units) if (o) o.teamHits = (o.teamHits || 0) + landedHits;
@@ -2823,7 +2831,7 @@
       fire(state, u, 'afterMove', drawn ? { ...ctx, move: used, moveTargets: [] } : ctx);   // 揮指本身是變化招式，對對手使出的是它抽出的那一招
     }
     // 「使出招式打倒對手時」：這次行動打倒至少一隻就發動一次（範圍招式打倒多隻也只算一次）。
-    // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3、拍組極巨化招式是 u8=4，對照 51704011 和 51704021）
+    // 拍組招式、拍組極巨化招式不算：遊戲資料的條件是招式（PassiveSkillElement 67 的 param4 是 2；拍組招式是 3、拍組極巨化招式是 4，對照 51704011 和 51704021）
     if (kos && !syncLike) fire(state, u, 'afterKO', ctx);
     foesFainted(state);
     if (kind === 'move') countRestrained(state, u);
@@ -2973,7 +2981,8 @@
     const blocked = guards.some(u => guardOf(u).protect === 'spread') ? aimed : guards;
     const targets = aimed.filter(u => !blocked.includes(u));
     const nullified = blocked.length > 0 && !targets.length;   // 整招都被擋下：連對手自己的效果也沒有
-    const missed = !nullified && !!opts.miss && foeCanMiss(state, m, isSync);   // 沒命中：沒有追加效果，也不算受到攻擊
+    // 沒命中：沒有追加效果，也不算受到攻擊。沒命中的招式也會解除防禦狀態、全體招式對每一組都沒命中，都是推測
+    const missed = !nullified && !!opts.miss && foeCanMiss(state, m, isSync);
     const out = missed ? ['沒命中'] : [], dropped = [], odds = new Set();   // odds：有機率的追加效果有沒有發生
     if (blocked.length) out.push(`${namesOf(guards)}的防禦狀態擋下了${nullified ? '這一招' : `對${namesOf(blocked)}的攻擊`}`);
     const land = (u, fx, by = '') => { const r = hitUs(state, u, fx, dropped, odds, e); if (r) out.push(by + r); };
@@ -3002,6 +3011,7 @@
     // 對手出招時觸發的效果，不算進我方這一招的動畫時間
     const anim = state.anim;
     state.anim = null;
+    // 對手造成的降低被反轉成提高時（reverseStatDrop），還沒有發動 allyStatUp
     for (const u of dropped) fire(state, u, 'ownStatDrop', { actor: u });
     // 「藉由防禦狀態使對手的招式無效時」：擋下的那對拍組防禦狀態解除，發揮招式自己的 onGuard 和被動的 protectGuard
     for (const u of guards) {
@@ -3013,10 +3023,10 @@
       applyEffects(state, u, guard.onGuard, { ...ctx, source: guard.name });
       fire(state, u, 'protectGuard', ctx);
     }
-    // 攻擊招式沒命中，或打到了（記次數，發動「受到攻擊時」的效果）
+    // 攻擊招式沒命中，或打到了（記次數，發動「受到攻擊時」的效果）。拍組招式不算次數、連續攻擊只算一次，是推測
     if (foeMoveCat) for (const u of targets) {
       const ctx = { actor: u, hitTargets: [pos] };
-      if (missed) { fire(state, u, 'foeMiss', ctx); continue; }
+      if (missed) { fire(state, u, 'foeMiss', ctx); continue; }   // 「失敗」是沒命中（英文說明寫 misses），被防禦狀態擋下的不算
       if (!isSync) u.foeHits = (u.foeHits || 0) + 1;
       fire(state, u, isSync ? 'hitBySync' : 'hitByMove', { ...ctx, foeMoveType: m.typeKey, foeMoveCat });
       fireAll(state, 'teamHit', ctx);
@@ -3064,7 +3074,7 @@
     // whole＝整招時間（已含每次都會出現的效果提示），不再另加
     if (custom != null && custom !== '') return { sec: Number(custom), src: 'custom', whole: move.animTotal != null };
     if (move.animTotal != null) {
-      // [第一次, 之後] 或單一數字；第一次常多出首次觸發的被動和場地
+      // [第一次, 之後] 或單一數字，好幾位玩家的錄影取中位數；第一次常多出首次觸發的被動和場地
       const secs = [].concat(move.animTotal), nth = u.casts?.[move.id] || 1;
       return { sec: secs[Math.min(nth, secs.length) - 1], src: 'measuredTotal', whole: true };
     }
@@ -3167,7 +3177,7 @@
     };
   }
 
-  /** 跑完整條軸，回傳每一步的結果 */
+  /** 跑完整條軸，回傳每一步的結果。只剩測試在用（模擬器頁已移除） */
   function simulate(setup, actions) {
     const state = createBattle(setup);
     const start = snapshot(state);

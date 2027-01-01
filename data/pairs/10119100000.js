@@ -1,4 +1,4 @@
-/* 美極套裝格拉吉歐＆瑪機雅娜 — 來源：brybry 遊戲資料表（trainerId 10119100000，2026-12-13 取得，首次推出 2024-02-19）；格式見 FORMAT.md */
+/* 美極套裝格拉吉歐＆瑪機雅娜 — 來源：brybry 遊戲資料表（trainerId 10119100000，2026-12-13 取得，首次推出 2024-02-19）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -424,7 +424,7 @@
         moveLevel: 2, name: "打倒對手時賦予特殊增強(２)９", kind: "passive",
         effect: {
           id: 17068209, triggers: [{ on: "afterKO", do: [{ op: "upNext", n: 2, cat: "spec", who: "self" }] }],
-          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
+          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（elementType=67 param4=2；拍組招式是 param4=3，拍組極巨化招式是 param4=4）。"
         },
         encoded: true, desc: "使出招式打倒對手時，會提高自己的下次特殊招式威力增強２階段。"
       }),
@@ -432,7 +432,7 @@
         moveLevel: 3, name: "訓練家招式後賦予特殊增強(１)９", kind: "passive",
         effect: {
           id: 17068709, triggers: [{ on: "afterTrainer", do: [{ op: "upNext", n: 1, cat: "spec", who: "self" }] }],
-          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+          notes: "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／param2=2，對應 Move 表 u3=2）。"
         },
         encoded: true, desc: "在訓練家使出招式時，會提高自己的下次特殊招式威力增強１階段。"
       }),

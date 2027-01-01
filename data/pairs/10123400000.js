@@ -1,4 +1,4 @@
-/* 美月（英雄）＆巨鉗螳螂 — 來源：brybry 遊戲資料表（trainerId 10123400000，2026-12-14 取得，首次推出 2024-04-14）；格式見 FORMAT.md */
+/* 美月（英雄）＆巨鉗螳螂 — 來源：brybry 遊戲資料表（trainerId 10123400000，2026-12-14 取得，首次推出 2024-04-14）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -254,7 +254,7 @@
             }
           }
         ],
-        "notes": "鋼鐵領域時招式計量槽加速２；超級進化後變成「鋼鐵領域時招式計量槽加速３」（MonsterVariation form 1 的被動），引擎沒有隨形態切換的被動，以超級進化後另加 1 的第二筆 gaugeAccel 表示。數值沿用引擎既有的 N × 25% 算法。"
+        "notes": "鋼鐵領域時招式計量槽加速２；超級進化後變成「鋼鐵領域時招式計量槽加速３」（資料表 MonsterVariation form 1 的被動 12011303），引擎的被動不會隨超級進化切換，以超級進化後另加 1 的第二筆 gaugeAccel 表示。數值沿用引擎既有的 N × 25% 算法。"
       },
       {
         "id": 13017702,
@@ -284,7 +284,7 @@
             }
           }
         ],
-        "notes": "鋼鐵領域時招式威力提升２ = +20%（官方效果資料 13017702）；超級進化後變成「鋼鐵領域時威力提升５」= +50%（MonsterVariation form 1 的被動），以超級進化後另加 +30% 的第二筆表示。"
+        "notes": "鋼鐵領域時招式威力提升２ = +20%（官方效果資料 13017702）；超級進化後變成「鋼鐵領域時威力提升５」= +50%（資料表 MonsterVariation form 1 的被動 13017705），以超級進化後另加 +30% 的第二筆表示。"
       }
     ],
     "saPassive": null,

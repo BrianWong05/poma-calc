@@ -249,13 +249,15 @@
             "do": [
               {
                 "op": "gauge",
-                "n": 1
+                "n": 1,
+                "perHit": true
               },
               {
                 "op": "upNext",
                 "n": 1,
                 "cat": "sync",
-                "who": "self"
+                "who": "self",
+                "perHit": true
               }
             ]
           }

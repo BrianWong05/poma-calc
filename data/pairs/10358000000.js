@@ -1,4 +1,4 @@
-/* 聶凱＆敗露球菇 — 來源：brybry 遊戲資料表（trainerId 10358000000，2026-12-14 取得，首次推出 2025-06-13）；格式見 FORMAT.md */
+/* 聶凱＆敗露球菇 — 來源：brybry 遊戲資料表（trainerId 10358000000，2026-12-14 取得，首次推出 2025-06-13）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -535,7 +535,7 @@
     "notes": [
       "分類：Trainer exclusivity 4（特別服裝，scoutMethod 1），category special。體系以 PoMaTools 為準：role 3（tech），exRole 2（support）；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。訓練家名稱「聶凱」取自 lsd trainer_name（ch0358），這組沒有服裝括號。",
       "單一形態，沒有超級進化、極巨化、太晶化或超覺醒（MonsterVariation、TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null、max 為 null。",
-      "要害攻擊Ｇ＋（我方全體要害率＋２）是 Pokémon 招式、u3 = 2、不消耗計量槽，依 FORMAT.md 歸為道具類招式（group item，只會觸發 afterTrainer）。",
+      "要害攻擊Ｇ＋（我方全體要害率＋２）是 Pokémon 招式、u3 = 2、不消耗計量槽，所以歸為道具類招式（group item，只會觸發 afterTrainer）。",
       "魅惑的甜甜香氣是變化招式，效果放在 onUse：降低對手全體閃避率２階段、我方全體下次物理和特殊招式威力增強各＋１、回復自己約 10% HP（healMaxHp）。「讓對手全體陷入畏縮、混亂或束縛中的任一狀態」是三種狀態隨機一種，依「隨機抽選的效果」設定（預設當作沒發生）；「讓對手的目標暫時集中於自己」引擎沒有，未編碼。開放條件「自己使出１次招式時」以 requires: ownMoveUsed 表示。",
       "小心點啊（訓練家招式）：我方場地變成招式計量槽加速狀態（gaugeAccelField）、自己閃避率＋６；「讓自己變成挺住狀態」引擎沒有，未編碼。",
       "拍組招式「嘴巴拉上拉鍊不講真實身分之毒之光線」的「對手畏縮、混亂或束縛時威力提高」沒有倍率數字，依通用規則（未指定的條件式拍組威力）×2，條件用 targetInterference。魅惑的甜甜香氣的隨機狀態依「隨機抽選的效果」設定（預設當作沒發生），預設下要觸發這些條件需在傷害計算器手動設定對手狀態；石盤「對手妨害狀態時拍組招式提升９」（+90%）、「對手混亂時威力提升５」（污泥炸彈 +50%）、「對手束縛時威力提升Ｇ２」（我方全體招式 +20%）依官方效果資料。",

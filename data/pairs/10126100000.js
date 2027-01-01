@@ -1,4 +1,4 @@
-/* 美極套裝小遙＆火焰雞 — 來源：brybry 遊戲資料表（trainerId 10126100000，2026-12-14 取得，首次推出 2022-07-29）；格式見 FORMAT.md */
+/* 美極套裝小遙＆火焰雞 — 來源：brybry 遊戲資料表（trainerId 10126100000，2026-12-14 取得，首次推出 2022-07-29）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -156,7 +156,8 @@
             "n": -1
           }
         ],
-        "megaGaugeReduction": 1
+        "megaGaugeReduction": 1,
+        "notes": "超級火焰雞的被動「寶可夢招式計量槽消耗量減少１」（13015901）以 megaGaugeReduction 編在這裡（超級進化後才少 1 條）。"
       },
       {
         "id": 11261,

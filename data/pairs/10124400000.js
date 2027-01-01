@@ -1,4 +1,4 @@
-/* 瑪奧（2023春季）＆豐蜜龍 — 來源：brybry 遊戲資料表（trainerId 10124400000，2026-12-14 取得，首次推出 2023-01-31）；格式見 FORMAT.md */
+/* 瑪奧（2023春季）＆豐蜜龍 — 來源：brybry 遊戲資料表（trainerId 10124400000，2026-12-14 取得，首次推出 2023-01-31）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -421,7 +421,7 @@
             ]
           }
         ],
-        "notes": "瑪奧（２０２３春季）專用潛能餅乾（PotentialItem 540000000101，PotentialLot 60117）。「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。等級 9 的機率說明文沒有寫，當作 100%。"
+        "notes": "瑪奧（２０２３春季）專用潛能餅乾（PotentialItem 540000000101，PotentialLot 60117）。「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／param2=2，對應 Move 表 u3=2）。等級 9 的機率說明文沒有寫，當作 100%。"
       },
       {
         "id": 11011109,

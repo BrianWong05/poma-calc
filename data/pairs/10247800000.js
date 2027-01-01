@@ -1,4 +1,4 @@
-/* 丹帝（對戰塔）＆多龍巴魯托 — 來源：brybry 遊戲資料表（trainerId 10247800000，2026-12-14 取得，首次推出 2023-07-31）；格式見 FORMAT.md */
+/* 丹帝（對戰塔）＆多龍巴魯托 — 來源：brybry 遊戲資料表（trainerId 10247800000，2026-12-14 取得，首次推出 2023-07-31）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -272,33 +272,13 @@
                   "acc",
                   "eva"
                 ],
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterAttackHit",
-            "moveId": 751,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "randomStat": [
-                  "atk",
-                  "def",
-                  "spa",
-                  "spd",
-                  "spe",
-                  "acc",
-                  "eva"
-                ],
                 "n": -1,
-                "times": 1
+                "perHit": true
               }
             ]
           }
         ],
-        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（龍箭）每次命中都會發動，另外加一個觸發補上多出來的次數。"
+        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（龍箭）每次命中都會發動（perHit）。"
       },
       {
         "id": 18020901,
@@ -338,24 +318,13 @@
               "op": "stat",
               "who": "hitTargets",
               "stat": "def",
-              "n": -1
-            }
-          ]
-        },
-        {
-          "on": "afterAttackHit",
-          "moveId": 751,
-          "do": [
-            {
-              "op": "stat",
-              "who": "hitTargets",
-              "stat": "def",
-              "n": -1
+              "n": -1,
+              "perHit": true
             }
           ]
         }
       ],
-      "notes": "PassiveSkillChild：15011703 拍組極巨化招式後計數加速３、18044209 命中時防禦下降９（降低對手的防禦１階段；連續招式每次命中都發動，所以龍箭的第二下用 moveId 751 的第二個 trigger 補上；沿用 10243800000 的編碼）。說明沒有寫機率，編成 100%。"
+      "notes": "PassiveSkillChild：15011703 拍組極巨化招式後計數加速３、18044209 命中時防禦下降９（降低對手的防禦１階段；連續招式每次命中都發動，龍箭共 2 次）。說明沒有寫機率，編成 100%。"
     },
     "grid": [
       tile(1024780000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
@@ -390,11 +359,8 @@
         name: "龍箭：命中時防禦下降９", moveLevel: 5, kind: "passive", moveId: 751,
         effect: {
           id: 18044209,
-          triggers: [
-            { on: "afterAttackHit", moveId: 751, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] },
-            { on: "afterAttackHit", moveId: 751, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }
-          ],
-          notes: "龍箭連續攻擊２次，每次命中都降低 1 階（共 2 階）：afterAttackHit 一次行動只發動一次，所以重複寫一個 trigger 表示第二下。說明沒有寫機率，編成 100%。"
+          triggers: [{ on: "afterAttackHit", moveId: 751, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1, perHit: true }] }],
+          notes: "龍箭連續攻擊２次，每次命中都降低 1 階（共 2 階）。說明沒有寫機率，編成 100%。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的防禦１階段。"

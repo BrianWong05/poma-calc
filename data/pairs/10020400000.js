@@ -1,4 +1,4 @@
-/* 鬥也（2020秋季）＆大狼犬 — 來源：brybry 遊戲資料表（trainerId 10020400000，2026-12-14 取得，首次推出 2020-10-15）；格式見 FORMAT.md */
+/* 鬥也（2020秋季）＆大狼犬 — 來源：brybry 遊戲資料表（trainerId 10020400000，2026-12-14 取得，首次推出 2020-10-15）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
@@ -241,7 +241,7 @@
             ]
           }
         ],
-        "notes": "「自己以外的拍組」我方和對手都算，倒下一隻發動一次（otherFainted）：官方日文是「自分以外が」、英文是「another Pokémon on the field of play」，遊戲資料的條件值（u4=25 u5=4）也和「當我方陷入瀕死狀態時」（u5=2）不同。"
+        "notes": "「自己以外的拍組」我方和對手都算，倒下一隻發動一次（otherFainted）：官方日文是「自分以外が」、英文是「another Pokémon on the field of play」，遊戲資料的條件值（elementType=25 param1=4）也和「當我方陷入瀕死狀態時」（param1=2）不同。"
       },
       {
         "id": 12020804,

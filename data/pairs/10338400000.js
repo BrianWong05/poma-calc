@@ -1,4 +1,4 @@
-/* 沙儷（學院）＆貓頭夜鷹 — 來源：brybry 遊戲資料表（trainerId 10338400000，2026-12-14 取得，首次推出 2026-04-14）；格式見 FORMAT.md */
+/* 沙儷（學院）＆貓頭夜鷹 — 來源：brybry 遊戲資料表（trainerId 10338400000，2026-12-14 取得，首次推出 2026-04-14）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -421,9 +421,8 @@
             ]
           },
           {
-            "on": "teamSync",
+            "on": "afterSync",
             "first": true,
-            "moveId": 125800,
             "do": [
               {
                 "op": "syncCd",
@@ -432,7 +431,7 @@
             ]
           }
         ],
-        "notes": "專屬幸運餅乾（三選一之一）。PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速１。第二段用 teamSync（拍組倒數重設之後才觸發）並限定自己的拍組招式 125800，這樣 −1 才不會被倒數重設蓋掉。"
+        "notes": "專屬幸運餅乾（三選一之一）。PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速１。"
       }
     ],
     "notes": [

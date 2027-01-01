@@ -424,7 +424,7 @@
       }),
       tile(1011200248, -2, -2, 10, 120, {
         moveLevel: 3, kind: "passive", name: "對手中寶可夢變化招式時防禦下降９",
-        effect: { triggers: [{ on: "afterMoveAtFoe", moveId: 43, do: [{ op: "stat", who: "moveTargets", stat: "def", n: -1 }] }] },
+        effect: { triggers: [{ on: "afterMoveAtFoe", cat: "status", do: [{ op: "stat", who: "moveTargets", stat: "def", n: -1 }] }] },
         encoded: true, desc: "當使出以對手為對象的寶可夢的變化招式時，會降低對手的防禦１階段。"
       }),
       tile(1011200249, 0, 3, 5, 60, { moveLevel: 3, kind: "power", moveId: 66500, value: 25, name: "紅色憤怒之水之衝擊：威力+25" }),

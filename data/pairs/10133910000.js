@@ -250,7 +250,8 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "opp1"
+      "target": "opp1",
+      "notes": "「首次使出拍組招式時，會讓自己變成下次傷害防禦狀態」只影響我方受傷，未模擬。"
     },
     "max": null,
     "passives": [

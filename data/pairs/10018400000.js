@@ -1,4 +1,4 @@
-/* 克麗絲（學院）＆寶寶丁 — 來源：brybry 遊戲資料表（trainerId 10018400000，2026-12-14 取得，首次推出 2026-01-16）；格式見 FORMAT.md */
+/* 克麗絲（學院）＆寶寶丁 — 來源：brybry 遊戲資料表（trainerId 10018400000，2026-12-14 取得，首次推出 2026-01-16）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -596,7 +596,7 @@
         name: "吸取之吻：攻擊時賦予混亂９", kind: "passive", moveId: 577,
         effect: {
           id: 17047409,
-          triggers: [{ on: "afterAttackHit", moveId: 577, do: [{ op: "status", who: "target", kind: "confusion" }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 577, do: [{ op: "status", who: "hitTargets", kind: "confusion" }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
       }),

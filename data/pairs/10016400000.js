@@ -1,4 +1,4 @@
-/* 風露（2020冬季）＆波克基斯 — 來源：brybry 遊戲資料表（trainerId 10016400000，2026-12-14 取得，首次推出 2020-12-10）；格式見 FORMAT.md */
+/* 風露（2020冬季）＆波克基斯 — 來源：brybry 遊戲資料表（trainerId 10016400000，2026-12-14 取得，首次推出 2020-12-10）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

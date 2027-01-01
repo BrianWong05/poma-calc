@@ -1,4 +1,4 @@
-/* 美極套裝水蓮＆卡璞・蝶蝶 — 來源：brybry 遊戲資料表（trainerId 10160100000，2026-12-14 取得，首次推出 2023-05-14）；格式見 FORMAT.md */
+/* 美極套裝水蓮＆卡璞・蝶蝶 — 來源：brybry 遊戲資料表（trainerId 10160100000，2026-12-14 取得，首次推出 2023-05-14）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "stat",
-            "who": "target",
+            "who": "hitTargets",
             "stat": "spa",
             "n": -1,
             "chance": 0.3

@@ -1,4 +1,4 @@
-/* 美極套裝青綠＆水箭龜 — 來源：brybry 遊戲資料表（trainerId 10021010000，2026-12-14 取得，首次推出 2020-08-28）；格式見 FORMAT.md */
+/* 美極套裝青綠＆水箭龜 — 來源：brybry 遊戲資料表（trainerId 10021010000，2026-12-14 取得，首次推出 2020-08-28）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
@@ -293,7 +293,7 @@
           ]
         }
       ],
-      "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／u6=2，對應 Move 表 u3=2）。"
+      "notes": "「在訓練家使出招式時」沒有指名招式，訓練家招式和道具類招式都算（官方效果資料 8／param2=2，對應 Move 表 u3=2）。"
     },
     "grid": [
       tile(1002101000, 1, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),

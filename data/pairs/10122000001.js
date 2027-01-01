@@ -1,4 +1,4 @@
-/* 小陽＆太陽伊布 — 來源：brybry 遊戲資料表（trainerId 10122000001，2026-12-14 取得，首次推出 2023-11-21）；格式見 FORMAT.md */
+/* 小陽＆太陽伊布 — 來源：brybry 遊戲資料表（trainerId 10122000001，2026-12-14 取得，首次推出 2023-11-21）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

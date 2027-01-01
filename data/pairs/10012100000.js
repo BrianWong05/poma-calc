@@ -1,4 +1,4 @@
-/* 美極套裝可爾妮＆瑪夏多 — 來源：brybry 遊戲資料表（trainerId 10012100000，2026-12-14 取得，首次推出 2022-07-16）；格式見 FORMAT.md */
+/* 美極套裝可爾妮＆瑪夏多 — 來源：brybry 遊戲資料表（trainerId 10012100000，2026-12-14 取得，首次推出 2022-07-16）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -320,7 +320,7 @@
         name: "拍組招式後寶可夢招式次數回復９", moveLevel: 2, kind: "passive",
         effect: {
           id: 16020409, triggers: [{ on: "afterSync", do: [{ op: "restoreUse", moveId: 672, n: 1 }] }],
-          notes: "「使出拍組招式後，會幫自己的寶可夢的招式的使用次數回復１次」：只編碼有使用次數限制的寶可夢招式暗影偷盜（672）；要害攻擊Ｇ＋（19083）在引擎裡是 group item（當訓練家招式處理）。遊戲資料把它歸在訓練家這一側：proto Move 表的 u3 在寶可夢招式都是 1，在訓練家招式和道具招式（包括 19083）都是 2，石盤上掛在 u3=2 招式、有寫使用者的格子都寫「訓練家」（見 FORMAT.md）；ScipocketEX 也把它當訓練家招式。所以它不算「寶可夢的招式」，不回復它的次數。"
+          notes: "「使出拍組招式後，會幫自己的寶可夢的招式的使用次數回復１次」：只編碼有使用次數限制的寶可夢招式暗影偷盜（672）；要害攻擊Ｇ＋（19083）在引擎裡是 group item（當訓練家招式處理）。遊戲資料把它歸在訓練家這一側：proto Move 表的 u3 在寶可夢招式都是 1，在訓練家招式和道具招式（包括 19083）都是 2，石盤上掛在 u3=2 招式、有寫使用者的格子都寫「訓練家」；ScipocketEX 也把它當訓練家招式。所以它不算「寶可夢的招式」，不回復它的次數。"
         },
         encoded: true, desc: "使出拍組招式後，會幫自己的寶可夢的招式的使用次數回復１次。"
       }),

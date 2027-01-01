@@ -1,4 +1,4 @@
-/* 鬥子＆龍捲雲（化身形態） — 來源：brybry 遊戲資料表（trainerId 10004000001，2026-12-14 取得，首次推出 2025-09-05）；格式見 FORMAT.md */
+/* 鬥子＆龍捲雲（化身形態） — 來源：brybry 遊戲資料表（trainerId 10004000001，2026-12-14 取得，首次推出 2025-09-05）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -181,7 +181,7 @@
             "kind": "confusion"
           }
         ],
-        "notes": "開放條件「自己的特攻處於提高狀態時」、封印條件「自己的特攻未處於提高狀態時」以 requiresRaisedStat: spa 表示（特攻階段大於 0 才能使用）。「當天氣為下雨時，攻擊必定會命中」以 sureHitIf 表示。「讓我方場地變成要害防禦狀態」放在 onUse，沒打中也會設定（判斷，見 FORMAT.md 的 reductionField）。"
+        "notes": "開放條件「自己的特攻處於提高狀態時」、封印條件「自己的特攻未處於提高狀態時」以 requiresRaisedStat: spa 表示（特攻階段大於 0 才能使用）。「當天氣為下雨時，攻擊必定會命中」以 sureHitIf 表示。「讓我方場地變成要害防禦狀態」放在 onUse，沒打中也會設定（判斷：這是我方場地的狀態；招式說明沒寫，沒有在遊戲裡確認）。"
       },
       {
         "id": 10048,
@@ -308,7 +308,8 @@
             "do": [
               {
                 "op": "gauge",
-                "n": 1
+                "n": 1,
+                "perHit": true
               }
             ]
           }

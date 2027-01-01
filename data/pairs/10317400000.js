@@ -1,4 +1,4 @@
-/* 派帕（2025冬季）＆狠辣椒 — 來源：brybry 遊戲資料表（trainerId 10317400000，2026-12-14 取得，首次推出 2025-12-15）；格式見 FORMAT.md */
+/* 派帕（2025冬季）＆狠辣椒 — 來源：brybry 遊戲資料表（trainerId 10317400000，2026-12-14 取得，首次推出 2025-12-15）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

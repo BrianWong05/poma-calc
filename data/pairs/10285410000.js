@@ -174,6 +174,7 @@
         "gauge": 4,
         "uses": 2,
         "target": "oppAll",
+        "notes": "屬性照被動「侵蝕靈魂的空間」改寫。",
         "noSpread": true,
         "onHit": [
           {

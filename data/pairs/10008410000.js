@@ -1,4 +1,4 @@
-/* 莉佳（2025春季）＆蘭螳花 — 來源：brybry 遊戲資料表（trainerId 10008410000，2026-12-14 取得，首次推出 2025-02-02）；格式見 FORMAT.md */
+/* 莉佳（2025春季）＆蘭螳花 — 來源：brybry 遊戲資料表（trainerId 10008410000，2026-12-14 取得，首次推出 2025-02-02）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -388,7 +388,7 @@
           }
         ],
         "reverseStatDrop": true,
-        "notes": "「當自己的能力降低時，不但不會降低反而等量提高該能力，並提高自己的下次特殊招式威力增強１階段」：能力降低由引擎的 reverseStatDrop 改成等量提高，下次特殊招式威力增強以 ownStatDrop 觸發。自己的招式（飛葉風暴的特攻 −2）和對手造成的降低都算。"
+        "notes": "「當自己的能力降低時，不但不會降低反而等量提高該能力，並提高自己的下次特殊招式威力增強１階段」：能力降低由引擎的 reverseStatDrop 改成等量提高，不用寫 stat；下次特殊招式威力增強以 ownStatDrop 觸發。自己的招式（飛葉風暴的特攻 −2）和對手造成的降低都算。"
       },
       {
         "id": 99021701,
@@ -514,7 +514,7 @@
         moveLevel: 3, name: "飛葉風暴：攻擊時賦予畏縮３", kind: "passive", moveId: 437,
         effect: {
           id: 17041303,
-          triggers: [{ on: "afterAttackHit", moveId: 437, do: [{ op: "status", who: "target", kind: "flinch", chance: 0.4 }] }],
+          triggers: [{ on: "afterAttackHit", moveId: 437, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.4 }] }],
           notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
         encoded: true, desc: "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"

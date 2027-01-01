@@ -1,4 +1,4 @@
-/* 赫普（冠軍）＆閃電鳥（伽勒爾的樣子） — 來源：brybry 遊戲資料表（trainerId 10244900000，2026-12-13 取得，首次推出 2023-03-02）；格式見 FORMAT.md */
+/* 赫普（冠軍）＆閃電鳥（伽勒爾的樣子） — 來源：brybry 遊戲資料表（trainerId 10244900000，2026-12-13 取得，首次推出 2023-03-02）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

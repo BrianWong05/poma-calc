@@ -1,4 +1,4 @@
-/* 火村＆噴火駝 — 來源：brybry 2.75 遊戲資料表（trainerId 10221000000）；格式見 FORMAT.md */
+/* 火村＆噴火駝 — 來源：brybry 2.75 遊戲資料表（trainerId 10221000000）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -97,7 +97,7 @@
         "onHit": [
           {
             "op": "stat",
-            "who": "target",
+            "who": "hitTargets",
             "stat": "spe",
             "n": -1
           }

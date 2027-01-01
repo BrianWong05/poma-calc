@@ -2326,7 +2326,7 @@ t('美極套裝格拉吉歐：石盤「打倒對手時賦予特殊增強(２)９
   const plainAll = spec([], 6045, 1), cellAll = spec(cell, 6045, 1);
   assert(cellAll.ko >= 2);
   assert.strictEqual(cellAll.spec - plainAll.spec, 2);
-  // 拍組招式打倒的不算（遊戲資料的條件是招式 u4=67 u8=2，以拍組招式打倒是 u8=3）
+  // 拍組招式打倒的不算（遊戲資料的條件是招式：PassiveSkillElement 67 的 param4 是 2，以拍組招式打倒是 3）
   const plainSync = spec([], 'sync', 1), cellSync = spec(cell, 'sync', 1);
   assert.strictEqual(cellSync.ko, 1);
   assert.strictEqual(cellSync.spec - plainSync.spec, 0);
@@ -3963,7 +3963,7 @@ t('每個被動：沒有編碼效果的都要寫原因（沒有計算寫 notCoun
   assert.deepStrictEqual(bare, []);
 });
 
-// notCounted 是寫給玩家看的原因。notes 只給維護的人看（FORMAT.md）
+// notCounted 是寫給玩家看的原因（目前還沒有頁面顯示）。notes 只給維護的人看
 t('被動的 notCounted 和 notes 不能混用：沒有計算的部分只寫在 notCounted，寫成玩家看得懂的「效果：原因。」', () => {
   const bad = [];
   eachPassive((p, at) => {
@@ -6170,7 +6170,7 @@ t('沒指定招式的「招式成功時」（含「當…且招式成功時」�
     const all = [...p.passives, p.saPassive, ...(p.luckyExclusive || []), ...formPassives, ...(p.grid || []).filter(c => !c.moveId).map(c => ({ ...c.effect, name: c.name, desc: c.desc }))].filter(Boolean);
     for (const x of all) {
       const d = x.desc || '';
-      if ((d.match(/招式成功時/g) || []).length !== 1 || !/(^|。)(當[^。，]*且)?招式成功時/.test(d)) continue;
+      if (!/(^|。)(當[^。，]*且)?招式成功時/.test(d)) continue;
       if ((x.triggers || []).some(tr => tr.on === 'afterTrainer' && !tr.moveId)) continue;   // 美極套裝阿球：另外寫了 afterTrainer
       for (const tr of x.triggers || []) if (['afterMove', 'afterAttackHit'].includes(tr.on) && !tr.moveId && !tr.cat && !tr.group) bad.push(`${p.short} ${x.name}：${tr.on}`);
     }
@@ -9744,7 +9744,7 @@ t('阿爾套裝小剛 尖石攻擊・天穿：威力照 PoMaTools 分段，防�
   assert.ok(Math.abs(six / zero - 2) < 0.01, `${six} / ${zero}`);
 });
 
-t('7 招拍組招式的威力倍率照 PoMaTools 的每階公式（使用者 2026-12-20 核對）', () => {
+t('7 招同步招式的威力倍率照 PoMaTools 的每階公式（使用者 2026-12-20 核對）', () => {
   const cases = [
     // [拍組, 招式, 設定, [[階數, 記錄裡的倍率文字], ...]]
     ['10014900000', 6062, (u, e, n) => { u.upNext.phys = n; }, [[0, '依下次威力增強提升威力 ×1.00'], [4, '依下次威力增強提升威力 ×1.20'], [10, '依下次威力增強提升威力 ×1.50']]],
@@ -11002,8 +11002,8 @@ t('閃避率提升：天氣、場地、領域各觸發一次，首次危機、�
   }
 });
 
-t('延長天氣、場地、領域、要害防禦的秒數：全部拍組都和官方效果資料一致', () => {
-  const OWN = {   // 沒有「時間延長Ｎ」子技能的被動：PassiveSkillElement 1130 的 u8
+t('延長天氣、場地、領域、要害防禦的秒數', () => {
+  const OWN = {   // 沒有「時間延長Ｎ」子技能的被動：PassiveSkillElement 1130 的 param4
     99016201: 50, 99012501: 50, 99013201: 50, 99029001: 50, 99014001: 30, 99014101: 30, 99016701: 50,
   };
   const seen = new Set();
@@ -12488,7 +12488,7 @@ t('說明寫幾個機率，資料最多就擲幾次骰：同一個機率的效�
         shared.add(x.name);
         const before = list[i - 1];
         if (!before || before.chance !== ef.chance || [before, ef].some(e => !(e.chance < 1) || e.op === 'status' || e.if || e.hitTargetIf || e.perHit)
-          || ef.randomStat || ef.randomCat || before.op === 'cure') bad.push(`${who} ${x.name}：sameRoll 的寫法不對（看 FORMAT.md）`);
+          || ef.randomStat || ef.randomCat || before.op === 'cure') bad.push(`${who} ${x.name}：sameRoll 的寫法不對：緊接在前一個後面，chance 一樣，兩個都不能有 if、hitTargetIf、perHit，也不能是 status；randomStat、randomCat 放第一個，cure 放最後`);
       });
       if (/分別有|每次攻擊命中時|隨機發動/.test(x.desc)) continue;   // 各自判定的：「分別有３０％的機率」、連續攻擊的每一下、敬請期待……！
       const rolls = list.filter(ef => ef.chance < 1 && !ef.sameRoll), said = x.desc.match(/％的機率/g)?.length || 0;
@@ -12806,7 +12806,7 @@ t('石盤、被動的寫法：「招式成功時」要命中，「使用次數�
       if (/招式成功時/.test(desc) && !/攻擊成功時|使出(變化|攻擊)?招式時/.test(desc) && /^afterMove(OrTrainer)?$/.test(tr.on)) { seen.success++; if (!tr.requireHit) bad.push(`${who}：沒有 requireHit`); }
       if (/使用次數首次變成０時/.test(desc)) { seen.deplete++; if (tr.on !== 'firstDepleteMove' || !tr.moveId) bad.push(`${who}：${tr.on}`); }
     }
-    if (x.isCell && x.moveId) for (const w of x.power || []) { seen.power++; if (w.moveId !== x.moveId) bad.push(`${who}：威力沒有寫是哪一招`); }
+    if (x.isCell && x.moveId) for (const w of [...x.power || [], ...x.critStage || []]) { seen.power++; if (w.moveId !== x.moveId) bad.push(`${who}：威力沒有寫是哪一招`); }
   });
   const dir = path.join(__dirname, '..', 'data', 'pairs');
   for (const f of require('fs').readdirSync(dir).filter(x => /^\d+\.js$/.test(x))) {

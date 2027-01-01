@@ -1,4 +1,4 @@
-/* 卡魯穆（冠軍）＆甲賀忍蛙 — 來源：brybry 遊戲資料表（trainerId 10003900000，2026-12-13 取得，首次推出 2022-12-02）；格式見 FORMAT.md */
+/* 卡魯穆（冠軍）＆甲賀忍蛙 — 來源：brybry 遊戲資料表（trainerId 10003900000，2026-12-13 取得，首次推出 2022-12-02）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -174,7 +174,7 @@
           "n": 10
         },
         "requiresLabel": "封印狀態下我方使出招式攻擊命中１０次時",
-        "notes": "「當自己的拍組招式為惡屬性／水屬性時」看當下的型態（惡型態、水型態）。開放條件「命中１０次」以 teamHits 表示：連續攻擊每一下、全體攻擊每隻對手都算一次，使出後重新累計（計算方式的依據見 FORMAT.md）。"
+        "notes": "「當自己的拍組招式為惡屬性／水屬性時」看當下的型態（惡型態、水型態）。開放條件「命中１０次」以 teamHits 表示：連續攻擊每一下、全體攻擊每隻對手都算一次，使出後重新累計（計算方式的依據見 engine.js 的 teamHits）。"
       },
       {
         "id": 10039,

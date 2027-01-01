@@ -1,4 +1,4 @@
-/* 小春＆愛吃豚 — 來源：brybry 遊戲資料表（trainerId 10286000001，2026-12-14 取得，首次推出 2025-04-15）；格式見 FORMAT.md */
+/* 小春＆愛吃豚 — 來源：brybry 遊戲資料表（trainerId 10286000001，2026-12-14 取得，首次推出 2025-04-15）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -259,7 +259,7 @@
         "onHit": [
           {
             "op": "stat",
-            "who": "target",
+            "who": "hitTargets",
             "stat": "spe",
             "n": -1
           }
@@ -595,7 +595,7 @@
         effect: {
           id: 12021909, name: "命中時招式計量槽增加９",
           desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。",
-          triggers: [{ on: "afterAttackHit", moveId: 304, do: [{ op: "gauge", n: 1 }] }],
+          triggers: [{ on: "afterAttackHit", moveId: 304, do: [{ op: "gauge", n: 1, perHit: true }] }],
           notes: "巨聲沒有連續攻擊效果，每次行動只算 1 條。"
         },
         encoded: true,
@@ -864,7 +864,7 @@
           triggers: [
             {
               on: "afterAttackHit", moveId: 33, firstMoveUse: true,
-              do: [{ op: "rebuff", who: "target", type: "normal", n: -1 }]
+              do: [{ op: "rebuff", who: "hitTargets", type: "normal", n: -1 }]
             }
           ]
         },

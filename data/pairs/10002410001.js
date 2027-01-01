@@ -1,4 +1,4 @@
-/* 琴音（隊員）＆瑪力露 — 來源：brybry 2.75 遊戲資料表（trainerId 10002410001）；格式見 FORMAT.md */
+/* 琴音（隊員）＆瑪力露 — 來源：brybry 2.75 遊戲資料表（trainerId 10002410001）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -286,7 +286,7 @@
         name: "攻擊時賦予混亂９", moveLevel: 3, kind: "passive",
         effect: {
           id: 17047409, name: "攻擊時賦予混亂９", desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。",
-          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "target", kind: "confusion" }] }]
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion" }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
       }),

@@ -1,4 +1,4 @@
-/* 螺伯＆索財靈（寶箱形態） — 來源：brybry 遊戲資料表（trainerId 10068010001，2026-12-14 取得，首次推出 2024-09-17）；格式見 FORMAT.md */
+/* 螺伯＆索財靈（寶箱形態） — 來源：brybry 遊戲資料表（trainerId 10068010001，2026-12-14 取得，首次推出 2024-09-17）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

@@ -116,7 +116,8 @@
         "acc": 0,
         "gauge": 2,
         "uses": 0,
-        "target": "opp1"
+        "target": "opp1",
+        "notes": "屬性、計量槽和必中照被動「披著披風的龍之使者」改寫。"
       },
       {
         "id": 416,
@@ -129,7 +130,8 @@
         "acc": 0,
         "gauge": 2,
         "uses": 0,
-        "target": "opp1"
+        "target": "opp1",
+        "notes": "屬性、計量槽和必中照被動「披著披風的龍之使者」改寫。"
       },
       {
         "id": 6078,
@@ -149,7 +151,7 @@
         },
         "requiresLabel": "我方寶可夢要先使出三次招式",
         "targetDropBonus": { "perStage": 0.2, "cap": 2.4 },
-        "notes": "Pasionavi 需手動輸入倍率。依 PoMaTools 招式 6078，防禦和特防降幅每階 +20%，合計 12 階時為 ×3.4。",
+        "notes": "屬性和計量槽照被動「披著披風的龍之使者」改寫。Pasionavi 需手動輸入倍率。依 PoMaTools 招式 6078，防禦和特防降幅每階 +20%，合計 12 階時為 ×3.4。",
         "powerByTargetDrops": [
           "def",
           "spd"

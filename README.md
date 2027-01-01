@@ -31,47 +31,10 @@
 
 ## 在本機使用
 
-專案使用 HTML、CSS 和原生 JavaScript，無需安裝套件或建置。若已安裝 Python 3，在儲存庫根目錄執行：
-
-```sh
-python3 -m http.server 8000
-```
-
-開啟 [http://localhost:8000/](http://localhost:8000/) 使用傷害計算器。也可直接開啟 [我的隊伍](http://localhost:8000/teams.html)。
+在儲存庫根目錄執行 `python3 -m http.server 8000`，開啟 [http://localhost:8000/](http://localhost:8000/)。
 
 ## 開發
 
-| 路徑 | 用途 |
-| --- | --- |
-| [`engine.js`](engine.js) | 共用傷害計算引擎 |
-| [`calc-model.js`](calc-model.js) | 傷害計算頁的計算層 |
-| [`index.html`](index.html) | 傷害計算頁：目前的計算 `S`、整頁重畫和開頁。樣式在 [`calc.css`](calc.css)，其他部分在下面的 `calc-*.js` |
-| [`calc-plan.js`](calc-plan.js) | 一份計算的資料格式，補齊舊存檔 |
-| [`calc-report.js`](calc-report.js) | 把計算寫成文字：結果摘要、A/B 的設定差異 |
-| [`calc-save.js`](calc-save.js) | 存檔，以及另一個分頁也改了存檔時的詢問 |
-| [`calc-history.js`](calc-history.js) | 復原、重做、配置存檔、範例和全部重設 |
-| [`calc-share.js`](calc-share.js)、[`calc-card.js`](calc-card.js) | 分享連結和展示模式、畫結果圖片 |
-| [`calc-compare.js`](calc-compare.js) | A/B 比較 |
-| [`calc-settings.js`](calc-settings.js)、[`calc-field.js`](calc-field.js) | 對手和我方的設定、場上狀態 |
-| [`calc-actions.js`](calc-actions.js)、[`calc-action-state.js`](calc-action-state.js) | 行動清單、每一筆行動「出招前」的狀態 |
-| [`calc-analysis.js`](calc-analysis.js)、[`calc-insights.js`](calc-insights.js) | 傷害分析和狀態時間軸的面板、裡面的數字 |
-| [`calc-optimizer-panel.js`](calc-optimizer-panel.js)、[`calc-optimizer.js`](calc-optimizer.js) | 配置優化的面板、候選配置和排名 |
-| [`calc-ui.js`](calc-ui.js) | 傷害計算頁共用的數字格式和控制項 |
-| [`page-controls.js`](page-controls.js) | 傷害計算、我的隊伍、裝備比較共用的控制項和鬥陣清單 |
-| [`team-editor.js`](team-editor.js) | 我的隊伍和裝備比較共用的培養、石盤和存檔 |
-| [`team-io.js`](team-io.js) | 隊伍代碼與 PoMaTools 分享連結處理 |
-| [`gear-model.js`](gear-model.js) | 裝備比較頁的計算層 |
-| [`data/gym-events.js`](data/gym-events.js) | 道館期數與第 6 次預覽關卡 |
-| [`data/gym5.js`](data/gym5.js) | 第 5 次帕希歐道館對戰資料 |
-| [`data/pasio-towers.js`](data/pasio-towers.js) | 帕希歐塔各屬性塔的樓層、對手與數值 |
-| [`data/pairs/`](data/pairs/) | 拍組數值、招式、被動與石盤資料 |
+測試：`node --test test/*.test.js`；瀏覽器測試和其他檢查見 [test.yml](.github/workflows/test.yml)。
 
-新增拍組時，請參考[新增拍組指南](data/pairs/ADDING-A-PAIR.md)與[資料格式](data/pairs/FORMAT.md)。
-
-使用 Node.js 執行測試：
-
-```sh
-node --test test/*.test.js
-```
-
-每次 push，[GitHub Actions](.github/workflows/test.yml) 都會執行這些測試、`scripts/test-*.cjs` 的瀏覽器測試，以及[截圖裝備只存一次的檢查](.claude/skills/verify-scanned-gear/SKILL.md)。
+數字的來源寫在 `notes`。pomatools.site 只拿來核對單一數值，不要整批抄進來（它的 robots.txt 是 ai-train=no, use=reference）；brybry、[brybry-pokemas-enhancer](https://github.com/charlie5188/brybry-pokemas-enhancer)、Bulbapedia 和日文 wiki 可以。

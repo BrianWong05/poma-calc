@@ -39,9 +39,9 @@ jobs:
           exit $failed
 
   scanned-gear:
-    # 截圖辨識送過來的每一批裝備都剛好存一次。沒通過時看 .claude/skills/verify-scanned-gear/SKILL.md
+    # 截圖辨識送過來的每一批裝備都剛好存一次。沒通過時，它會說怎麼處理
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: node .claude/skills/verify-scanned-gear/check.mjs
+      - run: node scripts/scanned-gear/check.mjs

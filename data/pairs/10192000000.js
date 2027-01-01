@@ -1,4 +1,4 @@
-/* 赤焰松＆固拉多 — 來源：brybry 遊戲資料表（trainerId 10192000000，2026-12-13 取得，首次推出 2021-05-31）；格式見 FORMAT.md */
+/* 赤焰松＆固拉多 — 來源：brybry 遊戲資料表（trainerId 10192000000，2026-12-13 取得，首次推出 2021-05-31）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -446,7 +446,7 @@
       tile(1800100600, 0, -2, 0, 5, {
         moveLevel: 5, name: "命中時招式計量槽增加９", kind: "passive",
         effect: {
-          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }],
+          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1, perHit: true }] }],
           notes: "連續攻擊招式每次命中都增加；這組沒有連續攻擊招式，所以每次行動只算 1 條。"
         },
         encoded: true,

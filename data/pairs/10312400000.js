@@ -427,8 +427,8 @@
         "triggers": [
           {
             "on": "afterMove",
-            "moveId": 182,
-            "firstMoveUse": true,
+            "cat": "status",
+            "firstForTrigger": true,
             "do": [
               {
                 "op": "gaugeAccelField"

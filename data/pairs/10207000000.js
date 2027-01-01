@@ -1,4 +1,4 @@
-/* 朝蜜＆畢力吉翁 — 來源：brybry 遊戲資料表（trainerId 10207000000，2026-12-14 取得，首次推出 2024-08-28）；格式見 FORMAT.md */
+/* 朝蜜＆畢力吉翁 — 來源：brybry 遊戲資料表（trainerId 10207000000，2026-12-14 取得，首次推出 2024-08-28）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {
@@ -444,7 +444,7 @@
     "notes": [
       "道館模擬使用預設招式時間。",
       "拍組有 EX 立繪（PoMaTools 標記 hasEX），但沒有 EX 體系（exRole 為 -1），故 exRole 為 null；沒有超覺醒、超級進化或極巨化資料。",
-      "傷藥（19000）是道具（Move.user 為寶可夢、u3=2），依 FORMAT.md 當作 item，附在它上面的石盤被動使用 afterTrainer。",
+      "傷藥（19000）是道具（Move.user 為寶可夢、u3=2），所以當作 item，附在它上面的石盤被動使用 afterTrainer。",
       "草之領袖的「減輕我方受到招式攻擊時的傷害」、命中時HP回復、HP回復量增加、附帶回復、擊中要害無效等不影響輸出的效果未模擬；解除妨害／異常狀態用引擎的 cureFirst 表示；石盤保留原始說明。",
       "種子機關槍連續攻擊對手２～５次，傷害用平均 3.5 次；命中時招式計量槽增加與命中時攻擊下降是每次命中各自判定（perHit，3 次）。",
       "回復招式後場地招式計量槽加速：「有回復效果的招式」只有傷藥（19000）。"

@@ -388,7 +388,7 @@
         moveLevel: 4, kind: "passive", name: "冰柱領域＆帕底亞鬥陣（特殊）時間延長３",
         effect: { extends: [{ field: "zone", key: "ice", sec: 30 }, { field: "circle", key: "paldea_spec", sec: 30 }] },
         encoded: true,
-        desc: "領域變成冰柱領域的瞬間在場上時,會延長冰柱領域的持續時間。我方場地變成帕底亞鬥陣（特殊）的瞬間在場上時，會延長帕底亞鬥陣（特殊）的持續時間。"
+        desc: "領域變成冰柱領域的瞬間在場上時，會延長冰柱領域的持續時間。我方場地變成帕底亞鬥陣（特殊）的瞬間在場上時，會延長帕底亞鬥陣（特殊）的持續時間。"
       }),
       tile(1035710008, 1, -2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spa", value: 5, name: "特攻+5" }),
       tile(1035710009, 2, -3, 2, 24, { moveLevel: 1, kind: "stat", stat: "def", value: 5, name: "防禦+5" }),
@@ -432,7 +432,7 @@
       tile(1035710027, -3, 6, 3, 36, { moveLevel: 2, kind: "power", moveId: 6192, value: 4, name: "奮起之冰凍光束：威力+4" }),
       tile(1035710028, -1, 5, 10, 120, {
         moveLevel: 3, kind: "passive", name: "命中時招式計量槽增加９",
-        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1, perHit: true }] }] }, encoded: true,
         desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
       }),
       tile(1035710029, -2, 6, 10, 120, {

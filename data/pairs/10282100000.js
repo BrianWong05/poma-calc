@@ -275,19 +275,8 @@
         "desc": "招式成功時，會提高我方全體拍組的速度２階段。",
         "triggers": [
           {
-            "on": "afterMove",
+            "on": "afterMoveOrTrainer",
             "requireHit": true,
-            "do": [
-              {
-                "op": "stat",
-                "who": "allies",
-                "stat": "spe",
-                "n": 2
-              }
-            ]
-          },
-          {
-            "on": "afterTrainer",
             "do": [
               {
                 "op": "stat",

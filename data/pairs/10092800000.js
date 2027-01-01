@@ -1,4 +1,4 @@
-/* 艾莉絲（冠軍）＆三首惡龍 — 來源：brybry 遊戲資料表（trainerId 10092800000，2026-12-14 取得，首次推出 2021-03-18）；格式見 FORMAT.md */
+/* 艾莉絲（冠軍）＆三首惡龍 — 來源：brybry 遊戲資料表（trainerId 10092800000，2026-12-14 取得，首次推出 2021-03-18）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -141,7 +141,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "flinch",
             "chance": 0.2
           }

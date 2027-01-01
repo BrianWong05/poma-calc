@@ -1,4 +1,4 @@
-/* 奇巴納（2025新春）＆沙螺蟒 — 來源：brybry 遊戲資料表（trainerId 10257410000，2026-12-14 取得，首次推出 2025-01-03）；格式見 FORMAT.md */
+/* 奇巴納（2025新春）＆沙螺蟒 — 來源：brybry 遊戲資料表（trainerId 10257410000，2026-12-14 取得，首次推出 2025-01-03）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -657,7 +657,7 @@
     "notes": [
       "Trainer 表 role 2；Trainer 表沒有 exRole／EX 欄位，exRole 採 PoMaTools meta.exRole 4（_exRoleDate 1735884000000，這組拍組在 v2.70 之後才有 EX 體系）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role support、exRole sprint。",
       "分類 seasonal（PoMaTools meta.exclusivity 3）：Trainer 表 exclusivity 是 3、scoutMethod 是 1。首次推出日期 2025-01-03 取自 PoMaTools sync_meta_list 的 meta._startDate（1735884000000，UTC 06:00）。",
-      "沒有超級進化、太晶化或超覺醒資料（TrainerSpecialAwaking 沒有資料）。有極巨化（MonsterVariation form 4，PoMaTools features.dynamax 為 true）：三個極巨化招式裡引擎只能放一個，取「極巨大地」，詳見 max 的備註。",
+      "沒有超級進化、太晶化或超覺醒資料（TrainerSpecialAwaking 沒有資料）。有極巨化（MonsterVariation form 4，PoMaTools features.dynamax 為 true）：三個極巨化招式在 max 和 otherMax，詳見 max 的備註。",
       "沙縛之大蛇瞪眼是同步招式（Move.group Buddy，不耗使用次數、必定命中）：開放條件「天氣變成沙暴時」以 requires（沙暴天氣）表示。別小看人了！是訓練家招式（使用次數 1、不耗計量槽）；石盤「招式後招式次數回復２」掛在它上面，因此用 afterTrainer 觸發（30%，依「有機率的追加效果」設定）。",
       "被動「攻擊麻痺中的對手時ＨＰ回復Ｇ９」沒有編碼，不影響輸出。",
       "石盤「攻擊麻痺中的對手時攻擊特攻↑Ｇ９」以 afterAttackHit＋對手麻痺條件編碼（提高我方全體攻擊和特攻 1 階段，階級 9 = 必定發動）。「拍組極巨化招式後物理／特殊增強Ｇ１」「拍組極巨化招式後計數加速２」以 afterMax 觸發。「沙暴時招式計量槽加速２」以 gaugeAccel（沙暴時 ×[1＋2×25%÷拍組數]）表示。",

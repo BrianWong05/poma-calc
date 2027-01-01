@@ -1,4 +1,4 @@
-/* 妮莫＆巴布土撥 — 來源：brybry 遊戲資料表（trainerId 10289000000，2026-12-14 取得，首次推出 2023-08-08）；格式見 FORMAT.md */
+/* 妮莫＆巴布土撥 — 來源：brybry 遊戲資料表（trainerId 10289000000，2026-12-14 取得，首次推出 2023-08-08）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -269,7 +269,7 @@
           "do": [
             {
               "op": "status",
-              "who": "target",
+              "who": "hitTargets",
               "kind": "flinch",
               "chance": 0.4
             }
@@ -405,7 +405,7 @@
         name: "攻擊時賦予畏縮３", moveLevel: 3, kind: "passive",
         effect: {
           id: 17041303,
-          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "target", kind: "flinch", chance: 0.4 }] }],
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.4 }] }],
           notes: "40% 機率，依「有機率的追加效果」設定（預設當作沒發生）。"
         },
         encoded: true, desc: "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"

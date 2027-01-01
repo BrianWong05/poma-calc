@@ -1,4 +1,4 @@
-/* 烏栗＆蜜集大蛇 — 來源：brybry 遊戲資料表（trainerId 10357000000，2026-12-13 取得，首次推出 2025-08-18）；格式見 FORMAT.md */
+/* 烏栗＆蜜集大蛇 — 來源：brybry 遊戲資料表（trainerId 10357000000，2026-12-13 取得，首次推出 2025-08-18）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -504,7 +504,7 @@
       tile(1035700037, 3, 3, 10, 120, {
         moveLevel: 3, name: "命中時賦予拍組招式增強(１)９", kind: "passive",
         effect: {
-          id: 17076609, triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", who: "self", cat: "sync", n: 1 }] }],
+          id: 17076609, triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", who: "self", cat: "sync", n: 1, perHit: true }] }],
           notes: "「若使出有連續效果的招式，則在每次攻擊命中時都會提高」：這組拍組沒有連續攻擊的招式，不需要另外重複。"
         },
         encoded: true,

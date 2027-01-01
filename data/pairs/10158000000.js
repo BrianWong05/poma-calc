@@ -1,4 +1,4 @@
-/* 卡露妮＆沙奈朵 — 來源：brybry 遊戲資料表（trainerId 10158000000，2026-12-14 取得，首次推出 2021-03-31）；格式見 FORMAT.md */
+/* 卡露妮＆沙奈朵 — 來源：brybry 遊戲資料表（trainerId 10158000000，2026-12-14 取得，首次推出 2021-03-31）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -279,13 +279,15 @@
               "op": "upNext",
               "who": "self",
               "cat": "spec",
-              "n": 1
+              "n": 1,
+              "perHit": true
             },
             {
               "op": "upNext",
               "who": "self",
               "cat": "sync",
-              "n": 1
+              "n": 1,
+              "perHit": true
             }
           ]
         }
@@ -454,7 +456,7 @@
       tile(1015800052, 0, 4, 10, 120, {
         moveLevel: 4, name: "命中時招式計量槽增加９", kind: "passive",
         effect: {
-          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }],
+          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1, perHit: true }] }],
           notes: "這組寶可夢招式都沒有連續攻擊，每次行動只加 1 條。"
         },
         encoded: true,

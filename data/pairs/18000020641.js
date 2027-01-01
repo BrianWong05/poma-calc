@@ -1,4 +1,4 @@
-/* 訓練家＆艾姆利多 — 來源：brybry 遊戲資料表（trainerId 18000020641，2026-12-14 取得，首次推出 2022-08-28）；格式見 FORMAT.md */
+/* 訓練家＆艾姆利多 — 來源：brybry 遊戲資料表（trainerId 18000020641，2026-12-14 取得，首次推出 2022-08-28）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

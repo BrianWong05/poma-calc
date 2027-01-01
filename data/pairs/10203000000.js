@@ -1,4 +1,4 @@
-/* 青葙＆盔甲鳥 — 來源：brybry 遊戲資料表（trainerId 10203000000，2026-12-14 取得，首次推出 2023-09-18）；格式見 FORMAT.md */
+/* 青葙＆盔甲鳥 — 來源：brybry 遊戲資料表（trainerId 10203000000，2026-12-14 取得，首次推出 2023-09-18）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -255,7 +255,7 @@
             ]
           }
         ],
-        "notes": "「寶可夢使出變化招式時」只有寶可夢的變化招式（劍舞）會觸發；要害攻擊Ｇ＋（19083）在引擎裡是 group item，只觸發 afterTrainer。它不算寶可夢的變化招式：proto Move 表的 u3 在寶可夢招式都是 1，在訓練家招式和道具招式（包括 19083）都是 2，石盤上掛在 u3=2 招式、有寫使用者的格子都寫「訓練家」（見 FORMAT.md）；ScipocketEX 也把它當訓練家招式。"
+        "notes": "「寶可夢使出變化招式時」只有寶可夢的變化招式（劍舞）會觸發；要害攻擊Ｇ＋（19083）在引擎裡是 group item，只觸發 afterTrainer。它不算寶可夢的變化招式：proto Move 表的 u3 在寶可夢招式都是 1，在訓練家招式和道具招式（包括 19083）都是 2，石盤上掛在 u3=2 招式、有寫使用者的格子都寫「訓練家」；ScipocketEX 也把它當訓練家招式。"
       },
       {
         "id": 18109909,

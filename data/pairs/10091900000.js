@@ -117,6 +117,7 @@
         "gauge": 2,
         "uses": 0,
         "target": "opp1",
+        "notes": "必中照被動「與寶可夢互相信任的力量」改寫。",
         "onHit": [
           {
             "op": "status",
@@ -158,6 +159,7 @@
         "gauge": 2,
         "uses": 0,
         "target": "oppAll",
+        "notes": "必中照被動「與寶可夢互相信任的力量」改寫。",
         "onHit": [
           {
             "op": "stat",

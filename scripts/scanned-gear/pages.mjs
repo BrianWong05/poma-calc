@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import vm from 'node:vm';
 
-const repo = join(import.meta.dirname, '../../..');
+const repo = join(import.meta.dirname, '../..');
 const GEAR = 'gym5-gear-v1', SCAN = 'gym5-gear-scan-v1';
 
 // Replaces each piece of code that must be there exactly once
@@ -48,10 +48,12 @@ function openPage(file, { local = {}, session = {}, refused = [], edits = [] } =
   // What the page writes in a task that it has put off. The model has no such task
   page.later = () => { page.writes = []; page.timers.splice(0).forEach(timer => timer()); page.run(''); return page.writes.length ? { later: page.writes } : {}; };
   const elements = {}, element = id => (html.includes(`id="${id}"`) ? elements[id] ||= new Proxy({}, { get: (own, key) => own[key] ?? anything }) : null);
+  const listen = (type, listener) => (page.listeners[type] ||= []).push(listener);
+  // A browser feature that is missing here fails inside save(), which swallows the error: then only a saveFailed that nobody can explain shows
   const world = vm.createContext({
     localStorage: storage('local'), sessionStorage: storage('session'), location: page.location,
-    document: new Proxy({ getElementById: element, createTextNode: text => { page.texts.push(text); return anything; } }, { get: (own, key) => own[key] ?? anything }),
-    addEventListener: (type, listener) => (page.listeners[type] ||= []).push(listener),
+    document: new Proxy({ getElementById: element, addEventListener: listen, createTextNode: text => { page.texts.push(text); return anything; } }, { get: (own, key) => own[key] ?? anything }),
+    addEventListener: listen,
     setTimeout: timer => { page.timers.push(timer); }, matchMedia: anything, CSS: anything,
   }, { microtaskMode: 'afterEvaluate' });   // promises end in the same task, as in a browser
   world.window = world.self = world;
@@ -110,9 +112,10 @@ function countsOf(gear) {
   return Object.fromEntries(BATCHES.map(b => [b, Math.min(counts[b], 2)]));   // the model counts to 2
 }
 
-// What gym5-gear-v1 holds, from the form of the model and back
+// What gym5-gear-v1 holds, from the form of the model and back. more: a field that no batch depended on until now
 const savedOf = ({ gear, taken }) => ({ gear: gearOf(gear), taken: taken.map(idOf) });
-const modelOf = ({ gear, taken }) => ({ gear: countsOf(gear), taken: Array.from(taken, id => BATCHES.find(b => idOf(b) === id) ?? 'an id of no batch').sort() });
+const modelOf = ({ gear, taken, src, slot, move, over, conds, field, boosts, mode, duel, ...more }) => ({ gear: countsOf(gear),
+  taken: Array.from(taken, id => BATCHES.find(b => idOf(b) === id) ?? 'an id of no batch').sort(), ...(Object.keys(more).length && { more: Object.keys(more) }) });
 
 // ── gear.html, drawn without the part below its header and warning ──
 function openGear(options) {
@@ -182,9 +185,35 @@ export function compareGear(situations, edits = []) {
   check('gear.html opens', ...load, () => openGear({ edits, local, session }).did());
   page.start(local, session);
   check('a storage event for ' + SCAN, load[0], { ...load[1], writes: [] }, () => { page.fire('storage', { key: SCAN }); return page.did(); });   // after the Back button
+  // Another tab or the browser starts these. They do not wait for Quiet as a person does, so Edit does not describe a save in them
+  const others = Object.keys(page.listeners).filter(type => type !== 'storage' && type !== 'pageshow').map(type => [type, { target: anything }]);
+  for (const [type, event] of [['storage', { key: 'gym5-calc-v1' }], ['storage', { key: 'gym5-calc-teams-v1' }], ...others]) {
+    check(`the event ${type} ${event.key ?? ''}`, load[0], { ...load[1], writes: [] }, () => { page.fire(type, event); return page.did(); });
+  }
+
+  // What `off` in Edit says: ✕ on every piece of a batch, or undo(), takes it off the list, and its id stays in `taken`, so that no load brings it back
+  const off = { gear: { a: 0, b: 0 }, taken: ['a'] }, press = {
+    'undo()': () => [() => page.run('undo()')],
+    '✕ on every piece': () => page.run(`(real => { const found = [];
+      h = (tag, attrs, ...kids) => { if (/:del$/.test(attrs?.['data-fk'])) found.push(attrs.onclick); return real(tag, attrs, ...kids); };
+      for (const s of GM.SLOTS) for (const g of D.gear[s.key]) if (g.skills) gearRow(null, s, g);
+      h = real; return found; })(h)`),
+  };
+  for (const [what, buttons] of Object.entries(press)) for (const refused of [[], ['save', 'saveAgain']]) {
+    const at = { stored: { gear: { a: 0, b: 0 }, taken: [] }, waiting: ['a'], kept: [], refused };
+    check(what, at, { D: off, stored: off, waiting: [], kept: [], saveFailed: false }, () => {
+      page.start(...storage(at), refused);
+      page.fire('storage', { key: GEAR });   // the batch arrives, and is saved or refused
+      page.refused = [];
+      for (const button of buttons()) button();
+      const { D, saveFailed } = page.did();
+      return { D, stored: modelOf(JSON.parse(page.local.get(GEAR))), waiting: batchesOf(page.local.get(SCAN)), kept: batchesOf(page.session.get(SCAN)), saveFailed };
+    });
+  }
   return different;
 }
 
+// These answers, and the one for the warning in did(), are written by hand. Whoever changes one also changes Send or Close in ScannedGear.tla.
 // The send button adds its batch behind the ones that wait and opens gear.html. When the browser refuses, it
 // says so and keeps the batch on the page. "putBack" is the name for every write that adds to the waiting batches.
 export function compareSend() {

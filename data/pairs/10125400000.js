@@ -1,4 +1,4 @@
-/* 古茲馬（鎧甲）＆爆肌蚊 — 來源：brybry 遊戲資料表（trainerId 10125400000，2026-12-14 取得，首次推出 2021-11-11）；格式見 FORMAT.md */
+/* 古茲馬（鎧甲）＆爆肌蚊 — 來源：brybry 遊戲資料表（trainerId 10125400000，2026-12-14 取得，首次推出 2021-11-11）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "confusion"
           }
         ]
@@ -214,7 +214,7 @@
             ]
           }
         ],
-        "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
+        "notes": "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（elementType=67 param4=2；拍組招式是 param4=3，拍組極巨化招式是 param4=4）。"
       },
       {
         "id": 17045101,
@@ -318,7 +318,7 @@
         name: "打倒對手時下次效果絕佳威力提升", moveLevel: 3, kind: "passive",
         effect: {
           id: 17045801, triggers: [{ on: "afterKO", do: [{ op: "seNext", who: "self" }] }],
-          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
+          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（elementType=67 param4=2；拍組招式是 param4=3，拍組極巨化招式是 param4=4）。"
         },
         encoded: true, desc: "使出招式打倒對手時，會讓自己變成下次效果絕佳威力提升狀態。"
       }),

@@ -1,4 +1,4 @@
-/* 阿潮＆巨牙鯊 — 來源：brybry 遊戲資料表（trainerId 10223000000，首次推出 2026-10-21）；格式見 ADDING-A-PAIR.md */
+/* 阿潮＆巨牙鯊 — 來源：brybry 遊戲資料表（trainerId 10223000000，首次推出 2026-10-21）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -116,7 +116,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "trap"
           }
         ]

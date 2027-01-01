@@ -116,6 +116,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "oppAll",
+        "notes": "對象照被動「無法摧毀的精英態度」改寫。",
         "onUse": [
           {
             "op": "stat",
@@ -173,6 +174,7 @@
         "gauge": 3,
         "uses": 0,
         "target": "oppAll",
+        "notes": "對象照被動「無法摧毀的精英態度」改寫。",
         "onHit": [
           {
             "op": "stat",
@@ -310,13 +312,15 @@
                 "op": "upNext",
                 "n": 1,
                 "cat": "phys",
-                "who": "self"
+                "who": "self",
+                "perHit": true
               },
               {
                 "op": "upNext",
                 "n": 1,
                 "cat": "spec",
-                "who": "self"
+                "who": "self",
+                "perHit": true
               }
             ]
           }
