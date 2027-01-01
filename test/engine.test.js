@@ -1465,10 +1465,10 @@ t('小遙（冠軍）：開場原始回歸（減拍３次、ＥＸ下雨、特�
   const plain = battle(bare, { team: [{ pairId: pair.id, level: 150, moveLevel: 5 }, null, null], pairs: { [pair.id]: bare },
     config: { enemyMode: 'actions', enemyEvery: Infinity, foeActs: false, gaugeStart: 6 } });
   for (const b of [st, plain]) E.act(b, { slot: 0, kind: 'move', moveId: 617, target: 'center' });
-  assert.strictEqual(u.upNext.sync, 1);
+  assert.strictEqual(u.upNext.sync, 3);   // 根源波動打中三隻，每一隻各算一次
   assert(!plain.units[0].upNext.sync);
-  const gained = st.gauge - plain.gauge;   // 多 1 格，再加上效果動畫那 0.6 秒的自然累積
-  assert(gained >= 1 && gained < 1.2, String(gained));
+  const gained = st.gauge - plain.gauge;   // 多 3 格，再加上效果動畫的自然累積
+  assert(gained >= 3 && gained < 3.2, String(gained));
   const dry = rosterBattle('10126900000');
   dry.field.weather = null;
   E.act(dry, { slot: 0, kind: 'move', moveId: 617, target: 'center' });
@@ -10208,6 +10208,30 @@ t('「每次攻擊命中時」的機率效果：黃瓜香 命中時招式計量�
   assert.deepStrictEqual([rolls([gauge]), rolls([gauge, more])], [3, 4]);
 });
 
+t('「攻擊命中時」給對手的效果：打中三隻時每隻各一次，不會再乘上隻數', () => {
+  const ID = '10245420000', pair = realPair(ID);
+  const hit = { ...pair, passives: [{ id: 1, name: '測試', desc: '', triggers: [{ on: 'afterAttackHit', do: [{ op: 'stat', who: 'hitTargets', stat: 'spe', n: -1, perHit: true }] }] }],
+    moves: [{ ...pair.moves[0], id: 9, cat: 'phys', target: 'oppAll', power: 50, uses: 0, requires: null, hits: 1, hitRange: null, onHit: [], onUse: [] }] };
+  const st = battle(hit, { team: [{ pairId: ID, level: 150, moveLevel: 5 }, null, null], pairs: { [ID]: hit } });
+  useMove(st, 9);
+  assert.deepStrictEqual(['left', 'center', 'right'].map(p => st.enemies[p].stages.spe), [-1, -1, -1]);
+});
+
+t('「隊伍中擁有…標籤的拍組越多」的威力加成：持有者瀕死後仍然有效，瀕死的拍組也算一對；同一位石盤上的全體加成就沒有了', () => {
+  const [GEETA, ARC, CORBEAU] = ['10295000000', '10295900000', '10369000000'];
+  const pairs = Object.fromEntries([GEETA, ARC, CORBEAU].map(id => [id, realPair(id)]));
+  const cell = pairs[ARC].grid.find(c => c.name === '對手中毒時威力提升Ｇ２').cell;
+  const st = battle(pairs[CORBEAU], { pairs, team: [GEETA, ARC, CORBEAU].map(pairId => ({ pairId, level: 150, moveLevel: 5, grid: pairId === ARC ? [cell] : [] })) });
+  const [, , corbeau] = st.units, jab = corbeau.moves.find(m => m.id === 398);
+  const bonus = () => Object.fromEntries(E.calcDamage(st, corbeau, jab, 'center', { forceCrit: false }).lines)['威力加算區'];
+  const grid = /對手中毒時威力提升Ｇ２/, team = /帕底亞的先驅 \+20%.*劇毒神話 \+30%/;
+  assert.match(bonus(), grid);
+  assert.match(bonus(), team);
+  st.units[0].ko = st.units[1].ko = true;
+  assert.doesNotMatch(bonus(), grid);
+  assert.match(bonus(), team);
+});
+
 t('隊友的「每次攻擊命中時」效果看出招那對拍組的連續次數', () => {
   const userId = '10007100000', user = realPair(userId), maxCell = user.grid.find(c => c.name === '種子機關槍：連續招式次數最大化').cell;
   const base = realPair('10199000000'), minCell = base.grid.find(c => c.name === '連續招式次數３次以上化').cell;
@@ -10562,11 +10586,11 @@ t('美極套裝彼特：石盤「對手場上１隻寶可夢時…」在對手�
     assert.deepStrictEqual([ally.upNext.phys || 0, ally.upNext.spec || 0, !!ally.freeNext], [0, 0, false]);
     return [u.upNext.phys, u.upNext.spec, !!u.freeNext];
   };
-  const both = [1800101543, 1800101556], none = use([], false);
-  assert.deepStrictEqual(use([], true), none);
-  assert.deepStrictEqual(use(both, false), none);
-  assert.deepStrictEqual(use(both, true), [none[0] + 1, none[1] + 1, true]);
-  assert.strictEqual(none[2], false);
+  const both = [1800101543, 1800101556];
+  assert.deepStrictEqual(use([], false), [3, 3, false]);   // 近身戰變成打全體：「無法摧毀的精英態度」每打中一隻各 +1
+  assert.deepStrictEqual(use([], true), [1, 1, false]);
+  assert.deepStrictEqual(use(both, false), [3, 3, false]);
+  assert.deepStrictEqual(use(both, true), [2, 2, true]);
 });
 
 t('「依特攻升幅拍組招式↑」（16014401）：石盤、被動和超覺醒都用官方逐階倍率', () => {

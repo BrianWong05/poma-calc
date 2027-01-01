@@ -745,6 +745,74 @@ t('換層後使用塔的傷害規則、弱點及 HP，忽略道館門票和聲�
   assert.strictEqual(run(31).foes.center.maxHp, 378);
 });
 
+// 第四支校正影片（2027-01-02，毒塔第 38 層，也慈＋阿爾套裝也慈＋烏羽，烏羽沒有點石盤）：60 個傷害數字都要在計算機列出的 11 段亂數裡。
+// 每一筆是 [拍組, 招式, [左, 中央, 右]（沒打到是 null）, 照影片手動設定的狀態]；時間到了才結束的狀態和對手自己的行動，計算頁不會自己算
+t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數裡', () => {
+  const GEETA = '10295000000', ARC = '10295900000', CORBEAU = '10369000000';
+  const cells = (base, ...list) => list.map(n => base + n);
+  const gear = { gearPct: 12, extra: { hp: 75, atk: 65, spa: 80, spd: 20, spe: 25 }, lucky: 'critStrike2', ex6: true };   // 對手中毒 5%、異常狀態 4%、領域 3%
+  const team = geetaGear => [
+    { pairId: GEETA, level: 200, moveLevel: 4, exRole: true, ...gear, gearPct: geetaGear,
+      grid: [...cells(1029500000, 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12, 13, 26, 38, 39, 40, 43, 45, 46, 47), 1800102551] },
+    { pairId: ARC, level: 200, moveLevel: 5, exRole: true, ...gear,
+      grid: cells(1029590000, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 18, 19, 31, 32, 33, 34, 35, 39, 48, 49) },
+    { pairId: CORBEAU, level: 180, moveLevel: 1, ...gear }];
+  const [L, C, R] = [0, 1, 2], all = foe => Object.fromEntries(M.POS.map(p => [p, foe]));
+  const log = [
+    [R, 'm398', [null, 6078, null]],
+    [C, 'm6205', [1791, 1666, 1719]],
+    [L, 'm866', [5065, 4605, 4963]],
+    [R, 'm398', [null, 6750, null]],
+    [C, 'm6205', [1970, 2097, 1949]],
+    [L, 'm866', [7511, 7915, 7269]],   // 上一次晶光轉轉打中三隻：下次物理招式威力增強 +3
+    [R, 'm398', [null, 7559, null]],
+    [C, 'm19000'],
+    [C, 'sync', [null, 6269, null]],
+    [R, 'm398', [null, 21479, null]],
+    [L, 'm157', [16387, 7702, 7456]],
+    [C, 'm12959'],
+    [R, 'm398', [null, 16554, null], { field: { oppPhysDR: true } }],   // 對手的反射屏障，要害可以無視
+    [L, 'm866', [18725, 16961, 16961]],
+    [C, 'm12959'],
+    [R, 'm398', [null, 16554, null]],
+    [L, 'm866', [18079, 17707, 16775]],
+    [L, 'sync', [55744, 60592, 59986]],
+    [R, 'm8215'],
+    [C, 'm12959', null, { field: { oppPhysDR: false } }],
+    [L, 'm866', [33566, 34312, 36177]],
+    [C, 'm19000'],
+    [R, 'sync', [null, 17837, null], { foes: all({ def: -2 }) }],   // 對手提高了自己的防禦
+    [C, 'm6205', [31527, 30877, 30227]],
+    [L, 'm157', [null, 11101, 10860]],   // 左邊沒打中，所以下面只有 2＋2 階
+    [R, 'm6257', [112787, 105881, 107032]],
+    [C, 'm6206', [null, 0, null]],   // 這一層的規則：特殊攻擊傷害 0
+    [L, 'm6049', [133614, 204641, 130801], { boosts: { phys: 4 } }],
+    [R, 'm6257', [191816, 297107, 187646]],
+    [C, 'm6205', [40165, 56559, 38935], { field: { circles: [] } }],   // 鬥陣到期
+    [C, 'faint'],
+    [R, 'sync', [null, 28997, null]],
+    [L, 'm6049', [109206, 111529, 116176], { foes: { center: { brkPhys: false } } }],   // 爆擊狀態到期；阿爾套裝也慈瀕死後，劇毒神話還在
+    [R, 'm8215'],
+    [L, 'faint'],
+    [R, 'm6257', [170272, 172163, 189191]],   // 只剩烏羽：帕底亞的先驅、劇毒神話都還在
+  ];
+  const run = geetaGear => M.run({ mode: 'tower', towerStage: towers.stage('poison', 38), team: team(geetaGear), config: {},
+    pairs: Object.fromEntries([GEETA, ARC, CORBEAU].map(id => [id, require(`../data/pairs/${id}.js`)])),
+    actions: log.map(([slot, key, , state]) => ({ slot, key, crit: '1', target: 'center', ...state })) }).steps;
+  const rolls = hit => (hit.zero ? [0] : hit.analysis.per);
+  const steps = run(12), wrong = [];
+  let count = 0;
+  log.forEach(([, key, seen], i) => seen?.forEach((damage, k) => {
+    if (damage == null) return;
+    count++;
+    const pos = M.POS[k], flinched = damage === 18725;   // 左邊畏縮中：「對手妨害時招式威力提升4％」也生效
+    const list = rolls((flinched ? run(16) : steps)[i].hits[pos]);
+    if (!list.includes(damage)) wrong.push(`第 ${i + 1} 筆 ${key} ${pos}：${damage} 不在 ${list[0]}～${list.at(-1)}`);
+  }));
+  assert.deepStrictEqual(wrong, []);
+  assert.strictEqual(count, 60);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({

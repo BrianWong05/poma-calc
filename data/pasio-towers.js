@@ -270,7 +270,7 @@ const PasioTowers = (() => {
     return {
       leaders: [{ key: 'tower', npcs: lineup, rules: [[codes]] }],
       rounds: [rounds[floor - 1]],
-      mechanics: { tower: { defMit: 0, spdMit: 0, ...lineup.mechanics } },
+      mechanics: { tower: { ...lineup.mechanics } },   // 防禦、特防的下降抗性照引擎的預設 5：防禦是影片實測（毒塔第 38 層），特防和其他樓層當作一樣
       tickets: Array(3).fill({ time: '0:00', buff: 0 }),
     };
   }
