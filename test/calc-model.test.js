@@ -745,6 +745,137 @@ t('換層後使用塔的傷害規則、弱點及 HP，忽略道館門票和聲�
   assert.strictEqual(run(31).foes.center.maxHp, 378);
 });
 
+t('帕希歐塔：對手防禦和特防的下降抗性都是 5（−6 階 ×1.25～×1.35）；各層隊伍自己的開場狀態照樣套用', () => {
+  const at = (floor, slot, key, foe) => M.run(ctx({ mode: 'tower', towerStage: towers.stage('fire', floor), foes: { center: foe || {} }, actions: [{ slot, key }] }));
+  for (const [slot, key, stat] of [[1, CROSS, 'def'], [2, 'm6185', 'spd']]) {   // 彩豆的物理招式、可爾妮的特殊招式
+    const center = foe => at(20, slot, key, foe).steps[0].hits.center.avg;
+    const drop = center({ [stat]: -6 }) / center();
+    assert.ok(drop > 1.25 && drop < 1.35, `${stat} ${drop}`);
+  }
+  const opening = floor => { const { oppPhysDR, oppSpecDR, weather } = at(floor, 1, CROSS).base; return [oppPhysDR, oppSpecDR, weather]; };
+  assert.deepStrictEqual([2, 16, 17, 20].map(opening), [[true, false, 'none'], [false, false, 'sandstorm'], [false, true, 'none'], [false, false, 'none']]);
+});
+
+// 第四、第五支校正影片（2027-01-02，毒塔第 38 層，也慈＋阿爾套裝也慈＋烏羽，烏羽沒有點石盤）：傷害數字都要在計算機列出的 11 段亂數裡。
+// 每一筆是 [拍組, 招式, [左, 中央, 右]（沒打到是 null）, 照影片手動設定的狀態]；時間到了才結束的狀態和對手自己的行動，計算頁不會自己算
+const [L, C, R] = [0, 1, 2], allFoes = foe => Object.fromEntries(M.POS.map(p => [p, foe]));
+function poisonTower38(log, geetaGear = 12) {
+  const GEETA = '10295000000', ARC = '10295900000', CORBEAU = '10369000000';
+  const cells = (base, ...list) => list.map(n => base + n);
+  const gear = { gearPct: 12, extra: { hp: 75, atk: 65, spa: 80, spd: 20, spe: 25 }, lucky: 'critStrike2', ex6: true };   // 對手中毒 5%、異常狀態 4%、領域 3%
+  const team = [
+    { pairId: GEETA, level: 200, moveLevel: 4, exRole: true, ...gear, gearPct: geetaGear,
+      grid: [...cells(1029500000, 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12, 13, 26, 38, 39, 40, 43, 45, 46, 47), 1800102551] },
+    { pairId: ARC, level: 200, moveLevel: 5, exRole: true, ...gear,
+      grid: cells(1029590000, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 18, 19, 31, 32, 33, 34, 35, 39, 48, 49) },
+    { pairId: CORBEAU, level: 180, moveLevel: 1, ...gear }];
+  return M.run({ mode: 'tower', towerStage: towers.stage('poison', 38), team, config: {},
+    pairs: Object.fromEntries([GEETA, ARC, CORBEAU].map(id => [id, require(`../data/pairs/${id}.js`)])),
+    actions: log.map(([slot, key, , state]) => ({ slot, key, crit: '1', target: 'center', ...state })) }).steps;
+}
+// 比對影片的數字，回傳 [對了幾個, 不在亂數裡的]；stepsFor：某個數字要改看另一次計算時用
+function matchRecording(log, stepsFor = () => null) {
+  const steps = poisonTower38(log), wrong = [];
+  let right = 0;
+  log.forEach(([, key, seen], i) => seen?.forEach((damage, k) => {
+    if (damage == null) return;
+    const hit = (stepsFor(damage) || steps)[i].hits[M.POS[k]], rolls = hit.zero ? [0] : hit.analysis.per;
+    if (rolls.includes(damage)) right++;
+    else wrong.push(`第 ${i + 1} 筆 ${key} ${M.POS[k]}：${damage} 不在 ${rolls[0]}～${rolls.at(-1)}`);
+  }));
+  return [right, wrong];
+}
+
+t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數裡', () => {
+  const log = [
+    [R, 'm398', [null, 6078, null]],
+    [C, 'm6205', [1791, 1666, 1719]],
+    [L, 'm866', [5065, 4605, 4963]],
+    [R, 'm398', [null, 6750, null]],
+    [C, 'm6205', [1970, 2097, 1949]],
+    [L, 'm866', [7511, 7915, 7269]],   // 上一次晶光轉轉打中三隻：下次物理招式威力增強 +3
+    [R, 'm398', [null, 7559, null]],
+    [C, 'm19000'],
+    [C, 'sync', [null, 6269, null]],
+    [R, 'm398', [null, 21479, null]],
+    [L, 'm157', [16387, 7702, 7456]],
+    [C, 'm12959'],
+    [R, 'm398', [null, 16554, null], { field: { oppPhysDR: true } }],   // 對手的反射屏障，要害可以無視
+    [L, 'm866', [18725, 16961, 16961]],
+    [C, 'm12959'],
+    [R, 'm398', [null, 16554, null]],
+    [L, 'm866', [18079, 17707, 16775]],
+    [L, 'sync', [55744, 60592, 59986]],
+    [R, 'm8215'],
+    [C, 'm12959', null, { field: { oppPhysDR: false } }],
+    [L, 'm866', [33566, 34312, 36177]],
+    [C, 'm19000'],
+    [R, 'sync', [null, 17837, null], { foes: allFoes({ def: -2 }) }],   // 對手提高了自己的防禦
+    [C, 'm6205', [31527, 30877, 30227]],
+    [L, 'm157', [null, 11101, 10860]],   // 左邊沒打中，所以下面只有 2＋2 階
+    [R, 'm6257', [112787, 105881, 107032]],
+    [C, 'm6206', [null, 0, null]],   // 這一層的規則：特殊攻擊傷害 0
+    [L, 'm6049', [133614, 204641, 130801], { boosts: { phys: 4 } }],
+    [R, 'm6257', [191816, 297107, 187646]],
+    [C, 'm6205', [40165, 56559, 38935], { field: { circles: [] } }],   // 鬥陣到期
+    [C, 'faint'],
+    [R, 'sync', [null, 28997, null]],
+    [L, 'm6049', [109206, 111529, 116176], { foes: { center: { brkPhys: false } } }],   // 爆擊狀態到期；阿爾套裝也慈瀕死後，劇毒神話還在
+    [R, 'm8215'],
+    [L, 'faint'],
+    [R, 'm6257', [170272, 172163, 189191]],   // 只剩烏羽：帕底亞的先驅、劇毒神話都還在
+  ];
+  const flinched = poisonTower38(log, 16);   // 18725：左邊畏縮中，「對手妨害時招式威力提升4％」也生效
+  assert.deepStrictEqual(matchRecording(log, damage => (damage === 18725 ? flinched : null)), [60, []]);
+});
+
+t('帕希歐塔：第五支校正影片（同一隊、同一層的另一場）的 70 個傷害數字都在 11 段亂數裡', () => {
+  // 重新開始之前的那一場
+  assert.deepStrictEqual(matchRecording([[R, 'm398', [null, 5768, null]], [L, 'm157', [3450, 1653, 1653]]]), [4, []]);
+  assert.deepStrictEqual(matchRecording([
+    [C, 'm12959'],
+    [R, 'm398', [null, 5830, null]],
+    [C, 'm12959'],
+    [R, 'm398', [null, 6078, null]],
+    [C, 'sync', [null, 9363, null]],
+    [R, 'm398', [null, 15717, null]],
+    [L, 'm157', [9104, 4360, 4648]],
+    [C, 'm6205', [10034, 10563, 9929]],
+    [R, 'm398', [null, 15916, null]],
+    [L, 'm866', [16311, 17552, 16843]],
+    [C, 'm19000'],
+    [R, 'm398', [null, 16424, null]],
+    [L, 'm866', [15956, 17729, 17375]],
+    [C, 'm6205', [8531, 8180, 7916]],
+    [R, 'm398', [null, 16198, null]],
+    [L, 'sync', [59380, 55138, 56350]],
+    [R, 'm8215'],
+    [C, 'm6205', [21697, 20341, 21697]],
+    [R, 'm6257', [84158, 80792, 77425]],
+    [L, 'm6049', [137745, 140557, 140557]],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'sync', [null, 35988, null], { foes: allFoes({ def: -4 }) }],   // 對手的防禦強化Ｇ
+    [L, 'm6049', [135325, 214141, 141273]],
+    [C, 'm6205', [49182, 67871, 46722]],
+    [R, 'm6257', [189731, 306489, 198071]],
+    [L, 'm12950', null, { ally: R }],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'm8215'],
+    [L, 'm866', [86574, 88436, 83781], { foes: { center: { brkPhys: false } } }],   // 爆擊狀態到期；毒液衝擊・神蝕只有首次會讓對手陷入
+    [C, 'm19000'],
+    [R, 'm6257', [302165, 302165, 308806]],
+    [R, 'sync', [null, 47278, null]],
+    [C, 'm6206', [null, 0, null]],
+    [L, 'm866', [97500, 91530, 94515]],
+    [R, 'm398', [null, 101190, null]],
+    [C, 'm6206', [null, 0, null]],
+    [L, 'm866', [98495, 94515, 98495]],
+    [C, 'faint'],
+    [R, 'm398', [null, 102302, null]],   // 阿爾套裝也慈瀕死後，劇毒神話還在
+    [L, 'm866', [60845, 62126, 58283], { field: { circles: [] } }],   // 鬥陣到期
+  ]), [66, []]);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({

@@ -447,7 +447,7 @@
         moveLevel: 5, name: "命中時招式計量槽增加９", kind: "passive",
         effect: {
           id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1, perHit: true }] }],
-          notes: "連續攻擊招式每次命中都增加；這組沒有連續攻擊招式，所以每次行動只算 1 條。"
+          notes: "連續攻擊招式每次命中都增加；這組沒有連續攻擊招式，所以打中幾隻對手就算幾條。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"

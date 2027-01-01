@@ -480,7 +480,8 @@
   }
 
   // ───────────────────────── 被動觸發 ─────────────────────────
-  const teamTagCount = (state, tag) => state.units.filter(u => alive(u) && (u.pair.tags || []).includes(tag)).length;
+  const tagCount = (units, tag) => units.filter(u => (u?.pair.tags || []).includes(tag)).length;
+  const teamTagCount = (state, tag) => tagCount(state.units.filter(alive), tag);
 
   // hitTargetIf：打到的對手裡，各自符合條件的那些
   function matchingHits(state, unit, cond, ctx) {
@@ -1082,9 +1083,11 @@
     let hit = false;   // 前一個有機率的效果有沒有發生（sameRoll 用）
     for (let ef of effects) {
       // 每一下獨立判定，使用出招當下的招式，消耗最後一顆樹果也不改變下數。
+      // 打中好幾隻時，給我方的效果每一隻各算一次（影片實測：也慈的晶光轉轉打中三隻，下次物理招式威力增強 +3）；給對手的本來就是每一隻各一份
       if (ef.perHit) {
         const { perHit, ...single } = ef;
-        const hits = baseCtx.strikeCount ?? Math.floor(avgHits(hitRange(state, baseCtx.actor || actor, baseCtx.move)));
+        const strikes = baseCtx.strikeCount ?? Math.floor(avgHits(hitRange(state, baseCtx.actor || actor, baseCtx.move)));
+        const hits = ef.op === 'note' ? 1 : strikes * (ENEMY_WHO.has(ef.who) ? 1 : baseCtx.hitTargets?.length || 1);   // note 只是說明，寫一次就好
         for (let i = 0; i < hits; i++) applyEffects(state, actor, [single], baseCtx);
         continue;
       }
@@ -1816,9 +1819,12 @@
       const ctx = { superEffective: se, crit: isCrit, targetEnemy: e, kind, notFirst: kind === 'sync' ? unit.firstSyncDone : !!unit.firstHitDone[move.id] };
       const push = (v, label) => { if (v) { add += v; parts.push(`${label} +${pct(v)}`); } };
       for (const u of state.units) {
-        if (!alive(u)) continue;
+        if (!u) continue;
         for (const p of u.passives) {
           for (const pw of p.power || []) {
+            // 「當我方隊伍中擁有…標籤的拍組越多」（perTag：先驅、神話、鬥志…）：持有者瀕死後仍然有效，瀕死的拍組也照算一對。
+            // 依據：影片實測（帕底亞的先驅、劇毒神話），同類的其他被動當作一樣；同一位瀕死拍組石盤上的全體威力加成就沒有了
+            if (!alive(u) && !pw.perTag) continue;
             const who = pw.who || 'self';
             if (who === 'self' ? u !== unit : who === 'otherAllies' && u === unit) continue;
             if (!scopeMatches(pw.scope, kind)) continue;
@@ -1834,7 +1840,7 @@
               continue;
             }
             let v = pw.value;
-            if (pw.perTag) v = Math.min(pw.cap || 9, pw.value + pw.perTag * (teamTagCount(state, pw.tag) - 1));
+            if (pw.perTag) v = Math.min(pw.cap || 9, pw.value + pw.perTag * (tagCount(state.units, pw.tag) - 1));
             if (pw.perSyncBuff) v = Math.min(pw.cap, pw.perSyncBuff * state.syncBuff);
             // 「自己的攻擊提高得越多」「對手的速度降低得越多」：自己這項能力提升的階數；target:'enemy' 是這個目標降低的階數
             const foe = pw.target === 'enemy', stage = clamp((foe ? -e.stages[pw.stat] : unit.stages[pw.stat]) || 0, 0, 6);
