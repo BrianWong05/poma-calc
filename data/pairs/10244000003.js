@@ -1,4 +1,4 @@
-/* 赫普＆蒼響（劍之王） — 來源：brybry 遊戲資料表（trainerId 10244000003，2026-12-14 取得，首次推出 2025-02-26）；格式見 FORMAT.md */
+/* 赫普＆蒼響（劍之王） — 來源：brybry 遊戲資料表（trainerId 10244000003，2026-12-14 取得，首次推出 2025-02-26）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

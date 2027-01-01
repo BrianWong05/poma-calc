@@ -1,4 +1,4 @@
-/* 美極套裝格拉吉歐＆瑪機雅娜 — 來源：brybry 遊戲資料表（trainerId 10119100000，2026-12-13 取得，首次推出 2024-02-19）；格式見 FORMAT.md */
+/* 美極套裝格拉吉歐＆瑪機雅娜 — 來源：brybry 遊戲資料表（trainerId 10119100000，2026-12-13 取得，首次推出 2024-02-19）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

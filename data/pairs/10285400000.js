@@ -1,4 +1,4 @@
-/* 珠貝（表演服）＆索羅亞克（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10285400000，2026-12-14 取得，首次推出 2024-03-16）；格式見 FORMAT.md */
+/* 珠貝（表演服）＆索羅亞克（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10285400000，2026-12-14 取得，首次推出 2024-03-16）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, name: data.name, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

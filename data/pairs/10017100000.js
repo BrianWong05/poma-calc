@@ -1,4 +1,4 @@
-/* 美極套裝葉子＆妙蛙花 — 來源：brybry 遊戲資料表（trainerId 10017100000，2026-12-14 取得，首次推出 2020-08-28）；格式見 FORMAT.md */
+/* 美極套裝葉子＆妙蛙花 — 來源：brybry 遊戲資料表（trainerId 10017100000，2026-12-14 取得，首次推出 2020-08-28）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

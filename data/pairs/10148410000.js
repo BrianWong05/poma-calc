@@ -1,4 +1,4 @@
-/* 松葉（學院）＆火爆獸（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10148410000，2026-12-14 取得，首次推出 2025-04-15）；格式見 FORMAT.md */
+/* 松葉（學院）＆火爆獸（洗翠的樣子） — 來源：brybry 遊戲資料表（trainerId 10148410000，2026-12-14 取得，首次推出 2025-04-15）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

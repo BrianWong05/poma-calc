@@ -1,4 +1,4 @@
-/* 奇樹（2024秋季）＆振翼髮 — 來源：brybry 遊戲資料表（trainerId 10296400000，2026-12-14 取得，首次推出 2024-10-15）；格式見 FORMAT.md */
+/* 奇樹（2024秋季）＆振翼髮 — 來源：brybry 遊戲資料表（trainerId 10296400000，2026-12-14 取得，首次推出 2024-10-15）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

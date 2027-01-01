@@ -1,4 +1,4 @@
-/* 鳴依（觀光大使）＆謝米（天空形態） — 來源：brybry 遊戲資料表（trainerId 10101410000，2026-12-14 取得，首次推出 2022-09-15）；格式見 FORMAT.md */
+/* 鳴依（觀光大使）＆謝米（天空形態） — 來源：brybry 遊戲資料表（trainerId 10101410000，2026-12-14 取得，首次推出 2022-09-15）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, name: data.name, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

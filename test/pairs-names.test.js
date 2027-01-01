@@ -49,11 +49,3 @@ test('拍組資料、幸運技能和揮指用到的名稱，引擎都認得', ()
     });
   assert.deepStrictEqual(bad, []);
 });
-
-test('拍組資料用到的條件、效果和觸發時機，FORMAT.md 都有寫', () => {
-  const guide = read('data/pairs/FORMAT.md'), told = new Set(guide.match(/\w+/g)), missing = new Set();
-  // 效果要在表格裡有一列，或有 op: '…' 的例子；條件和觸發時機只看有沒有提到
-  const has = { 條件: n => told.has(n), 觸發時機: n => told.has(n), 效果: n => guide.includes(`| \`${n}\` |`) || guide.includes(`op: '${n}'`) };
-  walk(pairs, '', (kind, name) => { if (has[kind] && !has[kind](name)) missing.add(`${kind} ${name}`); });
-  assert.deepStrictEqual([...missing], []);
-});

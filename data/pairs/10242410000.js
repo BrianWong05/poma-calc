@@ -1,4 +1,4 @@
-/* 小勝（學院）＆武道熊師（一擊流） — 來源：brybry 2.75 遊戲資料表（trainerId 10242410000）；格式見 FORMAT.md */
+/* 小勝（學院）＆武道熊師（一擊流） — 來源：brybry 2.75 遊戲資料表（trainerId 10242410000）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

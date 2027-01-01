@@ -1,4 +1,4 @@
-/* 科拿＆刺甲貝 — 來源：brybry 遊戲資料表（trainerId 10005000001，2026-12-14 取得，首次推出 2023-04-20）；格式見 FORMAT.md */
+/* 科拿＆刺甲貝 — 來源：brybry 遊戲資料表（trainerId 10005000001，2026-12-14 取得，首次推出 2023-04-20）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

@@ -1,4 +1,4 @@
-/* 赤紅（冠軍）＆急凍鳥 — 來源：brybry 遊戲資料表（trainerId 10000900000，2026-12-13 取得，首次推出 2023-08-28）；格式見 FORMAT.md */
+/* 赤紅（冠軍）＆急凍鳥 — 來源：brybry 遊戲資料表（trainerId 10000900000，2026-12-13 取得，首次推出 2023-08-28）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

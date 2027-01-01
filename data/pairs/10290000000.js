@@ -1,4 +1,4 @@
-/* 明耀＆狙射樹梟 — 來源：brybry 2.75 遊戲資料表（trainerId 10290000000）；格式見 FORMAT.md */
+/* 明耀＆狙射樹梟 — 來源：brybry 2.75 遊戲資料表（trainerId 10290000000）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

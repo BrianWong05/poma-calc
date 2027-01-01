@@ -1,4 +1,4 @@
-/* 美極套裝克麗絲＆水君 — 來源：brybry 遊戲資料表（trainerId 10018100000，2026-12-13 取得，首次推出 2022-06-03）；格式見 FORMAT.md */
+/* 美極套裝克麗絲＆水君 — 來源：brybry 遊戲資料表（trainerId 10018100000，2026-12-13 取得，首次推出 2022-06-03）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

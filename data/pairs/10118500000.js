@@ -1,4 +1,4 @@
-/* 莉莉艾（2021週年慶）＆露奈雅拉 — 來源：brybry 遊戲資料表（trainerId 10118500000，2026-12-13 取得，首次推出 2021-08-28）；格式見 FORMAT.md */
+/* 莉莉艾（2021週年慶）＆露奈雅拉 — 來源：brybry 遊戲資料表（trainerId 10118500000，2026-12-13 取得，首次推出 2021-08-28）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

@@ -1,4 +1,4 @@
-/* 小光（2021春季）＆霜奶仙 — 來源：brybry 遊戲資料表（trainerId 10116400000，2026-12-14 取得，首次推出 2021-02-01）；格式見 FORMAT.md */
+/* 小光（2021春季）＆霜奶仙 — 來源：brybry 遊戲資料表（trainerId 10116400000，2026-12-14 取得，首次推出 2021-02-01）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

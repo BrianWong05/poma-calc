@@ -1,4 +1,4 @@
-/* 阿渡＆哈克龍 — 來源：brybry 遊戲資料表（trainerId 10111000001，2026-12-14 取得，首次推出 2023-05-09）；格式見 FORMAT.md */
+/* 阿渡＆哈克龍 — 來源：brybry 遊戲資料表（trainerId 10111000001，2026-12-14 取得，首次推出 2023-05-09）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

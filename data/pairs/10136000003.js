@@ -1,4 +1,4 @@
-/* 布拉塔諾＆小火龍 — 來源：brybry 遊戲資料表（trainerId 10136000003，2026-12-13 取得，v2.75.0 新增，首次推出 2026-12-01）；格式見 FORMAT.md */
+/* 布拉塔諾＆小火龍 — 來源：brybry 遊戲資料表（trainerId 10136000003，2026-12-13 取得，v2.75.0 新增，首次推出 2026-12-01）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

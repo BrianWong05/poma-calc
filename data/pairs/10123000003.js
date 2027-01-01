@@ -1,4 +1,4 @@
-/* 美月＆鬃岩狼人（黑夜的樣子） — 來源：brybry 遊戲資料表（trainerId 10123000003，2.74 資料，首次推出 2026-11-01）；格式見 FORMAT.md */
+/* 美月＆鬃岩狼人（黑夜的樣子） — 來源：brybry 遊戲資料表（trainerId 10123000003，2.74 資料，首次推出 2026-11-01）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

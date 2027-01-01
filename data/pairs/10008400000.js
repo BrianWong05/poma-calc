@@ -1,4 +1,4 @@
-/* 莉佳（2020冬季）＆花療環環 — 來源：brybry 遊戲資料表（trainerId 10008400000，2026-12-14 取得，首次推出 2020-12-10）；格式見 FORMAT.md */
+/* 莉佳（2020冬季）＆花療環環 — 來源：brybry 遊戲資料表（trainerId 10008400000，2026-12-14 取得，首次推出 2020-12-10）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

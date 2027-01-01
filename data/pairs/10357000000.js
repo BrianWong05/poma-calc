@@ -1,4 +1,4 @@
-/* 烏栗＆蜜集大蛇 — 來源：brybry 遊戲資料表（trainerId 10357000000，2026-12-13 取得，首次推出 2025-08-18）；格式見 FORMAT.md */
+/* 烏栗＆蜜集大蛇 — 來源：brybry 遊戲資料表（trainerId 10357000000，2026-12-13 取得，首次推出 2025-08-18）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

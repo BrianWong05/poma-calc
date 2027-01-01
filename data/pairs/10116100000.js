@@ -1,4 +1,4 @@
-/* 美極套裝小光＆克雷色利亞 — 來源：brybry 遊戲資料表（trainerId 10116100000，2026-12-14 取得，首次推出 2022-02-14）；格式見 FORMAT.md */
+/* 美極套裝小光＆克雷色利亞 — 來源：brybry 遊戲資料表（trainerId 10116100000，2026-12-14 取得，首次推出 2022-02-14）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

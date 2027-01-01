@@ -1,4 +1,4 @@
-/* 南廈（禮服）＆騎士蝸牛 — 來源：brybry 遊戲資料表（trainerId 10109400000，2026-12-14 取得，首次推出 2022-04-21）；格式見 FORMAT.md */
+/* 南廈（禮服）＆騎士蝸牛 — 來源：brybry 遊戲資料表（trainerId 10109400000，2026-12-14 取得，首次推出 2022-04-21）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, name: data.name, energy, orbs, x, y: 0 - x - z, z, ...data });
   const PAIR = {

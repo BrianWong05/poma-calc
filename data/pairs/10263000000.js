@@ -1,4 +1,4 @@
-/* 奧利薇＆灰塵山 — 來源：brybry 遊戲資料表（trainerId 10263000000，2026-12-14 取得，首次推出 2023-07-16）；格式見 FORMAT.md */
+/* 奧利薇＆灰塵山 — 來源：brybry 遊戲資料表（trainerId 10263000000，2026-12-14 取得，首次推出 2023-07-16）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

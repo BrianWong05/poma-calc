@@ -1,4 +1,4 @@
-/* 彩豆（制服）＆怪力 — 來源：brybry 2.75 遊戲資料表（trainerId 10250800000）；格式見 FORMAT.md */
+/* 彩豆（制服）＆怪力 — 來源：brybry 2.75 遊戲資料表（trainerId 10250800000）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {

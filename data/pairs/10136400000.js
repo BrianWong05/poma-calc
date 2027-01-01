@@ -1,4 +1,4 @@
-/* 布拉塔諾（2023冬季）＆坐騎山羊 — 來源：brybry 遊戲資料表（trainerId 10136400000，2026-12-14 取得，首次推出 2023-12-14）；格式見 FORMAT.md */
+/* 布拉塔諾（2023冬季）＆坐騎山羊 — 來源：brybry 遊戲資料表（trainerId 10136400000，2026-12-14 取得，首次推出 2023-12-14）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {

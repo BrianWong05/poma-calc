@@ -1,4 +1,4 @@
-/* 聶凱＆敗露球菇 — 來源：brybry 遊戲資料表（trainerId 10358000000，2026-12-14 取得，首次推出 2025-06-13）；格式見 FORMAT.md */
+/* 聶凱＆敗露球菇 — 來源：brybry 遊戲資料表（trainerId 10358000000，2026-12-14 取得，首次推出 2025-06-13）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, name: data.name, energy, orbs, ...data });
   const PAIR = {
