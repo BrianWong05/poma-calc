@@ -1667,23 +1667,27 @@
       default: return NEED_ZH[c.k];
     }
   }
+  // 被動的 power 成立時加多少：會變動的寫最多、每格或每階多少
+  function powerText(pw) {
+    const pct = v => `+${+(v * 100).toFixed(2)}%`;
+    return pw.byStage ? '最多 ' + pct(pw.byStage.at(-1)) : pw.perStage || pw.perTotalStage || pw.perSyncBuff ? '最多 ' + pct(pw.cap) : pw.byOwnHp ? '最多 ' + pct(pw.value)
+      : pw.perGauge ? '每格 ' + pct(pw.perGauge) : pw.syncPowerFlux ? '最多 +100%' : pw.perBoost ? '每階 ' + pct(pw.perBoost) : pct(pw.value);
+  }
   // 被動的 power 這次沒有加成：成立時加多少、缺甚麼。met 是 cond 有成立、但依能力階數等算出來是 0。
   // holder 是這個被動的持有者：能力總和、HP、下次威力增強看的是持有者，不是出招的 unit
   // 回傳的 cond 是剛好開始有加成的條件（能力和增強 1 階），計算頁拿來估補上之後的傷害；看隊友的能力、HP、增強的沒有
   function idlePower(name, pw, met, unit, holder) {
-    const pct = v => `+${+(v * 100).toFixed(2)}%`;
     const own = holder === unit ? '自己' : holder.name;
     const enemy = pw.target === 'enemy', change = `${enemy ? '對手' : pw.perTotalStage ? own : '自己'}的${STAT_ZH[pw.stat] || '能力'}${enemy ? '降低' : '提高'}`;
     const stage = (up, down) => (enemy ? { k: 'targetStatDown', stat: down } : { k: 'selfStatUp', stat: up });
-    const [bonus, need, least] = pw.byStage || pw.perStage ? ['最多 ' + pct(pw.byStage?.at(-1) ?? pw.cap), change, stage(pw.stat, pw.stat)]
-      : pw.perTotalStage ? ['最多 ' + pct(pw.cap), change, (enemy || holder === unit) && stage('acc', 'eva')]   // 哪一項都可以，用不影響傷害的
-      : pw.perSyncBuff ? ['最多 ' + pct(pw.cap), '氣魄提高', 'hasSyncBuff']
-      : pw.byOwnHp ? ['最多 ' + pct(pw.value), `${own}的 HP 34% 以上`, holder === unit && { k: 'hpAtLeast', n: 34 }]
-      : pw.perGauge ? [`每格 ${pct(pw.perGauge)}`, '有招式計量槽']
-      : pw.syncPowerFlux ? ['最多 +100%', '有招式計量槽']
-      : pw.perBoost ? [`每階 ${pct(pw.perBoost)}`, `${own}的下次${CAT_ZH[pw.boost]}招式威力增強`, holder === unit && { phys: 'physBoost', spec: 'specialBoost', sync: 'syncBoost' }[pw.boost]]
-      : [pct(pw.value)];
-    return { name, bonus, need: met ? need : needText(pw.cond, unit), cond: (met ? least : pw.cond) || null };
+    const [need, least] = pw.byStage || pw.perStage ? [change, stage(pw.stat, pw.stat)]
+      : pw.perTotalStage ? [change, (enemy || holder === unit) && stage('acc', 'eva')]   // 哪一項都可以，用不影響傷害的
+      : pw.perSyncBuff ? ['氣魄提高', 'hasSyncBuff']
+      : pw.byOwnHp ? [`${own}的 HP 34% 以上`, holder === unit && { k: 'hpAtLeast', n: 34 }]
+      : pw.perGauge || pw.syncPowerFlux ? ['有招式計量槽']
+      : pw.perBoost ? [`${own}的下次${CAT_ZH[pw.boost]}招式威力增強`, holder === unit && { phys: 'physBoost', spec: 'specialBoost', sync: 'syncBoost' }[pw.boost]]
+      : [];
+    return { name, bonus: powerText(pw), need: met ? need : needText(pw.cond, unit), cond: (met ? least : pw.cond) || null };
   }
 
   // 6★EX 效果：本來的體系（需 6★EX）或 EX 體系（需解放）
@@ -3208,9 +3212,21 @@
     const uncounted = c.encoded === false ? /增加對手受到的|攻擊自身|延長.+傷害場地|會減輕.屬性的/ : WAITING_ONLY;
     return uncounted.test(c.desc) ? '對傷害的影響沒有計入' : c.encoded === false ? '不影響傷害' : '';
   };
+  // 官方說明只寫「提高」「延長」「較快」、沒有寫多少的格子：實際的數值。計量槽加速照 gaugeRate，3 對在場時每一級 +25%÷3
+  const cellValue = c => {
+    const e = c.effect || {};
+    const chance = e.statusChanceMultiplier || e.statDropChanceMultiplier || e.statUpChanceMultiplier || e.accMultiplier;
+    return [...new Set([
+      ...(/威力[^。]*[\d０-９][倍％]/.test(c.desc) ? [] : e.power || []).map(pw => '威力' + powerText(pw).replace(/^\+/, ' +')),
+      ...(e.extends || []).map(x => `持續時間 +${x.sec} 秒`),
+      ...(e.gaugeAccel || []).map(x => `招式計量槽速度 +${+(x.n * 25 / 3).toFixed(1)}%（3 對在場時）`),
+      ...(e.critStage || []).map(x => `擊中要害率 +${x.n} 階`),
+      ...(chance ? [`成功率 ×${chance}`] : []),
+    ])].join('、');
+  };
 
   return {
-    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, REGION_ZH, fieldName, needText, cellNote, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
+    PINCH_HP_PCT, EXPLOSION, METRONOME, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, REGION_ZH, fieldName, needText, cellNote, cellValue, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
     clamp, fmt, boundTo, clampStage, defenseStat, hitsAll, liveStatus, ownStatusDuration, teamTagCount,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
     buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, keepOpen, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
