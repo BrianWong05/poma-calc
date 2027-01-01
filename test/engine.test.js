@@ -12981,10 +12981,14 @@ t('石盤的實際數值（cellValue）：說明只寫「提高」「延長」�
   const st = squad(['10357900000', '10090000000', '10090000000'], { grid: [realPair('10357900000').grid.find(c => c.name === '青草場地時招式計量槽加速２').cell] });
   const rate = terrain => { st.field.terrain = terrain; return E.gaugeRate(st); }, off = rate(null);
   assert.strictEqual((rate({ type: 'grass', until: Infinity }) / off - 1).toFixed(3), '0.167');
+  // 說明已經寫了威力變成幾倍、最多提升多少的，不再寫一次
+  assert.deepStrictEqual(['首次使出拍組招式時，會讓拍組招式的威力變成３倍。', '自己的能力提高得越多，我方全體拍組的招式的威力就提高得越多。（威力最多可提升３０％）', '當天氣為下雨時，會提高拍組招式的威力。']
+    .map(desc => E.cellValue({ desc, effect: { power: [{ value: 2 }] } })), ['', '', '威力 +200%']);
   // 每一組：有這些欄位的格子都寫得出來
   const fs = require('fs'), dir = path.join(__dirname, '..', 'data', 'pairs');
   for (const f of fs.readdirSync(dir).filter(n => /^\d+\.js$/.test(n))) for (const c of require(path.join(dir, f)).grid) {
-    const has = Object.keys(c.effect || {}).some(k => /^(power|extends|gaugeAccel|critStage)$|ChanceMultiplier$|^accMultiplier$/.test(k)), text = E.cellValue(c);
+    const told = /威力(變成|最多可提升)[０-９]/.test(c.desc), text = E.cellValue(c);
+    const has = Object.keys(c.effect || {}).some(k => (k === 'power' && !told) || /^(extends|gaugeAccel|critStage)$|ChanceMultiplier$|^accMultiplier$/.test(k));
     assert.ok(has ? /\d/.test(text) && !/NaN|undefined/.test(text) : text === '', `${f} ${c.name}：${text}`);
   }
 });

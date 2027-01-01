@@ -3217,7 +3217,7 @@
     const e = c.effect || {};
     const chance = e.statusChanceMultiplier || e.statDropChanceMultiplier || e.statUpChanceMultiplier || e.accMultiplier;
     return [...new Set([
-      ...(e.power || []).map(pw => '威力' + powerText(pw).replace(/^\+/, ' +')),
+      ...(/威力[^。]*[\d０-９][倍％]/.test(c.desc) ? [] : e.power || []).map(pw => '威力' + powerText(pw).replace(/^\+/, ' +')),
       ...(e.extends || []).map(x => `持續時間 +${x.sec} 秒`),
       ...(e.gaugeAccel || []).map(x => `招式計量槽速度 +${+(x.n * 25 / 3).toFixed(1)}%（3 對在場時）`),
       ...(e.critStage || []).map(x => `擊中要害率 +${x.n} 階`),
