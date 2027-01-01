@@ -1797,7 +1797,8 @@
     if (kind === 'sync' && hasExRole(unit, 'tech')) basePow = Math.floor(basePow * 1.5);
     const levelPow = basePow;
     // 「計量槽消耗增加威力提升Ｎ」「小智的熱忱」：和形態變化的威力倍率一樣算在招式本身的威力上，石盤的「威力+N」之後才加。
-    // 依據：官方資料是同一個欄位（moveOverrideParams），日文 wiki 的招式威力也已經含這個倍率。小數捨去沒有在遊戲裡確認。
+    // 依據：官方資料是同一個欄位（moveOverrideParams），日文 wiki 和遊戲的招式詳細畫面顯示的威力也已經含這個倍率。
+    // 每一步都捨去小數：在遊戲的詳細畫面確認過（2027-01-02，小智 184、莉莉艾（2024冬季） 193）。石盤「威力+N」的先後還沒有在遊戲裡確認。
     let ownPower = '';
     if (kind === 'move') for (const p of unit.passives) {
       if (!p.powerMultiplier || !boundTo(p.powerMultiplier, move)) continue;
