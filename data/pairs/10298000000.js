@@ -258,7 +258,7 @@
             "who": "self"
           }
         ],
-        "notes": "「當自己的能力處於提高狀態時，還會再讓該能力提高的幅度變成２倍」依 scale 解讀為各能力額外提高與目前相同的階數（攻擊、防禦、特攻、特防、速度、命中率、閃避率各自判斷，上限 6 階；沿用 10245000000 的「配合人家的節奏吧！」寫法）。擊中要害率也會加倍（上限 3 階），是在遊戲裡看過的（2026-12-24）。附帶回復狀態不影響輸出，未編碼。"
+        "notes": "「當自己的能力處於提高狀態時，還會再讓該能力提高的幅度變成２倍」依 scale 解讀為各能力額外提高與目前相同的階段數（攻擊、防禦、特攻、特防、速度、命中率、閃避率各自判斷，上限 6 階；沿用 10245000000 的「配合人家的節奏吧！」寫法）。擊中要害率也會加倍（上限 3 階），是在遊戲裡看過的（2026-12-24）。附帶回復狀態不影響輸出，未編碼。"
       }
     ],
     "sync": {
@@ -347,33 +347,13 @@
                   "acc",
                   "eva"
                 ],
-                "n": 2
-              }
-            ]
-          },
-          {
-            "on": "afterAttackHit",
-            "moveId": 888,
-            "do": [
-              {
-                "op": "stat",
-                "who": "self",
-                "randomStat": [
-                  "atk",
-                  "def",
-                  "spa",
-                  "spd",
-                  "spe",
-                  "acc",
-                  "eva"
-                ],
                 "n": 2,
-                "times": 1
+                "perHit": true
               }
             ]
           }
         ],
-        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（雙光束）每次命中都會發動，另外加一個觸發補上多出來的次數。"
+        "notes": "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（雙光束）每次命中都會發動（perHit）。"
       }
     ],
     "saPassive": {
@@ -470,11 +450,8 @@
         name: "命中時特防下降９", moveLevel: 5, kind: "passive",
         effect: {
           id: 18114809,
-          triggers: [
-            { on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] },
-            { on: "afterAttackHit", moveId: 888, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }
-          ],
-          notes: "說明沒有寫機率，編成 100%。連續攻擊的雙光束每次命中都降低，另加一筆 moveId 888 的觸發。"
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1, perHit: true }] }],
+          notes: "說明沒有寫機率，編成 100%。連續攻擊的雙光束每次命中都降低。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，會降低對手的特防１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的特防１階段。"
@@ -539,22 +516,8 @@
         name: "命中時能力下降９", moveLevel: 3, kind: "passive",
         effect: {
           id: 18102209,
-          triggers: [
-            {
-              on: "afterAttackHit",
-              do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1 }]
-            },
-            {
-              on: "afterAttackHit", moveId: 888,
-              do: [
-                {
-                  op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1,
-                  times: 1
-                }
-              ]
-            }
-          ],
-          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（雙光束）每次命中都會發動，另外加一個觸發補上多出來的次數。"
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", randomStat: ["atk", "def", "spa", "spd", "spe", "acc", "eva"], n: -1, perHit: true }] }],
+          notes: "「攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力」是隨機抽選，依「隨機抽選的效果」設定（預設當作沒發生）。連續攻擊的招式（雙光束）每次命中都會發動（perHit）。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的攻擊、防禦、特攻、特防、速度、命中率、閃避率中的一種能力１階段。"
@@ -581,11 +544,8 @@
         name: "雙光束：命中時賦予畏縮１", moveLevel: 3, kind: "passive", moveId: 888,
         effect: {
           id: 17070301,
-          triggers: [
-            { on: "afterAttackHit", moveId: 888, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.2 }] },
-            { on: "afterAttackHit", moveId: 888, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.2 }] }
-          ],
-          notes: "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。連續攻擊２次的雙光束每次命中都判定，所以編兩筆觸發。"
+          triggers: [{ on: "afterAttackHit", moveId: 888, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.2, perHit: true }] }],
+          notes: "20% 機率，依「有機率的追加效果」設定（預設當作沒發生）。連續攻擊２次的雙光束每次命中各擲一次（perHit）。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，有２０％的機率會讓對手陷入畏縮狀態。若使出有連續效果的招式，則在每次攻擊命中時，有２０％的機率會讓對手陷入畏縮狀態。"
@@ -667,12 +627,9 @@
         name: "命中時擊中要害率提升９", moveLevel: 3, kind: "passive",
         effect: {
           id: 18100809,
-          triggers: [
-            { on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] },
-            { on: "afterAttackHit", moveId: 888, do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] }
-          ],
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "crit", n: 1, perHit: true }] }],
           critPerHit: 1,
-          notes: "連續攻擊的雙光束每次命中都提高 1 階，另加一筆 moveId 888 的觸發（擊中要害率最多 3 階）。雙光束的第 2 次攻擊照第 1 次提高後的擊中要害率判定（critPerHit）：說明寫「每次攻擊命中時」，所以當作下一次攻擊就生效；PasioNavi 兩次都用使出前的擊中要害率，還沒有在遊戲裡確認。"
+          notes: "連續攻擊的雙光束每次命中都提高 1 階（擊中要害率最多 3 階）。雙光束的第 2 次攻擊照第 1 次提高後的擊中要害率判定（critPerHit）：說明寫「每次攻擊命中時」，所以當作下一次攻擊就生效；PasioNavi 兩次都用使出前的擊中要害率，還沒有在遊戲裡確認。"
         },
         encoded: true,
         desc: "使出招式攻擊命中時，會提高自己的擊中要害率１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的擊中要害率１階段。"
@@ -756,7 +713,7 @@
       "樹果：Move 標籤 33554432＝樹果，這組只有木子果（18501）。被動「吉尼亞老師的課程」用 spendUse（只在木子果還有次數時發動特攻特防 +2，依官方效果資料 99016601）；「拍組招式後樹果次數回復３」用 afterSync 的 restoreUse。",
       "原型輔助力量（拍組同步招式）：必中的屬性、必定擊中要害（alwaysCrit）、消耗自己提高的所有能力（clearPositiveStat）已編碼；開放／封印條件（提高的能力總計 10／9 階段）以 statUpTotal 表示；「能力提高得越多威力越大」以 powerByTotalStages 表示。拍組招式「我行我素的生物老師之雙光束」的威力隨能力提高以 syncByTotalStages 表示。",
       "「我將注入能量～」的「提高的幅度變成２倍」依 scale 解讀為各能力額外提高與目前相同的階數（上限 6 階，估算），擊中要害率也算（上限 3 階）；附帶回復不影響輸出。",
-      "雙光束連續攻擊２次（hits 2）；「命中時」類被動（命中時特防下降９、命中時擊中要害率提升９、命中時賦予畏縮１）依規則另加一筆 moveId 888 的觸發重複一次；命中時賦予畏縮１ 20% 依「有機率的追加效果」設定（預設當作沒發生）。",
+      "雙光束連續攻擊２次（hits 2）；「命中時」類被動（命中時特防下降９、命中時擊中要害率提升９、命中時賦予畏縮１）每次命中都發動；命中時賦予畏縮１ 20% 依「有機率的追加效果」設定（預設當作沒發生）。",
       "效果絕佳時威力提升依官方效果資料（３＝+30%、９＝+90%）；依能力升幅拍組招式↑依官方效果資料 16012401，每階 +6.7%，最多 +120%；招式後招式計量槽增加３ 40%、招式後招式次數回復 30% 依「有機率的追加效果」設定。",
       "超覺醒被動「曾任研究者之人的技巧」（TrainerSpecialAwaking 32018301，超覺醒 5 解鎖）：首次上場時計數 −1 與７種能力 +1、首次拍組招式後計數 −1 已編碼。",
       "未編碼：幽靈／草屬性防守、擊中要害無效、首次拍組招式後下次傷害防禦（只影響受到的傷害）；首次危機時閃避率提升１用 firstPinch 編碼；命中時能力提升２階段９／命中時能力下降９ 為隨機選能力，依「隨機抽選的效果」設定（預設當作沒發生）；解除異常／妨害狀態與畏縮無效用 cureFirst／immune 表示。",

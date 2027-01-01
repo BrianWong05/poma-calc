@@ -364,6 +364,7 @@
         },
         {
           "on": "afterMove",
+          "requireHit": true,
           "moveId": 604,
           "do": [
             {

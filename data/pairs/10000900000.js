@@ -120,7 +120,8 @@
         "acc": 0,
         "gauge": 2,
         "uses": 1,
-        "target": "self"
+        "target": "self",
+        "notes": "「讓自己變成下次傷害防禦狀態」只影響我方受傷，未模擬。"
       },
       {
         "id": 6025,
@@ -226,7 +227,8 @@
                 "op": "upNext",
                 "who": "self",
                 "cat": "spec",
-                "n": 1
+                "n": 1,
+                "perHit": true
               }
             ]
           }
@@ -304,7 +306,7 @@
       }),
       tile(1000090016, 2, -6, 10, 120, {
         moveLevel: 3, kind: "passive", name: "命中時招式計量槽增加９",
-        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1, perHit: true }] }] }, encoded: true,
         desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
       }),
       tile(1000090017, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "hp", value: 10, name: "HP+10" }),
@@ -410,7 +412,7 @@
           notes: "PassiveSkillChild：19063101 首次攻擊成功時領域變成冰柱領域、19025303 冰柱領域時間延長３（30 秒）。"
         },
         encoded: true,
-        desc: "首次使出招式攻擊成功時，會將領域變成冰柱領域。（冰柱領域會提高冰屬性的攻擊的威力。）領域變成冰柱領域的瞬間在場上時,會延長冰柱領域的持續時間。"
+        desc: "首次使出招式攻擊成功時，會將領域變成冰柱領域。（冰柱領域會提高冰屬性的攻擊的威力。）領域變成冰柱領域的瞬間在場上時，會延長冰柱領域的持續時間。"
       }),
       tile(1000090049, 0, 2, 0, 5, {
         moveLevel: 4, kind: "passive", name: "首次拍組招式後計數加速３",

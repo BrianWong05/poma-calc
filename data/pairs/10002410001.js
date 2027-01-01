@@ -286,7 +286,7 @@
         name: "攻擊時賦予混亂９", moveLevel: 3, kind: "passive",
         effect: {
           id: 17047409, name: "攻擊時賦予混亂９", desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。",
-          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "target", kind: "confusion" }] }]
+          triggers: [{ on: "afterAttackHit", do: [{ op: "status", who: "hitTargets", kind: "confusion" }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
       }),

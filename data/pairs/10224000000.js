@@ -1,4 +1,4 @@
-/* 阿泉＆巨牙鯊 — 來源：brybry 遊戲資料表（trainerId 10224000000，首次推出 2026-10-21）；格式見 ADDING-A-PAIR.md */
+/* 阿泉＆巨牙鯊 — 來源：brybry 遊戲資料表（trainerId 10224000000，首次推出 2026-10-21）；格式見 test/pairs-format.test.js */
 (function (root) {
   const tile = (cell, x, z, energy, orbs, data) => ({ cell, x, y: 0 - x - z, z, energy, orbs, ...data });
   const PAIR = {
@@ -451,9 +451,8 @@
             ]
           },
           {
-            "on": "teamSync",
+            "on": "afterSync",
             "first": true,
-            "moveId": 130600,
             "do": [
               {
                 "op": "syncCd",
@@ -462,7 +461,7 @@
             ]
           }
         ],
-        "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速1。第二段用 teamSync（拍組倒數重設之後才觸發）並限定自己的拍組招式 130600，這樣 −1 才不會被倒數重設蓋掉。"
+        "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速1。"
       }
     ],
     "notes": [

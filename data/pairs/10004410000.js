@@ -148,7 +148,7 @@
         "gauge": 2,
         "uses": 2,
         "target": "opp1",
-        "onHit": [{ "op": "invertRaises", "who": "target" }]
+        "onHit": [{ "op": "invertRaises", "who": "hitTargets" }]
       },
       {
         "id": 10049,

@@ -263,19 +263,8 @@
                 "op": "stat",
                 "who": "hitTargets",
                 "stat": "def",
-                "n": -1
-              }
-            ]
-          },
-          {
-            "on": "afterAttackHit",
-            "moveId": 818,
-            "do": [
-              {
-                "op": "stat",
-                "who": "hitTargets",
-                "stat": "def",
-                "n": -2
+                "n": -1,
+                "perHit": true
               }
             ]
           }
@@ -293,23 +282,8 @@
               {
                 "op": "gauge",
                 "n": 1,
-                "chance": 0.5
-              }
-            ]
-          },
-          {
-            "on": "afterAttackHit",
-            "moveId": 818,
-            "do": [
-              {
-                "op": "gauge",
-                "n": 1,
-                "chance": 0.5
-              },
-              {
-                "op": "gauge",
-                "n": 1,
-                "chance": 0.5
+                "chance": 0.5,
+                "perHit": true
               }
             ]
           }
@@ -380,7 +354,7 @@
           ]
         }
       ],
-      "notes": "PassiveSkillChild：15011701 拍組極巨化招式後計數加速１、17074703 拍組極巨化招式後賦予物理增強３、17077601 拍組極巨化招式成功時降低對手同屬性的抵抗１階段。前兩項是任何極巨化招式後；抵抗降低照使出的那一招，各一個 trigger 加 moveId：超極巨流水連擊（7041）水、極巨鋼鐵（7019）鋼、極巨拳鬥（7005）格鬥。"
+      "notes": "PassiveSkillChild：15011701 拍組極巨化招式後計數加速１、17074703 拍組極巨化招式後賦予物理增強３、17077601 拍組極巨化招式成功時降低對手同屬性的抵抗１階段。前兩項是任何極巨化招式後；抵抗降低照使出的那一招（資料表 17077601 每種屬性各有一段），各一個 trigger 加 moveId：超極巨流水連擊（7041）水、極巨鋼鐵（7019）鋼、極巨拳鬥（7005）格鬥。"
     },
     "grid": [
       tile(1024380000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
@@ -450,10 +424,8 @@
         name: "命中時擊中要害率提升９", moveLevel: 3, kind: "passive",
         effect: {
           id: 18100809,
-          triggers: [
-            { on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "crit", n: 1 }] },
-            { on: "afterAttackHit", moveId: 818, do: [{ op: "stat", who: "self", stat: "crit", n: 2 }] }
-          ],
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "self", stat: "crit", n: 1, perHit: true }] }],
+          critPerHit: 1,
           notes: "連續攻擊的水流連打每次命中都提高 1 階（共 3 階，擊中要害率最多 3 階）。"
         },
         encoded: true,
@@ -519,10 +491,7 @@
         name: "命中時速度下降９", moveLevel: 3, kind: "passive",
         effect: {
           id: 18100909,
-          triggers: [
-            { on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1 }] },
-            { on: "afterAttackHit", moveId: 818, do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -2 }] }
-          ],
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "spe", n: -1, perHit: true }] }],
           notes: "連續攻擊的水流連打每次命中都降低 1 階（共 3 階）。"
         },
         encoded: true,
@@ -593,39 +562,15 @@
                 "who": "self",
                 "cat": "phys",
                 "n": 1,
-                "chance": 0.5
+                "chance": 0.5,
+                "perHit": true
               },
               {
                 "op": "upNext",
                 "who": "self",
                 "cat": "sync",
-                "n": 1
-              }
-            ]
-          },
-          {
-            "on": "afterAttackHit",
-            "moveId": 818,
-            "do": [
-              {
-                "op": "upNext",
-                "who": "self",
-                "cat": "phys",
                 "n": 1,
-                "chance": 0.5
-              },
-              {
-                "op": "upNext",
-                "who": "self",
-                "cat": "phys",
-                "n": 1,
-                "chance": 0.5
-              },
-              {
-                "op": "upNext",
-                "who": "self",
-                "cat": "sync",
-                "n": 2
+                "perHit": true
               }
             ]
           }
@@ -686,7 +631,7 @@
       "role／exRole／rarity 以 PoMaTools 為準（體系 tech、EX 體系 support、★5）；PoMaTools 標示有 EX 立繪，立繪不影響計算。石盤 54 格，座標、能量、寶數與 PoMaTools 的 grid 一致。",
       "寶可夢形態：MonsterBase formId 70027（連擊流），所以名稱寫成「武道熊師（連擊流）」。",
       "極巨化：MonsterVariation form 4（極巨化形態，能力倍率全部 100，不需 megaScale）。max 是「超極巨流水連擊」（第 1 招水流連打對應，水屬性、必定擊中要害），鐵頭對應的「極巨鋼鐵」（提高我方全體拍組的防禦２階段）和近身戰對應的「極巨拳鬥」（提高我方全體拍組的攻擊２階段）在 otherMax；引擎把極巨化當成每場一次的單一行動，不模擬極巨化期間每個招式欄位換成極巨招式。",
-      "水流連打連續攻擊３次：被動、石盤、專屬幸運技能裡「使出招式攻擊命中時…，若使出有連續效果的招式，則在每次攻擊命中時」的效果，另外加一組限定水流連打的觸發補上多出來的 2 次命中（防禦下降共 −3 階、速度下降共 −3 階、擊中要害率共 +3 階）。「命中時招式計量槽增加４」是 50% 機率，水流連打每次命中各擲一次。",
+      "水流連打連續攻擊３次：被動、石盤、專屬幸運技能裡「使出招式攻擊命中時…，若使出有連續效果的招式，則在每次攻擊命中時」的效果，每次命中都發動（perHit：防禦下降共 −3 階、速度下降共 −3 階、擊中要害率共 +3 階）。「命中時招式計量槽增加４」是 50% 機率，水流連打每次命中各擲一次。",
       "近身戰「降低自己的防禦和特防１階段」依同系列既有寫法編在 onHit（命中後才降低）。",
       "「依對手速度降幅威力提升」「依對手防禦降幅威力↑」依官方效果資料 13013201、13013801，招式每階 +5%、最多 +30%。「依對手防禦降幅拍組招式↑」依官方效果資料 16012201 逐階計算。",
       "效果絕佳時威力提升２、拍組招式效果絕佳時威力↑２、拍組極巨化招式效果絕佳時威力提升３依官方效果資料；鐵頭的「妨害機率提升１」依官方效果資料（×２）。",

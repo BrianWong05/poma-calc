@@ -105,7 +105,7 @@
         "onHit": [
           {
             "op": "resetRaises",
-            "who": "target"
+            "who": "hitTargets"
           }
         ],
         "notes": "Move 標籤 SureHit：攻擊必定會命中（引擎本來就當作命中）。「讓對手提高的能力回到初始狀態」：resetRaises，放在 onHit（說明沒有「後攻擊」，當作打中之後）。"

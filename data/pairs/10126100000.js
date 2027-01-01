@@ -156,7 +156,8 @@
             "n": -1
           }
         ],
-        "megaGaugeReduction": 1
+        "megaGaugeReduction": 1,
+        "notes": "超級火焰雞的被動「寶可夢招式計量槽消耗量減少１」（13015901）以 megaGaugeReduction 編在這裡（超級進化後才少 1 條）。"
       },
       {
         "id": 11261,

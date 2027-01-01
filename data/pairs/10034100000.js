@@ -312,6 +312,7 @@
       "triggers": [
         {
           "on": "afterMove",
+          "requireHit": true,
           "moveId": 240,
           "firstMoveUse": true,
           "do": [

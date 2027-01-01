@@ -141,7 +141,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "flinch",
             "chance": 0.2
           }

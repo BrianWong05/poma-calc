@@ -331,7 +331,7 @@
             ]
           }
         ],
-        "notes": "PassiveSkillChild：13090001 毒擊威力３倍（和其他威力加成相加，+200%）、12023101 使出毒擊時計量槽↑３（說明沒寫「成功」，官方資料 PassiveSkillPiece 的 u6＝0，所以要命中才算）。"
+        "notes": "PassiveSkillChild：13090001 毒擊威力３倍（和其他威力加成相加，+200%）、12023101 使出毒擊時計量槽↑３（說明沒寫「成功」，官方資料 PassiveSkillPiece 的 triggerOnFailure＝0，所以要命中才算）。"
       }
     ],
     "saPassive": {
@@ -550,7 +550,7 @@
         effect: {
           id: 17062409,
           triggers: [{ on: "afterAttackHit", if: { k: "targetStatusKind", kind: "poison" }, do: [{ op: "seNext", who: "self" }] }],
-          notes: "「對手陷入中毒或劇毒狀態」看選定的那一隻（官方效果資料 17062409 用代碼 145，依 FORMAT.md 編成 if）。"
+          notes: "「對手陷入中毒或劇毒狀態」看選定的那一隻（官方效果資料 17062409 用代碼 145，編成 if）。"
         },
         encoded: true,
         desc: "當對手陷入中毒或劇毒狀態且使出招式攻擊成功時，會讓自己變成下次效果絕佳威力提升狀態。"

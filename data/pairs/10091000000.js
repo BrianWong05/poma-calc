@@ -562,7 +562,7 @@
       "Trainer 表 role 0；這是舊拍組，Trainer 表沒有 EX 體系欄位，exRole 取 PoMaTools 的 3（hasEX true）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeP、exRole tech。",
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2020-01-01 取自 PoMaTools 的 _startDate（UTC，2020-01-01T06:00:00Z）。",
       "超級進化：拍組招式「探究神話真相之地震」讓烈咬陸鯊超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：攻擊、防禦 ×1.2，其餘 ×1）；超級進化後「上場時」類的石盤（上場時攻擊提升１、上場時擊中要害率提升１、上場時下次必中要害）會再觸發一次，「首次上場時」類不會。",
-      "超級進化後的招式：第 1 招跺腳→地震、第 3 招地震→劈開（MonsterVariation form 1 的 move1Id 89、move3Id 163）。引擎沒有逐格換招，地震編成常駐、跺腳和劈開用 requires（notMega／mega）區分；超級進化後地震同時佔第 1、3 招的重複位置不影響結果。",
+      "超級進化後的招式：第 1 招跺腳→地震、第 3 招地震→劈開（MonsterVariation form 1 的 move1Id 89、move3Id 163）。地震編成常駐、跺腳和劈開用 requires（notMega／mega）區分；超級進化後地震同時佔第 1、3 招的重複位置不影響結果。",
       "超級進化後多了被動「地面屬性替換」（13050801）：劈開（一般屬性）已直接編成地面屬性；超級進化前沒有一般屬性的招式，所以這樣編碼等價。",
       "跺腳「當自己上次使出的招式失敗時，威力會變成２倍」以 powerIf lastMoveFailed 表示（見招式 notes）。",
       "「愉快的對戰！」沙暴時速度和擊中要害率各提高 2 階，取代 1 階（不是再追加 1 階）。",

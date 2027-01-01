@@ -97,19 +97,10 @@
         "uses": 0,
         "target": "opp1",
         "thawsUser": true,
-        "onUse": [
-          {
-            "op": "cure",
-            "who": "self",
-            "kinds": [
-              "freeze"
-            ]
-          }
-        ],
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "burn",
             "chance": 0.1
           }
@@ -177,12 +168,12 @@
         "onHit": [
           {
             "op": "break",
-            "who": "target",
+            "who": "hitTargets",
             "cat": "phys"
           },
           {
             "op": "break",
-            "who": "target",
+            "who": "hitTargets",
             "cat": "spec"
           }
         ]
@@ -238,37 +229,37 @@
       "onHit": [
         {
           "op": "stat",
-          "who": "target",
+          "who": "hitTargets",
           "stat": "atk",
           "n": -1
         },
         {
           "op": "stat",
-          "who": "target",
+          "who": "hitTargets",
           "stat": "def",
           "n": -1
         },
         {
           "op": "stat",
-          "who": "target",
+          "who": "hitTargets",
           "stat": "spa",
           "n": -1
         },
         {
           "op": "stat",
-          "who": "target",
+          "who": "hitTargets",
           "stat": "spd",
           "n": -1
         },
         {
           "op": "stat",
-          "who": "target",
+          "who": "hitTargets",
           "stat": "spe",
           "n": -1
         },
         {
           "op": "status",
-          "who": "target",
+          "who": "hitTargets",
           "kind": "flinch",
           "chance": 0.5
         }
@@ -292,7 +283,7 @@
       {
         "id": 28040101,
         "name": "伽勒爾的耀眼王牌",
-        "desc": "提高我方全體拍組的招式和拍組招式威力２０％。減輕我方全體拍組受到招式和拍組招式攻擊時的傷害２５％。當我方隊伍中擁有伽勒爾的拍組越多，此效果還會提升得越多。（每增加１對拍組，威力提升＋１５％，傷害減輕＋３％。）（威力最多可提升５０％，傷害最多可減輕３１％。）首次上場時，會讓我方全體拍組變成挺住狀態。",
+        "desc": "提高我方全體拍組的招式和拍組招式威力２０％。減輕我方全體拍組受到招式和拍組招式攻擊時的傷害２５％。當我方隊伍中擁有伽勒爾標籤的拍組越多，此效果還會提升得越多。（每增加１對拍組，威力提升＋１５％，傷害減輕＋３％。）（威力最多可提升５０％，傷害最多可減輕３１％。）首次上場時，會讓我方全體拍組變成挺住狀態。",
         "power": [
           {
             "scope": "moveAndSync",
@@ -410,7 +401,7 @@
       tile(1024341005, 0, -1, 0, 5, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),
       tile(1024341006, 0, -2, 0, 5, {
         moveLevel: 5, kind: "passive", name: "首次拍組招式後同步招式回復１",
-        effect: { triggers: [{ on: "afterSync", first: true, do: [{ op: "restoreUse", moveId: 6144, n: 1 }] }] },
+        effect: { restoreFirstBuddy: true },
         encoded: true, desc: "首次使出拍組招式時，會幫自己的同步招式的使用次數回復１次。"
       }),
       tile(1024341007, 0, 2, 0, 5, {
@@ -467,7 +458,7 @@
           triggers: [
             {
               on: "afterAttackHit", moveId: 780, if: { k: "targetStatusKind", kind: "burn" },
-              do: [{ op: "stat", who: "target", stat: "atk", n: -2 }, { op: "stat", who: "target", stat: "def", n: -2 }]
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -2 }, { op: "stat", who: "hitTargets", stat: "def", n: -2 }]
             }
           ]
         },

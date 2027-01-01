@@ -177,7 +177,7 @@
           },
           {
             "op": "rebuff",
-            "who": "target",
+            "who": "hitTargets",
             "type": "fighting",
             "n": -2
           }

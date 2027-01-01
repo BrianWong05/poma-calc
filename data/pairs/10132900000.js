@@ -117,13 +117,14 @@
         "gauge": 4,
         "uses": 0,
         "target": "oppAll",
+        "notes": "屬性和對象照被動「浪跡天涯的冠軍」改寫，必中照被動「一路以來吃過的苦頭」。",
         "noSpread": true
       },
       {
         "id": 19000,
         "name": "傷藥",
         "desc": "回復我方的ＨＰ，約為最大ＨＰ的４０％。",
-        "group": "trainer",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,
@@ -165,7 +166,7 @@
         "noSpread": true,
         "variableGauge": 6,
         "powerByGaugeSpent": 0.25,
-        "notes": "「威力會根據使用的量而提高」遊戲資料沒有倍率。PoMaTools 和友情十萬伏特用同一個公式（2026-12-19 核對）：威力 %＝格數×25＋100，乘在招式威力上。基礎威力 200，招式等級 1 用 1～6 格是 250～500，招式等級 5 是 300～600。PasioNavi 的基礎威力也是 200，但倍率表 gaugeUsedPower 是 null，所以倍率只有 PoMaTools 一個來源。以 powerByGaugeSpent 0.25 表示。"
+        "notes": "屬性和對象照被動「浪跡天涯的冠軍」改寫，必中照被動「一路以來吃過的苦頭」。「威力會根據使用的量而提高」遊戲資料沒有倍率。PoMaTools 和友情十萬伏特用同一個公式（2026-12-19 核對）：威力 %＝格數×25＋100，乘在招式威力上。基礎威力 200，招式等級 1 用 1～6 格是 250～500，招式等級 5 是 300～600。PasioNavi 的基礎威力也是 200，但倍率表 gaugeUsedPower 是 null，所以倍率只有 PoMaTools 一個來源。以 powerByGaugeSpent 0.25 表示。"
       },
       {
         "id": 11321,
@@ -210,6 +211,7 @@
       "gauge": 0,
       "uses": 0,
       "target": "oppAll",
+      "notes": "對象照被動「浪跡天涯的冠軍」改寫。",
       "onUse": [
         {
           "op": "upNext",
@@ -268,6 +270,7 @@
         "id": 99026301,
         "name": "一路以來吃過的苦頭",
         "desc": "招式必定會命中。當我方使玉蟲領域生效時，會提高自己的下次特殊招式威力增強１階段。",
+        "sureHit": true,
         "triggers": [
           {
             "on": "teamSetZone",

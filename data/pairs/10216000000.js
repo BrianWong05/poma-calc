@@ -213,7 +213,8 @@
             "do": [
               {
                 "op": "gauge",
-                "n": 1
+                "n": 1,
+                "perHit": true
               }
             ]
           }
@@ -394,7 +395,7 @@
         name: "打倒對手時下次效果絕佳威力提升", moveLevel: 2, kind: "passive",
         effect: {
           id: 17045801, triggers: [{ on: "afterKO", do: [{ op: "seNext", who: "self" }] }],
-          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
+          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（elementType=67 param4=2；拍組招式是 param4=3，拍組極巨化招式是 param4=4）。"
         },
         encoded: true, desc: "使出招式打倒對手時，會讓自己變成下次效果絕佳威力提升狀態。"
       }),
@@ -419,7 +420,7 @@
         name: "打倒對手時場地招式計量槽加速９", moveLevel: 2, kind: "passive",
         effect: {
           id: 19025409, triggers: [{ on: "afterKO", do: [{ op: "gaugeAccelField" }] }],
-          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（u4=67 u8=2；拍組招式是 u8=3，拍組極巨化招式是 u8=4）。"
+          notes: "「使出招式打倒對手時」以 afterKO 觸發（這次行動打倒至少一個對手）；拍組招式、拍組極巨化招式打倒的不算：遊戲資料的條件是招式（elementType=67 param4=2；拍組招式是 param4=3，拍組極巨化招式是 param4=4）。"
         },
         encoded: true, desc: "使出招式打倒對手時，會讓我方場地變成招式計量槽加速狀態。"
       }),

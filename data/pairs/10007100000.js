@@ -284,6 +284,7 @@
       "triggers": [
         {
           "on": "afterMove",
+          "requireHit": true,
           "moveId": 241,
           "firstMoveUse": true,
           "do": [

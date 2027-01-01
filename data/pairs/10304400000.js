@@ -531,7 +531,7 @@
     "notes": [
       "分類：Trainer exclusivity 4（特別服裝，scoutMethod 1），category special。體系以 PoMaTools 為準：role 2（support），exRole 5（field）；Trainer 表沒有 EX 欄位。PoMaTools 標示有 EX 立繪（hasEX），EX 立繪只記在這裡。",
       "單一形態，沒有超級進化、極巨化、太晶化或超覺醒（MonsterVariation、TrainerSpecialAwaking 沒有這組拍組），saPassive 為 null、max 為 null。",
-      "傷藥（回復約 40% HP）是 Pokémon 招式、u3 = 2、不消耗計量槽，依 FORMAT.md 歸為道具類招式（group item，只會觸發 afterTrainer）；回復量用 healMaxHp 表示。",
+      "傷藥（回復約 40% HP）是 Pokémon 招式、u3 = 2、不消耗計量槽，所以歸為道具類招式（group item，只會觸發 afterTrainer）；回復量用 healMaxHp 表示。",
       "夏日晴空羽毛舞是變化招式，效果放在 onUse：降低對手全體攻擊和特攻２階段、領域變成藍天領域（zone flying，提高飛行屬性攻擊的威力）、我方全體閃避率＋２、我方全體下次物理和特殊招式威力增強各＋２。開放條件「自己使出１次招式時」以 lockedUntilOwnMove 表示，次數 2。",
       "「我方能力↑時賦予拍組招式增強」以 allyStatUp 觸發編碼，每個能力提高效果各算一次（見被動 notes）。",
       "空氣斬的畏縮 30%、石盤「妨害機率提升１」（畏縮機率 ×2，依官方效果資料）、「招式後招式計量槽增加３」（40%）、「招式後招式次數回復２」（30%）都屬於有機率的追加效果，依進階設定「有機率的追加效果」處理（預設當作沒發生）。",

@@ -386,7 +386,7 @@
       tile(1019400135, 3, 3, 8, 96, {
         moveLevel: 3, kind: "passive", name: "冰柱領域時間延長３",
         effect: { extends: [{ field: "zone", key: "ice", sec: 30 }], notes: "冰柱領域時間延長３以 30 秒表示（等級 ３ × 10 秒）。" },
-        encoded: true, desc: "領域變成冰柱領域的瞬間在場上時,會延長冰柱領域的持續時間。"
+        encoded: true, desc: "領域變成冰柱領域的瞬間在場上時，會延長冰柱領域的持續時間。"
       }),
       tile(1019400136, 2, 4, 8, 96, {
         moveLevel: 3, kind: "passive", name: "神奧鬥陣（物理）時間延長３",

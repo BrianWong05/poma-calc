@@ -446,7 +446,7 @@
       tile(1800100600, 0, -2, 0, 5, {
         moveLevel: 5, name: "命中時招式計量槽增加９", kind: "passive",
         effect: {
-          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }],
+          id: 12021909, triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1, perHit: true }] }],
           notes: "連續攻擊招式每次命中都增加；這組沒有連續攻擊招式，所以每次行動只算 1 條。"
         },
         encoded: true,

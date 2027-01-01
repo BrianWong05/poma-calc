@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "burn",
             "chance": 0.1
           }
@@ -141,7 +141,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "burn",
             "chance": 0.1
           }

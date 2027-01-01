@@ -125,7 +125,7 @@
             "n": -3
           }
         ],
-        "notes": "「威力超級猛烈的毒針」的三倍降階已直接套用；三倍威力記在該被動技能上。"
+        "notes": "被動「威力超級猛烈的毒針」的三倍降階已直接套用；三倍威力記在該被動技能上。"
       },
       {
         "id": 19021,
@@ -249,7 +249,7 @@
         }
       ],
       "noSpread": true,
-      "notes": "「威力超級猛烈的毒針」讓拍組招式攻擊全體且威力不降低，已直接套用。"
+      "notes": "對象照被動「威力超級猛烈的毒針」改寫，攻擊全體時威力不降低。"
     },
     "max": null,
     "passives": [
@@ -329,10 +329,7 @@
       tile(1001700316, 2, -4, 10, 120, {
         moveLevel: 3, kind: "passive", name: "命中時防禦下降９",
         effect: {
-          triggers: [
-            { on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] },
-            { on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }], moveId: 6237 }
-          ]
+          triggers: [{ on: "afterAttackHit", do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1, perHit: true }] }]
         },
         encoded: true,
         desc: "使出招式攻擊命中時，會降低對手的防禦１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會降低對手的防禦１階段。"

@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "stat",
-            "who": "target",
+            "who": "hitTargets",
             "stat": "spa",
             "n": -1,
             "chance": 0.3

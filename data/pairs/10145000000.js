@@ -168,7 +168,8 @@
         "acc": 0,
         "gauge": 2,
         "uses": 1,
-        "target": "self"
+        "target": "self",
+        "notes": "「讓自己變成下次傷害防禦狀態」只影響我方受傷，未模擬。"
       },
       {
         "id": 11450,

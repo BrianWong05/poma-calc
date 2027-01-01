@@ -402,7 +402,7 @@
       tile(1028500032, 1, 2, 10, 120, {
         moveLevel: 3, name: "冰柱領域時間延長３", kind: "passive",
         effect: { id: 19025303, extends: [{ field: "zone", key: "ice", sec: 30 }], notes: "延長 N × 10 秒（等級 3 → 30 秒）。" },
-        encoded: true, desc: "領域變成冰柱領域的瞬間在場上時,會延長冰柱領域的持續時間。"
+        encoded: true, desc: "領域變成冰柱領域的瞬間在場上時，會延長冰柱領域的持續時間。"
       }),
       tile(1028500033, 3, 1, 7, 84, { moveLevel: 2, name: "速度+20", kind: "stat", stat: "spe", value: 20 }),
       tile(1028500034, 2, 2, 10, 120, {

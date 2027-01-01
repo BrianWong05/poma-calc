@@ -117,6 +117,7 @@
         "gauge": 4,
         "uses": 0,
         "target": "opp1",
+        "notes": "必中照被動「無敵的丹帝」改寫。",
         "onHit": [
           {
             "op": "status",
@@ -137,7 +138,8 @@
         "acc": 0,
         "gauge": 2,
         "uses": 1,
-        "target": "self"
+        "target": "self",
+        "notes": "「讓自己變成下次傷害防禦狀態」只影響我方受傷，未模擬。"
       },
       {
         "id": 6091,
@@ -151,6 +153,7 @@
         "gauge": 4,
         "uses": 1,
         "target": "opp1",
+        "notes": "必中照被動「無敵的丹帝」改寫。",
         "onHit": [
           {
             "op": "status",
@@ -211,6 +214,7 @@
       "gauge": 0,
       "uses": 0,
       "target": "oppAll",
+      "notes": "對象照被動「不辜負狂熱之聲的王者」改寫。",
       "onUse": [
         {
           "op": "seNext",
@@ -232,6 +236,7 @@
       "gauge": 0,
       "uses": 0,
       "target": "oppAll",
+      "notes": "對象和必定擊中要害照被動「不辜負狂熱之聲的王者」改寫。",
       "noSpread": true,
       "alwaysCrit": true,
       "onHit": [

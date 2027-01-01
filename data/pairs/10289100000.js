@@ -308,7 +308,8 @@
             "do": [
               {
                 "op": "gauge",
-                "n": 1
+                "n": 1,
+                "perHit": true
               }
             ]
           }

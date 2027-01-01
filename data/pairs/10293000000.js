@@ -135,7 +135,7 @@
         "onHit": [
           {
             "op": "stealRaises",
-            "who": "target"
+            "who": "hitTargets"
           },
           {
             "op": "healMaxHp",

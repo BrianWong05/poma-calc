@@ -949,7 +949,7 @@
     ],
     "luckyExclusive": [],
     "notes": [
-      "學院拍組。Trainer 表 exclusivity 1、scoutMethod 5，依 ADDING-A-PAIR.md 的分類表是 academy（PoMaTools meta.exclusivity 也是 997）。體系 技巧型（tech）（Trainer.role，meta.role 相同）。Trainer 表沒有 EX 體系欄位（u27／u28 都是 0），EX體系 速戰型（sprint） 取自 PoMaTools meta.exRole = 4（與任務給的表值相同）。首次推出日期 2026-07-31 取自 PoMaTools 的 _startDate（1785477600000），資料版本 brybry 2026-12-14 取得。",
+      "學院拍組。Trainer 表 exclusivity 1、scoutMethod 5，所以是 academy（PoMaTools meta.exclusivity 也是 997）。體系 技巧型（tech）（Trainer.role，meta.role 相同）。Trainer 表沒有 EX 體系欄位（u27／u28 都是 0），EX體系 速戰型（sprint） 取自 PoMaTools meta.exRole = 4（與任務給的表值相同）。首次推出日期 2026-07-31 取自 PoMaTools 的 _startDate（1785477600000），資料版本 brybry 2026-12-14 取得。",
       "MonsterVariation、TrainerSpecialAwaking、PotentialItem／PotentialLot 都沒有這組拍組的資料：沒有超級進化、極巨化、太晶化、超覺醒被動，也沒有專屬幸運技能。Trainer 表沒有任何被動（passive1Id–passive5Id 都是 0），所以 passives 是空的，被動全部來自石盤。",
       "名稱：lsd 的 trainer_verbose_name 沒有這個 trainerId，所以 name 用 trainer_name（沒有服裝後綴），short 另加「（學院）」以和同一訓練家的其他拍組區分，寶可夢名稱來自 monster_name；PoMaTools 的 cnName 也沒有後綴。",
       "六項能力值是 Monster 表的數字，和其他學院拍組一樣（學院拍組共用同一組數值）。",

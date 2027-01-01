@@ -135,6 +135,7 @@
         "gauge": 0,
         "uses": 1,
         "target": "oppAll",
+        "notes": "屬性照被動「披著披風的龍之使者的教誨」改寫。",
         "noSpread": true,
         "requires": {
           "k": "mega"
@@ -162,6 +163,7 @@
         "gauge": 0,
         "uses": 1,
         "target": "oppAll",
+        "notes": "屬性照被動「披著披風的龍之使者的教誨」改寫。",
         "noSpread": true,
         "onHit": [
           {
@@ -363,7 +365,7 @@
       }),
       tile(1002140021, 2, -6, 10, 120, {
         moveLevel: 3, kind: "passive", name: "命中時招式計量槽增加９",
-        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1 }] }] }, encoded: true,
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "gauge", n: 1, perHit: true }] }] }, encoded: true,
         desc: "使出招式攻擊命中時，會幫自己增加１條招式計量槽。若使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
       }),
       tile(1002140022, -1, 2, 2, 24, { moveLevel: 1, kind: "stat", stat: "spe", value: 5, name: "速度+5" }),

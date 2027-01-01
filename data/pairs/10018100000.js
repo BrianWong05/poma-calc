@@ -457,7 +457,7 @@
       tile(1001810048, 0, -2, 0, 5, {
         moveLevel: 5, name: "北風呼嘯的淨化之雨", kind: "passive",
         effect: {
-          id: 99045901, triggers: [{ on: "afterMove", moveId: 240, do: [{ op: "syncCd", n: -1 }] }],
+          id: 99045901, triggers: [{ on: "afterMove", requireHit: true, moveId: 240, do: [{ op: "syncCd", n: -1 }] }],
           extends: [{ field: "weather", key: "rain", sec: 30 }],
           notes: "PassiveSkillChild：15016609 使出求雨時計數加速９（拍組倒數 −1）、19020903 下雨時間延長３（階級 ３ × 10 秒 = 30 秒）。"
         },

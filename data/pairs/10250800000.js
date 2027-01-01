@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "confusion"
           }
         ],
@@ -598,9 +598,8 @@
             ]
           },
           {
-            "on": "teamSync",
+            "on": "afterSync",
             "first": true,
-            "moveId": 130000,
             "do": [
               {
                 "op": "syncCd",
@@ -609,7 +608,7 @@
             ]
           }
         ],
-        "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速1。第二段用 teamSync（拍組倒數重設之後才觸發）並限定自己的拍組招式 130000，這樣 −1 才不會被倒數重設蓋掉。"
+        "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速1。"
       }
     ],
     "notes": [

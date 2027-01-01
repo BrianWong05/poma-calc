@@ -140,6 +140,7 @@
         "acc": 0,
         "gauge": 2,
         "uses": 2,
+        "target": "allyField",
         "onUse": [
           {
             "op": "upNext",

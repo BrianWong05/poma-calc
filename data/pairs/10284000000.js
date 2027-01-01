@@ -503,7 +503,7 @@
           id: 19062103,
           triggers: [{ on: "afterAttackHit", group: "buddy", do: [{ op: "terrain", type: "grass", ex: false }] }],
           extends: [{ field: "terrain", key: "grass", sec: 30 }],
-          notes: "「同步招式」依 FORMAT.md 對應同步招式（group: buddy，飛葉快刀・銳刃）；青草場地時間延長３以 30 秒表示（階級 ３ × 10 秒）。"
+          notes: "「同步招式」是 group: buddy 的那一招（飛葉快刀・銳刃）；青草場地時間延長３以 30 秒表示（階級 ３ × 10 秒）。"
         },
         encoded: true,
         desc: "使出同步招式攻擊成功時，會將場地變成青草場地。場地變成青草場地的瞬間在場上時，會延長青草場地的持續時間。"

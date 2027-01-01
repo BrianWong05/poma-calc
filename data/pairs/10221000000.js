@@ -97,7 +97,7 @@
         "onHit": [
           {
             "op": "stat",
-            "who": "target",
+            "who": "hitTargets",
             "stat": "spe",
             "n": -1
           }

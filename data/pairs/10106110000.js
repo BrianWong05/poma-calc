@@ -260,6 +260,7 @@
       "gauge": 0,
       "uses": 0,
       "target": "oppAll",
+      "notes": "對象照被動「極巨化・伸展台」改寫。",
       "noSpread": true,
       "onUse": [
         {
@@ -412,7 +413,7 @@
       }),
       tile(1800101493, 1, -4, 10, 120, {
         moveLevel: 5, kind: "passive", name: "下雨時命中時招式計量槽↑９",
-        effect: { triggers: [{ on: "afterAttackHit", if: "rain", do: [{ op: "gauge", n: 1 }] }], notes: "這組沒有連續攻擊的招式，每次攻擊命中加 1 條。" },
+        effect: { triggers: [{ on: "afterAttackHit", if: "rain", do: [{ op: "gauge", n: 1, perHit: true }] }], notes: "這組沒有連續攻擊的招式，每次攻擊命中加 1 條。" },
         encoded: true,
         desc: "當天氣為下雨且使出招式攻擊命中時，會幫自己增加１條招式計量槽。若天氣為下雨且使出有連續效果的招式，則在每次攻擊命中時，都會幫自己增加１條招式計量槽。"
       }),

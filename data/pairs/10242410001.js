@@ -261,7 +261,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "burn",
             "chance": 0.3
           }
@@ -394,7 +394,7 @@
         name: "碎岩：攻擊時防禦下降９", kind: "passive", moveId: 249,
         effect: {
           id: 18040709, name: "攻擊時防禦下降９", desc: "使出招式攻擊成功時，會降低對手的防禦１階段。",
-          triggers: [{ on: "afterAttackHit", moveId: 249, do: [{ op: "stat", who: "target", stat: "def", n: -1 }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 249, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
       }),
@@ -403,7 +403,7 @@
         name: "碎岩：攻擊時防禦下降９", kind: "passive", moveId: 249,
         effect: {
           id: 18040709, name: "攻擊時防禦下降９", desc: "使出招式攻擊成功時，會降低對手的防禦１階段。",
-          triggers: [{ on: "afterAttackHit", moveId: 249, do: [{ op: "stat", who: "target", stat: "def", n: -1 }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 249, do: [{ op: "stat", who: "hitTargets", stat: "def", n: -1 }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會降低對手的防禦１階段。"
       }),
@@ -411,7 +411,7 @@
         name: "碎岩：攻擊時賦予畏縮９", kind: "passive", moveId: 249,
         effect: {
           id: 17041309, name: "攻擊時賦予畏縮９", desc: "使出招式攻擊成功時，會讓對手陷入畏縮狀態。",
-          triggers: [{ on: "afterAttackHit", moveId: 249, do: [{ op: "status", who: "target", kind: "flinch" }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 249, do: [{ op: "status", who: "hitTargets", kind: "flinch" }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
       }),
@@ -434,7 +434,7 @@
         name: "近身戰：攻擊時賦予畏縮３", kind: "passive", moveId: 370,
         effect: {
           id: 17041303, name: "攻擊時賦予畏縮３", desc: "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。",
-          triggers: [{ on: "afterAttackHit", moveId: 370, do: [{ op: "status", who: "target", kind: "flinch", chance: 0.4 }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 370, do: [{ op: "status", who: "hitTargets", kind: "flinch", chance: 0.4 }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，有４０％的機率會讓對手陷入畏縮狀態。"
       }),
@@ -656,7 +656,7 @@
         name: "熱水：對手中招後特防下降9", kind: "passive", moveId: 503,
         effect: {
           id: 18099209, name: "對手中招後特防下降9", desc: "當以對手為對象的招式成功時，會降低對手的特防１階段。",
-          triggers: [{ on: "afterAttackHit", moveId: 503, do: [{ op: "stat", who: "target", stat: "spd", n: -1 }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 503, do: [{ op: "stat", who: "hitTargets", stat: "spd", n: -1 }] }]
         },
         encoded: true, desc: "當以對手為對象的招式成功時，會降低對手的特防１階段。"
       }),
@@ -742,7 +742,7 @@
         name: "水流連打：攻擊時賦予混亂9", kind: "passive", moveId: 818,
         effect: {
           id: 17047409, name: "攻擊時賦予混亂9", desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。",
-          triggers: [{ on: "afterAttackHit", moveId: 818, do: [{ op: "status", who: "target", kind: "confusion" }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 818, do: [{ op: "status", who: "hitTargets", kind: "confusion" }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
       }),
@@ -780,7 +780,7 @@
           id: 17099301, name: "首次攻擊時水屬性抵抗↓", desc: "首次使出招式攻擊成功時，會降低對手的水屬性抵抗１階段。",
           triggers: [
             {
-              on: "afterAttackHit", moveId: 818, do: [{ op: "rebuff", who: "target", type: "water", n: -1 }],
+              on: "afterAttackHit", moveId: 818, do: [{ op: "rebuff", who: "hitTargets", type: "water", n: -1 }],
               firstMoveUse: true
             }
           ]
@@ -792,7 +792,7 @@
         effect: {
           id: 13085302, name: "首次使出拍組招式時威力３倍", desc: "首次使出拍組招式時，會讓拍組招式的威力變成３倍。",
           power: [{ scope: "sync", value: 2, cond: "firstUse" }],
-          notes: "「威力變成３倍」照 PoMaTools／enhancer 對同系列 13085301（２倍＝加算區 +100%）的做法，當作加算區 +200%。注意：引擎 calcDamage 算加算區時 ctx 沒有 notFirst，firstUse 永遠成立，第二次以後的拍組招式也會被算進去，需要修引擎。"
+          notes: "「威力變成３倍」照 PoMaTools／enhancer 對同系列 13085301（２倍＝加算區 +100%）的做法，當作加算區 +200%。"
         },
         encoded: true, desc: "首次使出拍組招式時，會讓拍組招式的威力變成３倍。"
       }),
@@ -873,7 +873,7 @@
           triggers: [
             {
               on: "afterAttackHit", if: "anyCircle",
-              do: [{ op: "stat", who: "target", stat: "atk", n: -1 }, { op: "stat", who: "target", stat: "spa", n: -1 }]
+              do: [{ op: "stat", who: "hitTargets", stat: "atk", n: -1 }, { op: "stat", who: "hitTargets", stat: "spa", n: -1 }]
             }
           ]
         },

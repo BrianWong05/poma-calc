@@ -407,14 +407,14 @@
     ],
     "saPassive": null,
     "grid": [
-      tile(1001290000, 1, -1, 0, 5, { name: "HP10", kind: "stat", stat: "hp", value: 10 }),
-      tile(1001290001, 1, 0, 0, 5, { name: "攻擊5", kind: "stat", stat: "atk", value: 5 }),
-      tile(1001290002, 0, 1, 0, 5, { name: "防禦5", kind: "stat", stat: "def", value: 5 }),
-      tile(1001290003, -1, 1, 0, 5, { name: "特攻5", kind: "stat", stat: "spa", value: 5 }),
-      tile(1001290004, -1, 0, 0, 5, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
-      tile(1001290005, 0, -1, 0, 5, { name: "速度5", kind: "stat", stat: "spe", value: 5 }),
-      tile(1001290006, 0, -2, 0, 5, { name: "HP40", moveLevel: 2, kind: "stat", stat: "hp", value: 40 }),
-      tile(1001290007, 0, -3, 0, 5, { name: "全力奮戰的神招之增強拳：威力50", moveLevel: 3, kind: "power", moveId: 64900, value: 50 }),
+      tile(1001290000, 1, -1, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001290001, 1, 0, 0, 5, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001290002, 0, 1, 0, 5, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001290003, -1, 1, 0, 5, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001290004, -1, 0, 0, 5, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290005, 0, -1, 0, 5, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001290006, 0, -2, 0, 5, { name: "HP+40", moveLevel: 2, kind: "stat", stat: "hp", value: 40 }),
+      tile(1001290007, 0, -3, 0, 5, { name: "全力奮戰的神招之增強拳：威力+50", moveLevel: 3, kind: "power", moveId: 64900, value: 50 }),
       tile(1001290008, 0, -4, 0, 5, {
         name: "上場時擊中要害率提升Ｇ3", moveLevel: 4, kind: "passive",
         effect: { id: 18096103, triggers: [{ on: "battleStart", do: [{ op: "stat", who: "allies", stat: "crit", n: 3 }] }] },
@@ -429,9 +429,9 @@
         encoded: true,
         desc: "首次使出拍組招式時，會將領域變成拳頭領域。（拳頭領域會提高格鬥屬性的攻擊的威力。）當領域為拳頭領域時，對手的攻擊不會擊中我方全體拍組的要害。"
       }),
-      tile(1001290010, 1, -2, 2, 24, { name: "HP10", kind: "stat", stat: "hp", value: 10 }),
-      tile(1001290011, 2, -2, 2, 24, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
-      tile(1001290012, 3, -2, 2, 24, { name: "特攻5", kind: "stat", stat: "spa", value: 5 }),
+      tile(1001290010, 1, -2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001290011, 2, -2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290012, 3, -2, 2, 24, { name: "特攻+5", kind: "stat", stat: "spa", value: 5 }),
       tile(1001290013, 2, -3, 5, 60, { name: "沙暴無效", kind: "passive", effect: null, encoded: false, desc: "不會受到沙暴所造成的傷害。" }),
       tile(1001290014, 3, -3, 5, 60, {
         name: "中毒無效", kind: "passive",
@@ -478,12 +478,12 @@
         encoded: true,
         desc: "我方場地變成卡洛斯鬥陣（特殊）的瞬間在場上時，會延長卡洛斯鬥陣（特殊）的持續時間。"
       }),
-      tile(1001290020, -2, 2, 2, 24, { name: "HP10", kind: "stat", stat: "hp", value: 10 }),
-      tile(1001290021, -1, 2, 2, 24, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
-      tile(1001290022, -2, 3, 3, 36, { name: "碎岩・天破：威力2", kind: "power", moveId: 6186, value: 2 }),
-      tile(1001290023, -1, 3, 3, 36, { name: "碎岩・天破：威力2", kind: "power", moveId: 6186, value: 2 }),
-      tile(1001290024, -1, 4, 3, 36, { name: "碎岩・天破：威力2", kind: "power", moveId: 6186, value: 2 }),
-      tile(1001290025, -3, 3, 3, 36, { name: "碎岩・天破：威力2", moveLevel: 2, kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290020, -2, 2, 2, 24, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
+      tile(1001290021, -1, 2, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290022, -2, 3, 3, 36, { name: "碎岩・天破：威力+2", kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290023, -1, 3, 3, 36, { name: "碎岩・天破：威力+2", kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290024, -1, 4, 3, 36, { name: "碎岩・天破：威力+2", kind: "power", moveId: 6186, value: 2 }),
+      tile(1001290025, -3, 3, 3, 36, { name: "碎岩・天破：威力+2", moveLevel: 2, kind: "power", moveId: 6186, value: 2 }),
       tile(1001290026, -3, 4, 7, 84, {
         name: "碎岩・天破：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6186,
         effect: {
@@ -512,12 +512,12 @@
         },
         encoded: true, desc: "使出招式攻擊成功時，會降低對手的攻擊１階段。"
       }),
-      tile(1001290030, 2, 0, 2, 24, { name: "速度5", kind: "stat", stat: "spe", value: 5 }),
-      tile(1001290031, 1, 1, 2, 24, { name: "防禦5", kind: "stat", stat: "def", value: 5 }),
-      tile(1001290032, 2, 1, 3, 36, { name: "波導彈・神氣：威力2", kind: "power", moveId: 6185, value: 2 }),
-      tile(1001290033, 1, 2, 3, 36, { name: "波導彈・神氣：威力2", kind: "power", moveId: 6185, value: 2 }),
-      tile(1001290034, 1, 3, 3, 36, { name: "波導彈・神氣：威力2", kind: "power", moveId: 6185, value: 2 }),
-      tile(1001290035, 3, 0, 3, 36, { name: "波導彈・神氣：威力2", moveLevel: 2, kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290030, 2, 0, 2, 24, { name: "速度+5", kind: "stat", stat: "spe", value: 5 }),
+      tile(1001290031, 1, 1, 2, 24, { name: "防禦+5", kind: "stat", stat: "def", value: 5 }),
+      tile(1001290032, 2, 1, 3, 36, { name: "波導彈・神氣：威力+2", kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290033, 1, 2, 3, 36, { name: "波導彈・神氣：威力+2", kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290034, 1, 3, 3, 36, { name: "波導彈・神氣：威力+2", kind: "power", moveId: 6185, value: 2 }),
+      tile(1001290035, 3, 0, 3, 36, { name: "波導彈・神氣：威力+2", moveLevel: 2, kind: "power", moveId: 6185, value: 2 }),
       tile(1001290036, 3, 1, 7, 84, {
         name: "波導彈・神氣：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 6185,
         effect: {
@@ -546,12 +546,12 @@
         },
         encoded: true, desc: "使出招式攻擊成功時，會降低對手的特攻１階段。"
       }),
-      tile(1001290040, -2, 0, 3, 36, { name: "吸取拳：威力4", kind: "power", moveId: 409, value: 4 }),
-      tile(1001290041, -1, -1, 2, 24, { name: "特防5", kind: "stat", stat: "spd", value: 5 }),
-      tile(1001290042, -3, 1, 2, 24, { name: "攻擊5", kind: "stat", stat: "atk", value: 5 }),
-      tile(1001290043, -3, 0, 3, 36, { name: "吸取拳：威力4", kind: "power", moveId: 409, value: 4 }),
-      tile(1001290044, -2, -1, 3, 36, { name: "吸取拳：威力4", kind: "power", moveId: 409, value: 4 }),
-      tile(1001290045, -3, -1, 3, 36, { name: "吸取拳：威力4", moveLevel: 2, kind: "power", moveId: 409, value: 4 }),
+      tile(1001290040, -2, 0, 3, 36, { name: "吸取拳：威力+4", kind: "power", moveId: 409, value: 4 }),
+      tile(1001290041, -1, -1, 2, 24, { name: "特防+5", kind: "stat", stat: "spd", value: 5 }),
+      tile(1001290042, -3, 1, 2, 24, { name: "攻擊+5", kind: "stat", stat: "atk", value: 5 }),
+      tile(1001290043, -3, 0, 3, 36, { name: "吸取拳：威力+4", kind: "power", moveId: 409, value: 4 }),
+      tile(1001290044, -2, -1, 3, 36, { name: "吸取拳：威力+4", kind: "power", moveId: 409, value: 4 }),
+      tile(1001290045, -3, -1, 3, 36, { name: "吸取拳：威力+4", moveLevel: 2, kind: "power", moveId: 409, value: 4 }),
       tile(1001290046, -2, -2, 7, 84, {
         name: "吸取拳：招式後招式計量槽增加3", moveLevel: 2, kind: "passive", moveId: 409,
         effect: {
@@ -590,8 +590,8 @@
         encoded: true,
         desc: "我方場地變成卡洛斯鬥陣（物理）的瞬間在場上時，會延長卡洛斯鬥陣（物理）的持續時間。"
       }),
-      tile(1001290050, 3, -1, 5, 60, { name: "全力奮戰的神招之增強拳：威力25", moveLevel: 3, kind: "power", moveId: 64900, value: 25 }),
-      tile(1001290051, -3, 2, 5, 60, { name: "全力奮戰的神招之增強拳：威力25", moveLevel: 3, kind: "power", moveId: 64900, value: 25 })
+      tile(1001290050, 3, -1, 5, 60, { name: "全力奮戰的神招之增強拳：威力+25", moveLevel: 3, kind: "power", moveId: 64900, value: 25 }),
+      tile(1001290051, -3, 2, 5, 60, { name: "全力奮戰的神招之增強拳：威力+25", moveLevel: 3, kind: "power", moveId: 64900, value: 25 })
     ],
     "luckyExclusive": [
       {

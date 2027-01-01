@@ -109,7 +109,8 @@
         "acc": 90,
         "gauge": 4,
         "uses": 0,
-        "target": "opp1"
+        "target": "opp1",
+        "notes": "屬性照被動「岩石屬性替換」改寫。"
       },
       {
         "id": 8201,

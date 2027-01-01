@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "poison",
             "chance": 0.3
           }
@@ -121,7 +121,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "poison",
             "chance": 0.3
           }
@@ -143,7 +143,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "poison"
           },
           {
@@ -179,7 +179,7 @@
             "onHit": [
               {
                 "op": "status",
-                "who": "target",
+                "who": "hitTargets",
                 "kind": "poison"
               },
               {

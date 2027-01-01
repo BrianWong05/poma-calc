@@ -596,7 +596,7 @@
         name: "吸取之吻：攻擊時賦予混亂９", kind: "passive", moveId: 577,
         effect: {
           id: 17047409,
-          triggers: [{ on: "afterAttackHit", moveId: 577, do: [{ op: "status", who: "target", kind: "confusion" }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 577, do: [{ op: "status", who: "hitTargets", kind: "confusion" }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入混亂狀態。"
       }),

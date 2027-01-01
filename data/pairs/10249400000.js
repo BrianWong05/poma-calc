@@ -249,7 +249,6 @@
           {
             "on": "afterMove",
             "moveId": 258,
-            "requireHit": true,
             "do": [
               {
                 "op": "form",

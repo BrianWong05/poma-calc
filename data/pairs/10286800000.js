@@ -379,7 +379,7 @@
       }),
       tile(1028680007, 0, -4, 10, 120, {
         moveLevel: 4, kind: "passive", name: "命中時賦予拍組招式增強(１)９",
-        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 1, cat: "sync", who: "self" }] }] },
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 1, cat: "sync", who: "self", perHit: true }] }] },
         encoded: true,
         desc: "使出招式攻擊命中時，會提高自己的下次拍組招式威力增強１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的下次拍組招式威力增強１階段。"
       }),

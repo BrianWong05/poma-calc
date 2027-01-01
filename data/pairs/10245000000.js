@@ -99,7 +99,7 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "paralysis",
             "chance": 0.1
           }

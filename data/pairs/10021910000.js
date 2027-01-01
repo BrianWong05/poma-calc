@@ -154,7 +154,8 @@
         "acc": 0,
         "gauge": 2,
         "uses": 1,
-        "target": "self"
+        "target": "self",
+        "notes": "「讓自己變成下次傷害防禦狀態」只影響我方受傷，未模擬。"
       },
       {
         "id": 403,
@@ -424,7 +425,7 @@
       }),
       tile(1002191118, 1, -4, 10, 120, {
         moveLevel: 3, kind: "passive", name: "命中時賦予拍組招式增強(１)９",
-        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 1, cat: "sync", who: "self" }] }] },
+        effect: { triggers: [{ on: "afterAttackHit", do: [{ op: "upNext", n: 1, cat: "sync", who: "self", perHit: true }] }] },
         encoded: true,
         desc: "使出招式攻擊命中時，會提高自己的下次拍組招式威力增強１階段。若使出有連續效果的招式，則在每次攻擊命中時，都會提高自己的下次拍組招式威力增強１階段。"
       }),

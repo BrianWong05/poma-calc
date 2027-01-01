@@ -446,7 +446,7 @@
         name: "子彈拳：攻擊時賦予畏縮９", moveLevel: 5, kind: "passive", moveId: 418,
         effect: {
           id: 17041309,
-          triggers: [{ on: "afterAttackHit", moveId: 418, do: [{ op: "status", who: "target", kind: "flinch" }] }]
+          triggers: [{ on: "afterAttackHit", moveId: 418, do: [{ op: "status", who: "hitTargets", kind: "flinch" }] }]
         },
         encoded: true, desc: "使出招式攻擊成功時，會讓對手陷入畏縮狀態。"
       }),
@@ -527,7 +527,7 @@
       "Trainer 表 role 0；這是舊拍組，Trainer 表沒有 EX 體系欄位，exRole 取 PoMaTools 的 2（hasEX true）：依引擎的體系順序（0 strikeP、1 strikeS、2 support、3 tech、4 sprint、5 field、6 multi）編成 role strikeP、exRole support。",
       "分類 pokefair（群星）：Trainer 表 exclusivity 2，PoMaTools meta.exclusivity 也是 2；首次推出日期 2020-02-14 取自 PoMaTools 的 _startDate（UTC，2020-02-14T06:00:00Z）。",
       "超級進化：拍組招式「漂泊藏石家之彗星拳」讓巨金怪超級進化，引擎在第一次拍組招式之前套用 megaScale（MonsterVariation form 1：攻擊 ×1.2、防禦和特防 ×1.1，其餘 ×1）；超級進化後「上場時」類的石盤會再觸發一次，「首次上場時」類不會。",
-      "超級進化後的招式：第 1 招彗星拳→鐵頭、第 3 招鐵頭→子彈拳（MonsterVariation form 1 的 move1Id 442、move3Id 418）。引擎沒有逐格換招，鐵頭編成常駐、彗星拳和子彈拳用 requires（notMega／mega）區分。",
+      "超級進化後的招式：第 1 招彗星拳→鐵頭、第 3 招鐵頭→子彈拳（MonsterVariation form 1 的 move1Id 442、move3Id 418）。鐵頭編成常駐、彗星拳和子彈拳用 requires（notMega／mega）區分。",
       "被動「一齊機會時威力提升３」（13010703）：觸發條件引擎沒有對應機制，未編碼（這是這組的主要威力被動，輸出會偏低）。",
       "石盤「彗星拳：提升機率↑1」（22010501）依官方效果資料編成 ×２（彗星拳的攻擊+1 20% → 40%）。未編碼：「再次挺住２」「首次拍組招式後下次傷害防禦」「擊中要害無效」（只影響我方受到的傷害）、超覺醒「首次拍組招式後賦予挺住Ｇ」（挺住狀態不追蹤）。",
       "石盤「鐵頭：妨害機率提升１」依官方效果資料成功率 ×２（statusChanceMultiplier），只作用於鐵頭的畏縮。",

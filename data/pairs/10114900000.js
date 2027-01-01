@@ -179,7 +179,7 @@
         "id": 19000,
         "name": "傷藥",
         "desc": "回復我方的ＨＰ，約為最大ＨＰ的４０％。",
-        "group": "trainer",
+        "group": "item",
         "type": null,
         "cat": "status",
         "power": 0,

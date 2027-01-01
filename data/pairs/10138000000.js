@@ -155,12 +155,12 @@
         "onHit": [
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "confusion"
           },
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "paralysis"
           }
         ]

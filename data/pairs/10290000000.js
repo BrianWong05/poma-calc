@@ -100,14 +100,14 @@
         "onHit": [
           {
             "op": "stat",
-            "who": "target",
+            "who": "hitTargets",
             "stat": "def",
             "n": -1,
             "chance": 0.5
           },
           {
             "op": "status",
-            "who": "target",
+            "who": "hitTargets",
             "kind": "flinch",
             "chance": 0.3
           }
@@ -294,7 +294,7 @@
       "triggers": [
         {
           "on": "afterMove",
-          "first": true,
+          "firstForTrigger": true,
           "do": [
             {
               "op": "zone",
@@ -312,9 +312,8 @@
           ]
         }
       ],
-      "teamOnce": "rei_hisuianSurvival_firstMove",
       "notCounted": "挺住狀態：不計算我方受到的傷害。",
-      "notes": "子技能：寶可夢首次出招後變成拳頭領域（已編碼；名稱寫「出招後」，所以在第一招的傷害之後才變成拳頭領域）、首次危機時ＨＰ回復4（firstPinch 觸發，回復最大 HP 的 40%，和冠軍瑪俐「尖釘的好勝」的回復量相同）、無傷上場時挺住。引擎的 first 是「每個招式各自第一次」，所以另外用 teamOnce 讓拳頭領域整場只設一次。"
+      "notes": "子技能：寶可夢首次出招後變成拳頭領域（已編碼；名稱寫「出招後」，所以在第一招的傷害之後才變成拳頭領域）、首次危機時ＨＰ回復4（firstPinch 觸發，回復最大 HP 的 40%，和冠軍瑪俐「尖釘的好勝」的回復量相同）、無傷上場時挺住。"
     },
     "grid": [
       tile(1029000000, -1, 0, 0, 5, { name: "HP+10", kind: "stat", stat: "hp", value: 10 }),
@@ -542,9 +541,8 @@
             ]
           },
           {
-            "on": "teamSync",
+            "on": "afterSync",
             "first": true,
-            "moveId": 98000,
             "do": [
               {
                 "op": "syncCd",
@@ -553,7 +551,7 @@
             ]
           }
         ],
-        "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速1。第二段用 teamSync（拍組倒數重設之後才觸發）並限定自己的拍組招式 98000，這樣 −1 才不會被倒數重設蓋掉。"
+        "notes": "PassiveSkillChild：15010101 首次上場時計數加速１、15010301 首次拍組招式後計數加速1。"
       },
       {
         "key": "10290000000:17045101",

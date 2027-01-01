@@ -208,8 +208,7 @@
       "acc": 0,
       "gauge": 0,
       "uses": 0,
-      "target": "oppAll",
-      "noSpread": true
+      "target": "oppAll"
     },
     "max": null,
     "passives": [
