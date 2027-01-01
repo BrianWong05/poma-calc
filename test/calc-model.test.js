@@ -745,6 +745,17 @@ t('換層後使用塔的傷害規則、弱點及 HP，忽略道館門票和聲�
   assert.strictEqual(run(31).foes.center.maxHp, 378);
 });
 
+t('帕希歐塔：對手防禦和特防的下降抗性都是 5（−6 階 ×1.25～×1.35）；各層隊伍自己的開場狀態照樣套用', () => {
+  const at = (floor, slot, key, foe) => M.run(ctx({ mode: 'tower', towerStage: towers.stage('fire', floor), foes: { center: foe || {} }, actions: [{ slot, key }] }));
+  for (const [slot, key, stat] of [[1, CROSS, 'def'], [2, 'm6185', 'spd']]) {   // 彩豆的物理招式、可爾妮的特殊招式
+    const center = foe => at(20, slot, key, foe).steps[0].hits.center.avg;
+    const drop = center({ [stat]: -6 }) / center();
+    assert.ok(drop > 1.25 && drop < 1.35, `${stat} ${drop}`);
+  }
+  const opening = floor => { const { oppPhysDR, oppSpecDR, weather } = at(floor, 1, CROSS).base; return [oppPhysDR, oppSpecDR, weather]; };
+  assert.deepStrictEqual([2, 16, 17, 20].map(opening), [[true, false, 'none'], [false, false, 'sandstorm'], [false, true, 'none'], [false, false, 'none']]);
+});
+
 // 第四支校正影片（2027-01-02，毒塔第 38 層，也慈＋阿爾套裝也慈＋烏羽，烏羽沒有點石盤）：60 個傷害數字都要在計算機列出的 11 段亂數裡。
 // 每一筆是 [拍組, 招式, [左, 中央, 右]（沒打到是 null）, 照影片手動設定的狀態]；時間到了才結束的狀態和對手自己的行動，計算頁不會自己算
 t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數裡', () => {

@@ -10232,6 +10232,46 @@ t('「隊伍中擁有…標籤的拍組越多」的威力加成：持有者瀕�
   assert.match(bonus(), team);
 });
 
+t('「隊伍中擁有…標籤的拍組越多」：每一位持有者瀕死後，這個加成都還在（分物理、特殊的鬥志和信念也是）', () => {
+  const USER = '10295900000', user = realPair(USER);
+  const ids = require('fs').readdirSync(path.join(__dirname, '..', 'data', 'pairs')).filter(f => /^\d+\.js$/.test(f)).map(f => f.slice(0, -3));
+  let count = 0;
+  for (const id of ids.filter(id => id !== USER)) {
+    const pair = realPair(id), found = pair.passives.filter(p => p.power?.some(pw => pw.perTag));
+    if (!found.length) continue;
+    const st = battle(user, { pairs: { [USER]: user, [id]: pair }, team: [{ pairId: USER, level: 150, moveLevel: 5 }, { pairId: id, level: 150, moveLevel: 5 }, null] });
+    for (const p of found) for (const pw of p.power.filter(pw => pw.perTag)) {
+      const move = st.units[0].moves.find(m => m.id === (pw.cat === 'spec' ? 6206 : 6205));
+      const shown = ko => { st.units[1].ko = ko; return Object.fromEntries(E.calcDamage(st, st.units[0], move, 'center', { forceCrit: false }).lines)['威力加算區'].split(p.name)[1]?.match(/^ \+\d+%/)?.[0]; };
+      const alive = shown(false);
+      assert.ok(alive, `${id} ${p.name}`);
+      assert.strictEqual(shown(true), alive, `${id} ${p.name}`);
+      count++;
+    }
+  }
+  assert.ok(count > 80, String(count));
+});
+
+t('「攻擊命中時」給我方的效果：只算真的打中的對手，閃開的和已經倒下的不算', () => {
+  const ID = '10295000000';
+  const gained = setup => {
+    const st = battle(realPair(ID), { team: [{ pairId: ID, level: 150, moveLevel: 5 }, null, null], pairs: { [ID]: realPair(ID) }, config: { missAssume: 'roll' } });
+    st.damageRng = () => .5;   // 岩崩命中率 90：沒有提高閃避的一定打中，閃避 +6 的一定打不中
+    setup(st.enemies);
+    useMove(st, 157);
+    return st.units[0].upNext.phys;
+  };
+  assert.strictEqual(gained(() => {}), 3);
+  assert.strictEqual(gained(foes => { foes.left.stages.eva = 6; }), 2);
+  assert.strictEqual(gained(foes => { foes.left.stages.eva = foes.right.stages.eva = 6; }), 1);
+  assert.strictEqual(gained(foes => { foes.left.ko = true; foes.left.hp = 0; }), 2);
+});
+
+t('「攻擊命中時」只有說明文字的效果（丹瑜的ＨＰ回復）：打中三隻也只寫一次', () => {
+  const ID = '10356000000', st = battle(realPair(ID), { team: [{ pairId: ID, level: 150, moveLevel: 5 }, null, null], pairs: { [ID]: realPair(ID) } });
+  assert.strictEqual(useMove(st, 902).events.filter(e => e.includes('［命中時ＨＰ回復９］')).length, 1);
+});
+
 t('隊友的「每次攻擊命中時」效果看出招那對拍組的連續次數', () => {
   const userId = '10007100000', user = realPair(userId), maxCell = user.grid.find(c => c.name === '種子機關槍：連續招式次數最大化').cell;
   const base = realPair('10199000000'), minCell = base.grid.find(c => c.name === '連續招式次數３次以上化').cell;

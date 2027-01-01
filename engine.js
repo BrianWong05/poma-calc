@@ -1087,7 +1087,7 @@
       if (ef.perHit) {
         const { perHit, ...single } = ef;
         const strikes = baseCtx.strikeCount ?? Math.floor(avgHits(hitRange(state, baseCtx.actor || actor, baseCtx.move)));
-        const hits = strikes * (ENEMY_WHO.has(ef.who) ? 1 : baseCtx.hitTargets?.length || 1);
+        const hits = ef.op === 'note' ? 1 : strikes * (ENEMY_WHO.has(ef.who) ? 1 : baseCtx.hitTargets?.length || 1);   // note 只是說明，寫一次就好
         for (let i = 0; i < hits; i++) applyEffects(state, actor, [single], baseCtx);
         continue;
       }
