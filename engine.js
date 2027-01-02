@@ -1965,9 +1965,11 @@
         multiply(`自己能力提高 ${total} 階`, 1 + Math.min(cap, total * perStage));
       }
       if (move.powerByTargetDrops) {
-        const drops = stageTotal(e.stages, -1, move.powerByTargetDrops), bonus = move.targetDropBonus;
+        // selected：說明寫「目標對手」的招式，打全體時每一隻都照選定的那一隻的降幅算
+        const bonus = move.targetDropBonus, foe = bonus?.selected && state.enemies[opts.target] || e;
+        const drops = stageTotal(foe.stages, -1, move.powerByTargetDrops);
         const gain = bonus ? Math.min(bonus.cap, drops * bonus.perStage) : Math.min(1, drops / (6 * move.powerByTargetDrops.length));
-        multiply(`對手能力降低 ${drops} 階`, 1 + gain, 3);
+        multiply(`${bonus?.selected ? '目標' : ''}對手能力降低 ${drops} 階`, 1 + gain, 3);
       }
       if (move.powerByHp) {
         const self = move.powerByHp.who !== 'target';
@@ -2735,7 +2737,7 @@
       for (const pos of tg) {
         const e = state.enemies[pos];
         if (!aimed.includes(pos)) { res.hits.push({ pos, mon: e.mon, d: { zero: '沒命中', avg: 0, min: 0, max: 0, pCrit: 0, lines: [] }, dealt: 0, overkill: 0 }); continue; }
-        const d = strikeFoe(state, res, u, move, pos, { nTargets, maxNoSpread, spentGauge, gaugeBars, chanceBonus: bonusHit, strikeCount });
+        const d = strikeFoe(state, res, u, move, pos, { target, nTargets, maxNoSpread, spentGauge, gaugeBars, chanceBonus: bonusHit, strikeCount });
         if (!d.zero) anyHit = true;
         if (!d.zero || cfg.zeroDamageHit) landedHits += d.hits;
         if (e.ko) kos++;

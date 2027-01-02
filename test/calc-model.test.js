@@ -901,6 +901,25 @@ t('火夏（2026夏季）單獨出戰：開場就算只剩自己，和錄影的�
   assert.deepStrictEqual(seen.filter(([i, pos, damage]) => !steps[i].hits[pos].analysis.per.includes(damage)), []);
 });
 
+t('美極套裝格拉吉歐單獨出戰：突圍花朵加農炮 ×2.5，兩側也照中間的特攻降幅，和錄影兩場的傷害一樣（2027-01-02，妖精塔第 6 層）', () => {
+  const GLADION = '10119100000', FLEUR = 'm658', SPEED = 'm19052', BUDDY = 'm6045';
+  const grid = [0, 1, 2, 3, 4, 5, 17, 20, 23, 26, 27, 30, 32, 40, 43, 45, 47].map(n => 1011910000 + n);
+  // seen：[第幾個行動, 哪一隻, 傷害]
+  const wrong = (actions, seen) => {
+    const { steps } = M.run({ mode: 'tower', towerStage: towers.stage('fairy', 6), config: {}, pairs: { [GLADION]: require(`../data/pairs/${GLADION}.js`) },
+      team: [{ pairId: GLADION, level: 180, moveLevel: 3, ex6: true, exRole: false, lucky: 'critStrike2', grid }, null, null],
+      actions: actions.map(([key, crit]) => ({ slot: 0, key, crit, target: 'center' })) });
+    return seen.filter(([i, pos, damage]) => !steps[i].hits[pos].analysis.per.includes(damage));
+  };
+  // 第一場的突圍只有中間擊中要害，要害和沒擊中分兩次算
+  const first = crit => [[FLEUR, '0'], [SPEED], [FLEUR, '0'], [SPEED], [FLEUR, '0'], [BUDDY, crit]];
+  assert.deepStrictEqual(wrong(first('0'), [[0, 'center', 805], [2, 'center', 844], [4, 'center', 959], [5, 'left', 2247], [5, 'right', 2343]]), []);
+  assert.deepStrictEqual(wrong(first('1'), [[5, 'center', 4678]]), []);
+  // 第二場的最後一下吃到下次特殊招式威力增強 3 階
+  assert.deepStrictEqual(wrong([[FLEUR, '0'], [SPEED], [SPEED], [FLEUR, '0'], [FLEUR, '0'], [BUDDY, '0'], [FLEUR, '0']],
+    [[0, 'center', 771], [3, 'center', 918], [4, 'center', 899], [5, 'left', 2271], [5, 'center', 2697], [5, 'right', 2223], [6, 'center', 1756]]), []);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({

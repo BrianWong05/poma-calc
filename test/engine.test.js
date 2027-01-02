@@ -2291,15 +2291,17 @@ t('石盤：阿球「能量球：ＨＰ減少時威力提升９」、秋明「�
   assert.match(lines(b, atticus.sync), /對手毒傷害場地時拍組招式↑Ｇ２ \+20%/);
 });
 
-t('突圍花朵加農炮依選定目標特攻降幅給自己一次下次特殊增強', () => {
+t('突圍花朵加農炮依選定目標特攻降幅給自己一次下次特殊增強，打每一隻的威力也照選定目標算', () => {
   for (const [stage, expected] of [[2,1], [0,1], [-1,1], [-2,1], [-3,2], [-4,2], [-5,3], [-6,3]]) {
     const st = gridBattle('10119100000', []);
     st.enemies.right.stages.spa = stage;
     st.enemies.left.stages.spa = -6;
     st.units[0].upNext.spec = 4;
     st.gauge = 6;
-    E.act(st, { slot: 0, kind: 'move', moveId: 6045, target: 'right' });
+    const { hits } = E.act(st, { slot: 0, kind: 'move', moveId: 6045, target: 'right' });
     assert.strictEqual(st.units[0].upNext.spec, expected, '特攻 ' + stage);
+    const drops = Math.max(0, -stage), text = `目標對手能力降低 ${drops} 階 ×${(1 + drops / 4).toFixed(3)}`;
+    assert.deepStrictEqual(hits.map(h => h.d.lines.some(([, v]) => v.includes(text))), [true, true, true], text);
     st.gauge = 6;
     E.act(st, { slot: 0, kind: 'move', moveId: 658, target: 'center' });
     assert.strictEqual(st.units[0].upNext.spec, 0);
