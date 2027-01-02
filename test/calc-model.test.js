@@ -901,7 +901,7 @@ t('火夏（2026夏季）單獨出戰：開場就算只剩自己，和錄影的�
   assert.deepStrictEqual(seen.filter(([i, pos, damage]) => !steps[i].hits[pos].analysis.per.includes(damage)), []);
 });
 
-t('美極套裝格拉吉歐單獨出戰：突圍花朵加農炮 ×2.5，兩側也照中間的特攻降幅，和錄影兩場的傷害一樣（2027-01-02，妖精塔第 6 層）', () => {
+t('美極套裝格拉吉歐單獨出戰：突圍花朵加農炮在特攻 −6 時 ×2.5、−2 時 ×1.5，兩側也照中間的特攻降幅，和錄影三場的傷害一樣（2027-01-02，妖精塔第 6 層）', () => {
   const GLADION = '10119100000', FLEUR = 'm658', SPEED = 'm19052', BUDDY = 'm6045';
   const grid = [0, 1, 2, 3, 4, 5, 17, 20, 23, 26, 27, 30, 32, 40, 43, 45, 47].map(n => 1011910000 + n);
   // seen：[第幾個行動, 哪一隻, 傷害]
@@ -918,6 +918,8 @@ t('美極套裝格拉吉歐單獨出戰：突圍花朵加農炮 ×2.5，兩側�
   // 第二場的最後一下吃到下次特殊招式威力增強 3 階
   assert.deepStrictEqual(wrong([[FLEUR, '0'], [SPEED], [SPEED], [FLEUR, '0'], [FLEUR, '0'], [BUDDY, '0'], [FLEUR, '0']],
     [[0, 'center', 771], [3, 'center', 918], [4, 'center', 899], [5, 'left', 2271], [5, 'center', 2697], [5, 'right', 2223], [6, 'center', 1756]]), []);
+  // 第三場只降 2 階就用突圍
+  assert.deepStrictEqual(wrong([[FLEUR, '0'], [BUDDY, '0']], [[0, 'center', 805], [1, 'left', 1305], [1, 'center', 1478], [1, 'right', 1362]]), []);
 });
 
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
