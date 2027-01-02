@@ -756,30 +756,30 @@ t('帕希歐塔：對手防禦和特防的下降抗性都是 5（−6 階 ×1.25
   assert.deepStrictEqual([2, 16, 17, 20].map(opening), [[true, false, 'none'], [false, false, 'sandstorm'], [false, true, 'none'], [false, false, 'none']]);
 });
 
-// 第四、第五支校正影片（2027-01-02，毒塔第 38 層，也慈＋阿爾套裝也慈＋烏羽，烏羽沒有點石盤）：傷害數字都要在計算機列出的 11 段亂數裡。
+// 第四、第五、第六支校正影片（2027-01-02，毒塔第 38 層，也慈＋阿爾套裝也慈＋烏羽，烏羽沒有點石盤；第六支是第 34 層，烏羽點了中間六格）：傷害數字都要在計算機列出的 11 段亂數裡。
 // 每一筆是 [拍組, 招式, [左, 中央, 右]（沒打到是 null）, 照影片手動設定的狀態]；時間到了才結束的狀態和對手自己的行動，計算頁不會自己算
 const [L, C, R] = [0, 1, 2], allFoes = foe => Object.fromEntries(M.POS.map(p => [p, foe]));
-function poisonTower38(log, geetaGear = 12) {
+function poisonTower(log, { floor = 38, corbeauGrid = [], gearPct = 12 } = {}) {
   const GEETA = '10295000000', ARC = '10295900000', CORBEAU = '10369000000';
   const cells = (base, ...list) => list.map(n => base + n);
-  const gear = { gearPct: 12, extra: { hp: 75, atk: 65, spa: 80, spd: 20, spe: 25 }, lucky: 'critStrike2', ex6: true };   // 對手中毒 5%、異常狀態 4%、領域 3%
+  const gear = { gearPct, extra: { hp: 75, atk: 65, spa: 80, spd: 20, spe: 25 }, lucky: 'critStrike2', ex6: true };   // 對手中毒 5%、異常狀態 4%、領域 3%
   const team = [
-    { pairId: GEETA, level: 200, moveLevel: 4, exRole: true, ...gear, gearPct: geetaGear,
+    { pairId: GEETA, level: 200, moveLevel: 4, exRole: true, ...gear,
       grid: [...cells(1029500000, 0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12, 13, 26, 38, 39, 40, 43, 45, 46, 47), 1800102551] },
     { pairId: ARC, level: 200, moveLevel: 5, exRole: true, ...gear,
       grid: cells(1029590000, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 18, 19, 31, 32, 33, 34, 35, 39, 48, 49) },
-    { pairId: CORBEAU, level: 180, moveLevel: 1, ...gear }];
-  return M.run({ mode: 'tower', towerStage: towers.stage('poison', 38), team, config: {},
+    { pairId: CORBEAU, level: 180, moveLevel: 1, ...gear, grid: corbeauGrid }];
+  return M.run({ mode: 'tower', towerStage: towers.stage('poison', floor), team, config: {},
     pairs: Object.fromEntries([GEETA, ARC, CORBEAU].map(id => [id, require(`../data/pairs/${id}.js`)])),
     actions: log.map(([slot, key, , state]) => ({ slot, key, crit: '1', target: 'center', ...state })) }).steps;
 }
-// 比對影片的數字，回傳 [對了幾個, 不在亂數裡的]；stepsFor：某個數字要改看另一次計算時用
-function matchRecording(log, stepsFor = () => null) {
-  const steps = poisonTower38(log), wrong = [];
+// 比對影片的數字，回傳 [對了幾個, 不在亂數裡的]；flinched：打在畏縮中的對手身上的數字，「對手妨害時招式威力提升4％」也生效
+function matchRecording(log, { flinched = [], ...setup } = {}) {
+  const steps = poisonTower(log, setup), boosted = poisonTower(log, { ...setup, gearPct: 16 }), wrong = [];
   let right = 0;
   log.forEach(([, key, seen], i) => seen?.forEach((damage, k) => {
     if (damage == null) return;
-    const hit = (stepsFor(damage) || steps)[i].hits[M.POS[k]], rolls = hit.zero ? [0] : hit.analysis.per;
+    const hit = (flinched.includes(damage) ? boosted : steps)[i].hits[M.POS[k]], rolls = hit.zero ? [0] : hit.analysis.per;
     if (rolls.includes(damage)) right++;
     else wrong.push(`第 ${i + 1} 筆 ${key} ${M.POS[k]}：${damage} 不在 ${rolls[0]}～${rolls.at(-1)}`);
   }));
@@ -825,8 +825,7 @@ t('帕希歐塔：第四支校正影片的 60 個傷害數字都在 11 段亂數
     [L, 'faint'],
     [R, 'm6257', [170272, 172163, 189191]],   // 只剩烏羽：帕底亞的先驅、劇毒神話都還在
   ];
-  const flinched = poisonTower38(log, 16);   // 18725：左邊畏縮中，「對手妨害時招式威力提升4％」也生效
-  assert.deepStrictEqual(matchRecording(log, damage => (damage === 18725 ? flinched : null)), [60, []]);
+  assert.deepStrictEqual(matchRecording(log, { flinched: [18725] }), [60, []]);
 });
 
 t('帕希歐塔：第五支校正影片（同一隊、同一層的另一場）的 70 個傷害數字都在 11 段亂數裡', () => {
@@ -874,6 +873,82 @@ t('帕希歐塔：第五支校正影片（同一隊、同一層的另一場）�
     [R, 'm398', [null, 102302, null]],   // 阿爾套裝也慈瀕死後，劇毒神話還在
     [L, 'm866', [60845, 62126, 58283], { field: { circles: [] } }],   // 鬥陣到期
   ]), [66, []]);
+});
+
+t('帕希歐塔：第六支校正影片（第 34 層，烏羽點了中間六格）的 67 個傷害數字都在 11 段亂數裡', () => {
+  const setup = { floor: 34, corbeauGrid: [0, 1, 2, 3, 4, 5].map(n => 1036900000 + n) };
+  // 重新開始之前的那一場
+  assert.deepStrictEqual(matchRecording([[C, 'm12959'], [R, 'm398', [null, 5866, null]]], setup), [1, []]);
+  assert.deepStrictEqual(matchRecording([
+    [C, 'm12959'],
+    [R, 'm398', [null, 6058, null]],
+    [C, 'm12959'],
+    [R, 'm398', [null, 5994, null]],
+    [C, 'sync', [null, 8963, null]],
+    [R, 'm398', [null, 16870, null]],
+    [L, 'm157', [4551, 8812, 4648]],
+    [C, 'm6205', [10246, 9819, 10459]],
+    [R, 'm398', [null, 16195, null]],
+    [L, 'm157', [5866, 12243, 5866]],
+    [C, 'm6205', [7062, 7513, 7547], { foes: allFoes({ def: 0 }) }],   // 對手的防禦強化Ｇ
+    [L, 'm157', [6249, 12371, 5930]],
+    [R, 'm8215'],
+    [L, 'sync', [64322, 64322, 65014]],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'm6257', [94596, 144850, 89669]],
+    [L, 'm6049', [149258, 221427, 154179]],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'm398', [null, 94340, null]],
+    [L, 'm12950', null, { ally: R }],
+    [R, 'm8215'],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'sync', [null, 38090, null]],
+    [L, 'm6049', [189510, 189510, 199484], { foes: { center: { brkPhys: false } } }],   // 爆擊狀態到期
+    [C, 'm6205', [106798, 98080, 104619]],
+    [R, 'm6257', [324442, 324442, 341518]],
+    [L, 'm157', [11956, 35868, 11447]],
+    [C, 'm6206', [null, 0, null]],
+    [R, 'm398', [null, 88227, null]],
+    [L, 'm157', [14613, 28293, 15390]],
+    [C, 'm19000'],
+    [R, 'm6257', [126336, 119465, 121127], { field: { circles: [] } }],   // 鬥陣到期
+    [R, 'sync', [null, 36874, null]],
+    [C, 'm6205', [44100, 46523, 44585]],
+    [L, 'm866', [68762, 64637, 63949]],
+    [R, 'm398', [null, 78981, null], { foes: { right: { fallen: true } } }],   // 加上劇毒扣的血，右邊已經倒下
+    [C, 'm6205', [41845, 44120, null]],   // 只剩兩隻：×0.667
+    [L, 'm157', [null, 49464, null], { foes: { left: { fallen: true } } }],   // 只剩中央：×1
+    [R, 'm398', [null, 78191, null]],
+  ], { ...setup, flinched: [7547, 126336, 121127] }), [66, []]);
+});
+
+t('這一筆之前已倒下的對手：不再被打到，全體招式照剩下幾隻分攤，選牠當目標的改打別隻，之後也不在場；我方打出的傷害不變', () => {
+  const hit = more => ({ slot: 2, key: 'm6185', target: 'right', ...more }), punch = more => ({ slot: 1, key: 'm223', target: 'right', ...more });
+  const gone = (...at) => ({ foes: Object.fromEntries(at.map(p => [p, { fallen: true }])) });
+  const run = (actions, more) => M.run(ctx({ rules: [], actions, ...more }));
+  const all = run([hit(), hit(), hit()]), r = run([hit(), hit(gone('right')), hit(gone('left'))]);
+  assert.deepStrictEqual(r.steps.map(s => Object.keys(s.hits)), [['center', 'left', 'right'], ['center', 'left'], ['center']]);
+  assert.deepStrictEqual([0, 1, 2].map(i => (r.steps[i].hits.center.avg / all.steps[i].hits.center.avg).toFixed(1)), ['1.0', '1.3', '2.0']);
+  assert.deepStrictEqual([r.foes.right.hp, r.foes.right.present, r.foes.right.dealt], [0, true, r.steps[0].hits.right.dealt]);
+  assert.strictEqual(r.total, r.steps.reduce((sum, s) => sum + s.dmg, 0));
+  assert.ok(r.steps[1].events[0].endsWith('倒下了'));
+  assert.deepStrictEqual(r.steps.map(s => Object.keys(s.beforeFoes)), [['left', 'center', 'right'], ['left', 'center', 'right'], ['left', 'center']]);   // 勾的那一筆還看得到，才取消得掉
+  assert.deepStrictEqual(r.steps.map(s => Object.keys(s.activeStages.foes)), [['left', 'center', 'right'], ['left', 'center'], ['center']]);
+  const [single] = run([punch(gone('right'))]).steps;
+  assert.deepStrictEqual([Object.keys(single.hits), single.redirect], [['center'], { from: 'right', to: 'center' }]);
+  // 全部倒下：沒有對象可以打
+  const none = run([punch(gone(...M.POS))]);
+  assert.deepStrictEqual([none.total, none.steps[0].hits, none.steps[0].activeStages.foes], [0, {}, {}]);
+  // 對手 HP 無限的關卡打不倒，不理會
+  const challenge = { mode: 'challenge', challenge: { weak: 'fighting', count: 3, def: 83, spd: 83 } };
+  assert.strictEqual(run([hit(gone('right'))], challenge).total, run([hit()], challenge).total);
+});
+
+t('這一筆之前倒下的對手也算「自己以外的拍組瀕死」：鬥也（2020秋季）出招前攻擊就 +1', () => {
+  const id = '10020400000', pairs = { [id]: require(`../data/pairs/${id}.js`) };
+  const before = foes => M.run(ctx({ pairs, rules: [], team: [{ pairId: id, level: 200, moveLevel: 5 }, null, null], actions: [{ slot: 0, key: 'sync', target: 'center', foes }] })).steps[0].beforeActor.stages.atk;
+  const fallen = { fallen: true };
+  assert.deepStrictEqual([{}, { left: fallen }, { left: fallen, right: fallen }].map(x => before(x) - before({})), [0, 1, 2]);
 });
 
 t('計量槽消耗增加威力提升：先乘倍率、再加石盤的「威力+N」，和錄影的傷害一樣（2027-01-02，妖精塔第 10 層，只有莉莉艾（2024冬季）一組）', () => {

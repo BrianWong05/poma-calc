@@ -49,7 +49,7 @@ function stepper(fk, label, v, min, max, on, { control, signed } = {}) {
 // 異常、妨害、爆擊和其他狀態：名稱、圖示，和 x（我方、對手的開場或出招前狀態）現在有沒有
 // Status icons from https://pomatools.site/assets/images/filter/
 const STATE_LABELS = { ...BREAKS, ...E.STATUS_ZH, ...E.OTHER_STATES };
-const stateIcon = key => (key === 'noEvade' ? null : key);   // 無法閃避沒有圖示，按鈕直接寫字
+const stateIcon = key => (key === 'noEvade' || key === 'fallen' ? null : key);   // 無法閃避、已倒下沒有圖示，直接寫字
 const hasState = (x, key) => x[key] ?? (x.status.includes(key) || x.states.includes(key));
 // Mega and Tera icons from https://github.com/pomasters/SyncPairsTracker/tree/main/images
 const formOf = s => s.mega ? 'mega' : s.tera ? 'tera' : null;

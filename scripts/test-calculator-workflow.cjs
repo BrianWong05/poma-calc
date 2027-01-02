@@ -791,6 +791,26 @@ const { pathToFileURL } = require('node:url');
         await seed('10012900000', { rules: [], actions: [{ slot: 0, key: 'm6186', miss: true, foes: { center: { noEvade: true } } }] });
         await p.evaluate(() => { S.det[`act:${S.actions[0].id}`] = true; render(); });
         assert.equal(await p.locator('.stat-line').filter({ hasText: '同時擊倒全部目標' }).locator('b').textContent(), '0%');
+        // 劇毒等持續傷害打倒的對手：勾「已倒下」，這一筆起不在場，下一筆的表也沒有牠；取消就還原。對手 HP 無限的關卡沒有這一列，之前勾的不算
+        await seed('10012900000', { rules: [], actions: [1, 2].map(() => ({ slot: 0, key: 'm6186', target: 'left' })) });
+        const [before, after] = await p.evaluate(() => S.actions.map(a => a.id)), fallen = fk(`act:${before}:left:fallen`);
+        const places = () => p.locator('.act').evaluateAll(cards => cards.map(card => [...card.querySelectorAll('.hit:not(.is-sum) small')].map(x => x.textContent[0]).join('')));
+        await openFoes(before);
+        await openFoes(after);
+        assert.deepEqual(await places(), ['左中右', '左中右']);
+        await fallen.check();
+        assert.deepEqual(await places(), ['中右', '中右']);
+        assert.deepEqual(await p.getByRole('table', { name: '第 2 筆・對手狀態' }).locator('thead th').allTextContents(), ['狀態', '中央對手', '右對手']);
+        assert.match(await fk(`det:act:${before}:foes`).innerText(), /已改 1 項/);
+        assert.match(await p.locator('.tally-foes .tf').first().innerText(), /剩 0\.0%/);
+        await p.evaluate(() => { S.mode = 'challenge'; S.challenge.count = 3; render(); });
+        assert.deepEqual([await fallen.count(), await places()], [0, ['左中右', '左中右']]);
+        assert.doesNotMatch(await fk(`det:act:${before}:foes`).innerText(), /已改/);
+        await p.evaluate(() => { S.mode = 'gym'; render(); });
+        await fallen.uncheck();
+        assert.deepEqual([await places(), await p.evaluate(() => S.actions[0].foes)], [['左中右', '左中右'], undefined]);
+        await p.getByLabel('第 1 筆・全體・已倒下', { exact: true }).selectOption('on');
+        assert.equal(await p.locator('.act').getByText('傷害是 0（場上已經沒有對手）').count(), 2);
         // 「對手全體」：場上每一隻的數值和「不計」都一樣才合寫；只有一隻時照寫位置
         const all = (foe) => ({ left: foe, center: foe, right: foe }), one = { mode: 'challenge', challenge: { weak: 'dark', count: 1, rule: 'I' } };
         const raised = ['我方 下次物理招式 ↑1', '我方 下次特殊招式 ↑1'], opened = [...raised, '我方 氣魄 ↑5'];   // 第 2 格可爾妮的「登場時物理／特殊增強」；道館的票券給氣魄

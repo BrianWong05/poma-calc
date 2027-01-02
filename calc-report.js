@@ -112,10 +112,10 @@
       : { stage: M.SPARRING[d.sparring.stage]?.trainer };
     const config = { ...d.config, ...luckCfg(d.config), damageRoll: damageMode(d) };
     if (!rolling(d)) delete config.randomSeed;
-    // 留著但沒有作用的不列，和卡片一樣：不會陷入異常／妨害的關卡之前勾的狀態、不會降防禦的對手（小剛）開場的負數
+    // 留著但沒有作用的不列，和卡片一樣：不會陷入異常／妨害的關卡之前勾的狀態、HP 無限的對手勾的已倒下、不會降防禦的對手（小剛）開場的負數
     const immune = result?.base.rules.includes('I');
     const foesOf = (foes, opening) => mapValues(foes, (x, p) => keepIf(x, (k, v) =>
-      !(immune && (k === 'ailment' || E.INTERFERENCE.includes(k))) && !(opening && k === 'def' && v < 0 && result?.foes[p]?.defDropImmune)));
+      !(immune && (k === 'ailment' || E.INTERFERENCE.includes(k))) && !(k === 'fallen' && result?.foes[p]?.maxHp === Infinity) && !(opening && k === 'def' && v < 0 && result?.foes[p]?.defDropImmune)));
     return { mode: d.mode, battle, config, field: d.field, foes: foesOf(currentFoes(d), true), allies: d.allies,
       team: d.team.map(t => t && { ...t, lucky: luckyName(t, PAIRS[t.pairId]) && t.lucky, gridBudget: gridBudget(t), gearSet: t.gearSet && {
         ...Object.fromEntries(GearModel.SLOTS.map(s => [s.zh, gearText(t.gearSet.pick[s.key])])),
@@ -187,7 +187,7 @@
       team:'我方', pairId:'拍組', level:'等級', moveLevel:'招式等級', sa:'超覺醒', potential:'潛力', ex6:'6★EX', exRole:'EX 體系',
       gearSet:'推薦裝備', gearPct:'招式裝備加成 %', gearSyncPct:'拍組招式裝備加成 %', extra:'額外能力', hp:'HP', lucky:'幸運技能', grid:'石盤', gridBudget:'石盤能量預算', paused:'停用', moves:'招式',
       period:'期數', leader:'關卡', round:'輪次', tickets:'票券', cheer:'聲援', challengeCheer:'聲援（傷害挑戰）', ruleSet:'規則組', rules:'特殊規則', seRule:E.RULE_ZH.S, seMode:'效果絕佳', weak:'弱點',
-      count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', rebuff:'抵抗',
+      count:'對手數量', rule:'規則', type:'屬性', floor:'層數', stage:'關卡', hpPct:'HP %', present:'在場', ko:'瀕死', fallen:'已倒下', rebuff:'抵抗',
       syncBuff:'氣魄', weather:'天氣', terrain:'場地', zone:'領域', circles:'鬥陣', region:'地區', cat:'類別', tera:'太晶化', mega:'超級進化', form:'型態', hpDropUsed:'HP 降低時的被動已觸發或關閉', halfHpUsed:'半血時已觸發', pinchUsed:'危機時已觸發', teamPinchOff:'關閉危機被動', slot:'我方位置', key:'招式', foe:'對手位置', target:'目標',
       ally:'我方目標', miss:'沒命中', syncCut:'額外減拍', foeMovePhys:'物理招式', seed:'擲骰種子', randomSeed:'整體亂數種子', damageRoll:'傷害亂數', chanceAssume:'機率效果', randomAssume:'隨機效果', actor:'行動者', ailment:'異常狀態' };
     function label(path) {

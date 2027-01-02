@@ -2442,6 +2442,17 @@
     return pick.cat === 'status' ? null : pick;
   }
 
+  function foeDown(state, e) {
+    e.hp = 0; e.ko = true;
+    state.foesDown = (state.foesDown || 0) + 1;
+    note(state, `${e.mon}倒下了`);
+  }
+  // 計算頁手動設的「已倒下」（劇毒等持續傷害打倒的）：不是我方招式打倒的，所以沒有「打倒對手時」的效果
+  function dropFoe(state, pos) {
+    foeDown(state, state.enemies[pos]);
+    foesFainted(state);
+  }
+
   // 打一隻對手：算傷害、扣 HP、記進這次行動的結果
   function strikeFoe(state, res, u, move, pos, opts) {
     // 被動的追加傷害、反擊、招式讓自己瀕死時的大爆炸另外記，計算頁才不會蓋掉招式本身打同一隻的結果
@@ -2467,7 +2478,7 @@
     if (!d.zero) {
       e.hp -= dealt; res.dmg += dealt;
       if (e.hp <= 0 && state.cfg.foesStand) e.hp = 1;   // 計算頁的「溢出前傷害」：對手不會倒下，後面的行動才打得到
-      else if (e.hp <= 0) { e.hp = 0; e.ko = true; state.foesDown = (state.foesDown || 0) + 1; note(state, `${e.mon}倒下了`); }
+      else if (e.hp <= 0) foeDown(state, e);
     }
     return d;
   }
@@ -3245,6 +3256,6 @@
     PINCH_HP_PCT, EXPLOSION, METRONOME, FX_KEY, TYPE_KEYS, TYPE_ZH, STAGE_MULT, SPEED_MULT, ROLLS, ROLE, ROLE_ZH, STATUS_ZH, OTHER_STATES, INTERFERENCE, RULE_ZH, ZONE_ZH, REGION_ZH, fieldName, needText, cellNote, cellValue, CONFIG_META, DEFAULT_CONFIG, LUCKY, luckyMenu, EX_ROLE_STATS,
     clamp, fmt, boundTo, clampStage, defenseStat, hitsAll, liveStatus, ownStatusDuration, teamTagCount,
     statAtLevel, stageMult, powerAtLevel, critChance, hasGaugeAccel, stagesNow, gaugeRate, foeGaugeRate, foePeek,
-    buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, keepOpen, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
+    buildUnit, potentialMax, teamTheme, newSeed, makeRng, seedRolls, gaugeCap, createBattle, scopeMatches, setAllyHp, setAlliesHp, faintAllies, dropFoe, survivorStat, calcDamage, moveInForm, moveAgainst, targetsAllByPassive, terastallize, megaEvolve, changeForm, keepOpen, act, simulate, animFor, availableActions, foeCanMiss, sureHitNow, snapshot, scoreOf, rulesFor, secPerBar, teamSpeed,
   };
 });
