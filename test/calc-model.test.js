@@ -1038,6 +1038,27 @@ t('美極套裝小銀單獨出戰：拍組招式在對手速度 −6 時 ×2，�
     [AXEL, -79], [AXEL, -77, -160, -233], ['sync', -2335], [AXEL, -152, -292, -433]]), []);
 });
 
+t('青木＆土龍節節單獨出戰：弱點屬性抵抗在第一下傷害之後才降，拍組招式 ×2，和錄影的傷害一樣（2027-01-02，一般塔第 4 層）', () => {
+  const AOKI = '10304000000', DRILL = 'm887', NORMAL = 'm13040';
+  // [招式, 傷害]；全部沒擊中要害
+  const log = [[DRILL, 962], [DRILL, 1130], [NORMAL], [NORMAL], [DRILL, 1180], [DRILL, 1217], [DRILL, 1142], ['sync', 2380]];
+  const { steps } = M.run({ mode: 'tower', towerStage: towers.stage('normal', 4), config: {}, pairs: { [AOKI]: require(`../data/pairs/${AOKI}.js`) },
+    team: [{ pairId: AOKI, level: 180, moveLevel: 5, ex6: true, exRole: false, lucky: 'critStrike2', grid: [] }, null, null],
+    actions: log.map(([key]) => ({ slot: 0, key, crit: '0', target: 'center' })) });
+  assert.deepStrictEqual(log.filter(([, damage], i) => damage && !steps[i].hits.center.analysis.per.includes(damage)), []);
+});
+
+t('黑連（冠軍）＆龍捲雲單獨出戰：黑風・枯葉風暴每 1 階下次物理招式威力增強 +5%，和錄影的傷害一樣（2027-01-02，飛行塔第 6 層）', () => {
+  const CHEREN = '10014900000', STORM = 'm846', THOUGHT = 'm10149', BUDDY = 'm6062';
+  // [招式, 左、中、右的傷害]；兩次黑風時是 3 階和 5 階
+  const log = [[STORM, 713, 742, 690], [THOUGHT], [BUDDY, 1792, 1755, 1830], [STORM, 1370, 1328, 1370], [BUDDY, 1907, 1947, 1907]];
+  const { steps } = M.run({ mode: 'tower', towerStage: towers.stage('flying', 6), config: {}, pairs: { [CHEREN]: require(`../data/pairs/${CHEREN}.js`) },
+    team: [{ pairId: CHEREN, level: 150, moveLevel: 2, ex6: true, exRole: false, lucky: 'critStrike2', grid: [] }, null, null],
+    actions: log.map(([key]) => ({ slot: 0, key, target: 'center' })) });
+  const wrong = log.flatMap(([key, ...seen], i) => seen.filter((damage, k) => !steps[i].hits[['left', 'center', 'right'][k]].analysis.per.includes(damage)).map(damage => `第 ${i + 1} 筆 ${key} ${damage}`));
+  assert.deepStrictEqual(wrong, []);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({
