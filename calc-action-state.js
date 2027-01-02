@@ -241,14 +241,14 @@ const ActionState = (() => {
   function actionFoes(R, s, idx) {
     const shown = POS.filter(p => s.beforeFoes[p]);
     if (!shown.length) return null;
-    // 這一關的對手不會陷入異常／妨害時，之前勾的沒有作用，也沒有地方可以取消
-    const immune = R.base.rules.includes('I');
+    // 這一關的對手不會陷入異常／妨害、HP 無限打不倒時，之前勾的沒有作用，也沒有地方可以取消
+    const immune = R.base.rules.includes('I'), endless = R.foes[shown[0]].maxHp === Infinity;
     const counts = { status: 0, defense: 0, break: 0 };
     for (const p of shown) {
       const { rebuff, ...foe } = s.action.foes?.[p] || {};
       counts.break += Object.keys(rebuff || {}).length;
       for (const key of Object.keys(foe)) {
-        if (immune && (key === 'ailment' || E.INTERFERENCE.includes(key))) continue;
+        if (immune && (key === 'ailment' || E.INTERFERENCE.includes(key)) || endless && key === 'fallen') continue;
         counts[key in stageLabels ? 'defense' : key in BREAKS ? 'break' : 'status']++;
       }
     }
@@ -298,10 +298,10 @@ const ActionState = (() => {
         shown.map(p => h('th', { scope: 'col', title: R.foes[p].mon }, POS_ZH[p], h('span', null, '對手'))))),
       bodies);
 
-    function flagRow(key, label = STATE_LABELS[key]) {
+    function flagRow(key, label = STATE_LABELS[key], shownLabel = label) {
       const all = () => allPicker(`act:${a.id}:foes:all:${key}`, label, [['on', '全部開啟'], ['off', '全部關閉']],
         (p, v) => set(p, key, v === 'inherit' ? null : v === 'on'));
-      return row(label, statusIcon(stateIcon(key)), all, p => {
+      return row(shownLabel, statusIcon(stateIcon(key)), all, p => {
         const fk = `act:${a.id}:${p}:${key}`, name = nameOf(p, label), fixed = a.foes?.[p]?.[key];
         const change = v => set(p, key, v);
         return h('td', null, div('matrix-flag',
@@ -325,6 +325,7 @@ const ActionState = (() => {
       return div('foe-matrix',
         immune && paragraph('field-picker', E.RULE_ZH.I),
         table('對手狀態', '狀態',
+          Number.isFinite(R.foes[shown[0]].maxHp) && h('tbody', null, flagRow('fallen', '已倒下', [span('long', '已'), '倒下'])),
           !immune && [h('tbody', null, ailmentRow()), section('妨害狀態', E.INTERFERENCE.map(key => flagRow(key)))],
           section('其他狀態', M.STATES.map(key => flagRow(key)))));
     }

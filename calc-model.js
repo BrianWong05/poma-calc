@@ -259,7 +259,7 @@
    *   foes:   { left|center|right: { present, hpPct, atk, def, spa, spd, spe, acc, eva, crit, rebuff:{屬性:階}, brkPhys, brkSpec, status } },
    *   allies: [ { hpPct, halfHpUsed, pinchUsed, hpDropUsed, teamPinchOff, atk, spa, tera?:true（開場就太晶化，不用等拍組招式）, mega?:true（開場就超級進化）, form?:true（開場就是被對手打過才會變的型態） } ×3 ],
    *   field:  { syncBuff, weather, terrain, gaugeAccel, physDR, specDR（我方場地的減輕物理／特殊傷害狀態）, oppPhysDR, oppSpecDR, oppSyncBuff（對手的氣魄有沒有提高，true／false）, oppNoRaise（對手場地的能力無法提升狀態）, zone:'none'|'屬性'|'屬性+ex', circles:[ { region:'伽勒爾', cat:'phys'|'spec'|'def', level:1..3 } ] },
-   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）, form?:true（這一筆之前被對手打到換了型態）}, boosts?:{phys, spec, sync, seNext} } ],
+   *   actions:[ { slot, key, target, ally, crit:'1'|'0', miss?:true, seed?（這一筆擲骰用的種子，沒有就用第幾筆）, actor?:{hpPct, atk, def, spa, spd, spe, acc, eva, crit, critNext, ailment, confusion, flinch, trap, tera?:true（這一筆之前太晶化）, mega?:true（這一筆之前超級進化）, form?:true（這一筆之前被對手打到換了型態）}, boosts?:{phys, spec, sync, seNext}, field?, foes?（和上面的一樣，只有這一筆之前才改；foes 另有 fallen:true＝這一筆之前已倒下，HP 無限的對手不理會） } ],
    *   miss＝這一招沒命中（只對 canMiss 的招式有效）。
    *   對手行動：{ foe:'left'|'center'|'right', key:對手招式的名稱, slot:打我方哪一格, all?:true|false（打不打全體，只有拍組招式和沒有招式資料的對手看這個）, foeMoveType?:沒有招式資料時那一招的屬性, foeMovePhys?:true（沒有招式資料時，那一招是物理招式）, miss?:true（沒命中）, seed? }。
    *   config.randomSeed＋每一筆的 seed 決定擲骰結果：同樣的種子每次算出來都一樣。
@@ -534,8 +534,11 @@
         if (!opt || e.ko || e.hp <= 0) continue;
         if (!summary) beforeFoes[p] = { ...e.stages, rebuff: { ...e.rebuff },
           status: Object.keys(e.status), states: Object.keys(e.states), brkPhys: e.brk.phys > 0, brkSpec: e.brk.spec > 0 };
-        if (a.foes?.[p]) applyFoeStatus(e, a.foes[p], st.rules);
+        const own = a.foes?.[p];
+        if (own?.fallen && Number.isFinite(e.maxHp)) E.dropFoe(st, p);
+        else if (own) applyFoeStatus(e, own, st.rules);
       }
+      const standing = Object.keys(beforeFoes).filter(p => !st.enemies[p].ko);
       const beforeActor = !summary && opt ? {
         hpPct: u.hpPct, stages: { ...u.stages }, critNext: u.critNext, ...formsBefore,
         status: E.liveStatus(u, st.t), states: Object.keys(u.states),
@@ -583,7 +586,7 @@
       }
       if (res.charging || res.protectEntry) opt = { ...opt, canMiss: false };   // 只進入等待攻擊、防禦狀態，沒有打出去
       const aim = only ? 'center' : a.target || 'center';
-      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, regionCount, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, Object.keys(beforeFoes), res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
+      steps.push({ action: a, unit: u, alive, opts, opt, beforeField, regionCount, beforeFoes, beforeActor, actingHpPct, beforeBoosts, activeStages: shownStages(activeStages, standing, res), hits: readHits(res), extra: readExtra(res), dmg: res.dmg, mega: res.mega, tera: res.tera,
         repick, lost: lostText, unusable, accMax: res.accMax ?? null, warn,
         // 揮指抽到全體招式、或當作沒造成傷害時，沒有「改打哪一隻」
         redirect: opt?.pickFoe && res.target && res.target !== aim && (!metronome || res.hits.length === 1) ? { from: aim, to: res.target } : null, events: plain([...formEvents, ...res.events]), ...ending(), syncCutMax: res.syncCutMax, acc: res.acc ?? null, missed: !!res.missed, charging: !!res.charging, protecting: !!res.protectEntry });
@@ -596,7 +599,7 @@
     }
     const foes = byPos(p => {
       const { mon, trainer, def, spd, weak, maxHp, startHp, defDropImmune } = st.enemies[p];
-      return { pos: p, mon, trainer, def, spd, weak, maxHp, startHp, present: startHp > 0, dealt: dealt[p], hp: Math.max(0, startHp - dealt[p]), defDropImmune };
+      return { pos: p, mon, trainer, def, spd, weak, maxHp, startHp, present: startHp > 0, dealt: dealt[p], hp: st.enemies[p].ko ? 0 : Math.max(0, startHp - dealt[p]), defDropImmune };
     });
     return {
       steps, opening, startRolls, foes, total, score: tower ? null : challenge ? total : E.scoreOf(ctx.gym, ctx.round, total), totalMax: POS.reduce((a, p) => a + st.enemies[p].maxHp, 0),

@@ -233,7 +233,7 @@ function actRow(R, s, idx) {
     return (at.length === hitPos.length ? '' : at.map(foeAt).join('、') + ' ') + `傷害是 0（${z}）`;
   });
   // 對手都倒下（或都不在場）之後的攻擊沒有打到任何對象
-  if (o?.attack && !hitPos.length && !Object.keys(s.beforeFoes).length) zeroWhy.push('傷害是 0（場上已經沒有對手）');
+  if (o?.attack && !hitPos.length && !Object.keys(s.activeStages.foes).length) zeroWhy.push('傷害是 0（場上已經沒有對手）');
   // 選的那一隻已經倒下或不在場時，會改打別隻
   const redirected = s.redirect && `${foeAt(s.redirect.from)}${R.foes[s.redirect.from].present ? '已經倒下' : '不在場'}，改打${foeAt(s.redirect.to)}`;
   // 對手行動那一筆的傷害只有反擊，0 的原因也寫出來
@@ -353,7 +353,7 @@ function actionSection(R) {
           buttonEl({ class: 'btn', 'data-fk': 'acts:clear', disabled: !!batch || !S.actions.length, onclick: () => undoable('acts', `已清空 ${S.actions.length} 筆行動。`, () => { S.actions = []; }) }, '清空'),
           // 分享選單：連結、圖片和展示模式。複製好了按鈕本身也變色，手指按的地方就看得到
           shareMenu()),
-        S.det['acts:help'] ? paragraph('sec-note', '前面行動帶來的變化會留到後面。不算時間，每次行動前計量槽都當作是滿的。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害；對手的拍組招式會解除牠自己的睡眠、冰凍和畏縮，在道館和帕希歐塔，解除後牠會變成「異常／妨害無效」，一直到最後一筆；其他狀態不會因此結束）。') : null),
+        S.det['acts:help'] ? paragraph('sec-note', '前面行動帶來的變化會留到後面。不算時間，每次行動前計量槽都當作是滿的。對手不會自己出招：要算被打到或對手沒命中時的效果，就加一筆對手行動（不算我方受到的傷害；對手的拍組招式會解除牠自己的睡眠、冰凍和畏縮，在道館和帕希歐塔，解除後牠會變成「異常／妨害無效」，一直到最後一筆；其他狀態不會因此結束）。中毒、劇毒等持續扣的血也不算：對手因此先倒下時，在下一筆行動的「對手狀態」勾「已倒下」。') : null),
       shareDone(),
       luckRow(R),
       ActionState.legacyNotice(),

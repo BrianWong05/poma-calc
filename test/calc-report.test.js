@@ -90,6 +90,15 @@ test('an opponent status from an old save is one difference, not one for every s
   assert.deepEqual(planDiff(off, same), [{ label: '對手・中央・畏縮', a: '否', b: '—' }]);
 });
 
+test('a foe set as fallen before an action is a difference, except where foes have no HP limit', () => {
+  const fallen = { actions: [{ ...hit, foes: { left: { fallen: true } } }] };
+  assert.deepEqual(diff({}, fallen), [['行動・第 1 筆・對手・左・已倒下', '—', '是']]);
+  const challenge = { mode: 'challenge', challenge: { count: 3 } };
+  assert.deepEqual(diff(challenge, { ...challenge, ...fallen }), []);
+  const { data, result } = solve({ ...base, ...fallen }), left = resultSummary(data, result).foes.find(f => f.pos === '左');
+  assert.deepEqual([left.dealt, left.left], [0, 0]);
+});
+
 test('gear in the differences shows its name, bonuses and tags', () => {
   const wear = gear => ({ team: [null, { ...team[1], gearSet: { pick: { bracelet: gear }, conds: [] } }, null] });
   const [row] = diff({}, wear({ name: '紅手繩', move: 5, tags: ['t1'], skills: ['s1'] })).filter(r => r[2].includes('紅手繩'));

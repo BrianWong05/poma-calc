@@ -648,8 +648,9 @@ test('batched trials match every full replay across misses, MP refreshes and kno
   const p = require('../data/pairs/10330000000');
   const trainer = { slot: 0, key: 'm13300' };
   const opts = { team: [{ ...slot, pairId: p.id, grid: [1033000029] }, slot, null], pairs: { [p.id]: p, [pair.id]: pair }, rules: [] };
-  for (const hp of [1, 100]) {
-    const replay = plan([trainer, punch, { ...punch, paused: true }, trainer, punch, { ...punch, key: 'sync' }], { foes: alone(hp) });
+  const gone = { foes: { center: { fallen: true } } };   // the centre foe falls before the last move, to poison
+  for (const [hp, last] of [[1], [100], [1, gone]]) {
+    const replay = plan([trainer, punch, { ...punch, paused: true }, trainer, punch, { ...punch, key: 'sync', ...last }], { foes: alone(hp) });
     const todo = new Set(Array.from({ length: 40 }, (_, i) => i + 1));
     let batches = 0;
     for (const trial of todo) {
