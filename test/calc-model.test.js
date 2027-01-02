@@ -1099,7 +1099,7 @@ t('小光（2023新春）＆花舞鳥單獨出戰：追加傷害只打招式的�
     [DANCE, 323, { center: 313 }, 2], [TEETER, 0, { left: 79, center: 159, right: 85 }, 2], [STEP, 0, {}, 2], [DANCE, 337, { center: 326 }, 2]]), []);
 });
 
-// 四段錄影（2027-01-02，帕希歐塔第 6 層），全部擊中要害。log：[招式, 左、中、右的傷害, 對手這一筆之前的防禦階段, 這一筆的其他設定]，沒看到傷害的寫 0
+// 五段錄影（2027-01-02，帕希歐塔第 6 層），全部擊中要害。log：[招式, 左、中、右的傷害, 對手這一筆之前的防禦階段, 這一筆的其他設定]，沒看到傷害的寫 0
 function towerMisses(type, member, log, ally) {
   const { steps } = M.run({ mode: 'tower', towerStage: towers.stage(type, 6), config: {}, pairs: { [member.pairId]: require(`../data/pairs/${member.pairId}.js`), ...(ally && { [ally.id]: ally }) },
     team: [{ ex6: true, exRole: true, ...member }, ally ? { pairId: ally.id, level: 150, moveLevel: 5, grid: [] } : null, null],
@@ -1116,10 +1116,11 @@ t('美極套裝坂木（異裝）單獨出戰：防禦和特防共提高 6 階�
   assert.deepStrictEqual(wrong([[STOCKPILE], [CRUNCH, [0, 1016], 2], [STOCKPILE], [STOCKPILE], [CRUNCH, [0, 1774]], [STOCKPILE], [CRUNCH, [0, 1061]]]), [2]);
 });
 
-t('阿爾套裝小剛單獨出戰：防禦 +4 時尖石攻擊・天穿 ×2、多減 2 次拍組倒數，+6 時 ×3、多減 3 次，和錄影一樣', () => {
+t('阿爾套裝小剛單獨出戰：防禦 +2 時尖石攻擊・天穿 ×1、+4 時 ×2、+6 時 ×3，拍組倒數多減 1、2、3 次，和錄影一樣', () => {
   const SLIDE = 'm6172', EDGE = 'm6173', pair = require('../data/pairs/10015900000.js');
   const grid = pair.grid.filter(c => c.moveLevel === 1).map(c => c.cell);   // 招式等級 1 能點的全部點滿
   const wrong = log => towerMisses('rock', { pairId: pair.id, level: 200, moveLevel: 1, lucky: 'critStrike2', grid }, log);
+  assert.deepStrictEqual(wrong([[SLIDE, [3294, 3125, 3125]], [EDGE, [0, 5847]]]), [6]);
   assert.deepStrictEqual(wrong([[SLIDE, [3362, 3362, 3294]], [SLIDE, [3705, 4027, 3987]], [EDGE, [0, 11595]]]), [4]);
   assert.deepStrictEqual(wrong([[SLIDE, [3396, 3193, 3227]], [SLIDE, [3906, 3987, 3826]], [SLIDE, [4039, 3955, 4081]], [EDGE, [0, 18208]]]), [2]);
 });
