@@ -1459,7 +1459,7 @@
         }
         case 'extraDamage': {
           // 被動的追加傷害：用這對拍組的能力算一下（不是招式，威力依招式等級每級 +5%，PoMaTools 和 PasioNavi 一致），記在這次行動的 res.extra。
-          // 打到好幾隻時和全體招式一樣降低威力，是推測
+          // 打到好幾隻時和全體招式一樣降低威力：３隻 ×1/2 已用小光（2023新春）的遊戲錄影確認（2027-01-02），２隻沒有直接看到
           if (!ctx.res) break;
           const move = { id: 'extraDamage', name: ef.name || '追加傷害', group: 'extra', type: ef.type, cat: ef.cat, power: ef.power };
           const at = targets.filter(e => checkCond(state, actor, ef.foeIf, { ...ctx, target: e.pos, targetEnemy: e }));

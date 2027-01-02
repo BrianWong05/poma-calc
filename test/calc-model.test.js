@@ -1076,6 +1076,29 @@ t('妮莫＆巴布土撥單獨出戰：速度 +6 時電光雙擊・迅 ×4、拍
     [PUNCH, -1440, 'right'], [PUNCH, -1777, 'right'], [PUNCH, -1897, 'right'], [PUNCH, -1914, 'right'], [PUNCH, -1982, 'right'], ['sync', -14481, 'left']]), []);
 });
 
+t('小光（2023新春）＆花舞鳥單獨出戰：追加傷害只打招式的對象，打三隻時各 ×1/2，和錄影的傷害一樣（2027-01-02，幽靈屬性塔第 5、6 層）', () => {
+  const DAWN = '10116410000', DANCE = 'm8044', FEATHER = 'm297', TEETER = 'm298', STEP = 'm11169';
+  // [招式, 招式本身的傷害, 追加傷害, 對手特防階段]；負數是擊中要害。回傳和錄影不同的傷害
+  const wrong = (floor, log) => {
+    const [plain, crit] = ['0', '1'].map(c => M.run({ mode: 'tower', towerStage: towers.stage('ghost', floor), config: {}, pairs: { [DAWN]: require(`../data/pairs/${DAWN}.js`) },
+      team: [{ pairId: DAWN, level: 140, moveLevel: 2, ex6: false, exRole: false, grid: [] }, null, null],
+      actions: log.map(([key, , , spd = 0]) => ({ slot: 0, key, target: 'center', crit: c, foes: { left: { spd }, center: { spd }, right: { spd } } })) }).steps);
+    return log.flatMap(([key, damage, extra = {}], i) => {
+      const at = `第 ${i + 1} 筆 ${key}`, step = v => (v < 0 ? crit : plain)[i], fits = (hit, v) => hit?.analysis.per.includes(Math.abs(v));
+      assert.deepStrictEqual((plain[i].extra || []).map(x => x.pos).sort(), Object.keys(extra).sort(), at);
+      return [...(damage && !fits(step(damage).hits.center, damage) ? [`${at} ${damage}`] : []),
+        ...Object.entries(extra).filter(([pos, v]) => !fits(step(v).extra.find(x => x.pos === pos), v)).map(([pos, v]) => `${at} 追加 ${pos} ${v}`)];
+    });
+  };
+  assert.deepStrictEqual(wrong(6, [[DANCE, 237, { center: 230 }], [TEETER, 0, { left: 120, center: 111, right: 111 }], [FEATHER, 0, { center: 233 }], [STEP],
+    [DANCE, 235, { center: 233 }]]), []);
+  assert.deepStrictEqual(wrong(6, [[DANCE, 240, { center: -324 }], [TEETER, 0, { left: 108, center: 111, right: 110 }], [FEATHER, 0, { center: 230 }], [STEP],
+    [DANCE, 237, { center: 223 }], [TEETER, 0, { left: 111, center: 112, right: 120 }]]), []);
+  // 中間的太陽岩弱幽靈；羽毛舞之後對手全體特防 +2
+  assert.deepStrictEqual(wrong(5, [[DANCE, 456, { center: 466 }], [FEATHER, 0, { center: 480 }], [TEETER, 0, { left: 85, center: 165, right: 85 }, 2], [STEP, 0, {}, 2],
+    [DANCE, 323, { center: 313 }, 2], [TEETER, 0, { left: 79, center: 159, right: 85 }, 2], [STEP, 0, {}, 2], [DANCE, 337, { center: 326 }, 2]]), []);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({
