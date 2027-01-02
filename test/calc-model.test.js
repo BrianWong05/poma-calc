@@ -876,6 +876,17 @@ t('帕希歐塔：第五支校正影片（同一隊、同一層的另一場）�
   ]), [66, []]);
 });
 
+t('計量槽消耗增加威力提升：先乘倍率、再加石盤的「威力+N」，和錄影的傷害一樣（2027-01-02，妖精塔第 10 層，只有莉莉艾（2024冬季）一組）', () => {
+  const LILLIE = '10118420000', grid = [4, 7, 8, 10].map(n => 1011842000 + n);   // 三格「月亮之力：威力+2」
+  const steps = M.run({ mode: 'tower', towerStage: towers.stage('fairy', 10), config: {},
+    team: [{ pairId: LILLIE, level: 140, moveLevel: 2, ex6: true, grid }, null, null],
+    pairs: { [LILLIE]: require(`../data/pairs/${LILLIE}.js`) },
+    actions: [1, 2, 3].map(() => ({ slot: 0, key: 'm585', crit: '0', target: 'center' })) }).steps;
+  // 先加石盤的話威力是 205，只有 625 對得上；第 2 下起「我方速度↑時威力↑２」生效
+  const rolls = steps.map(step => step.hits.center.analysis.per);
+  assert.deepStrictEqual([556, 625, 612].filter((damage, i) => !rolls[i].includes(damage)), []);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({
