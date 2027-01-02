@@ -1793,7 +1793,7 @@ t('影片校正：激鬥 惡×3 的 19 個行動，莎莉娜（2026）超級進�
   });
 });
 
-t('火夏須有隊友瀕死且只剩自己才強化；空位不計，退場不重複觸發', () => {
+t('火夏只剩自己才強化：開場就只有一組也算，空位不算瀕死，退場不重複觸發', () => {
   const pair = require('../data/pairs/10312400000');
   const cell = pair.grid.find(g => g.name === '我方隊伍瀕死時拍組招式增強１０').cell;
   const slot = { pairId: pair.id, level: 140, moveLevel: 3, grid: [cell] };
@@ -1803,8 +1803,9 @@ t('火夏須有隊友瀕死且只剩自己才強化；空位不計，退場不�
   const solo = setup([slot, null, null]);
   const damageLines = (st, move) => JSON.stringify(E.calcDamage(st, st.units[0], move, 'center').lines);
   const soloUnit = solo.units[0];
-  assert.strictEqual(E.survivorStat(soloUnit, 'atk', 100), 100);
-  assert.doesNotMatch(damageLines(solo, pair.sync), /靈魂纏繞其身的怒氣/);
+  assert.strictEqual(E.survivorStat(soloUnit, 'atk', 100), 150);
+  assert.match(damageLines(solo, pair.sync), /靈魂纏繞其身的怒氣 \+90%/);
+  assert.doesNotMatch(damageLines(solo, pair.moves[2]), /隻瀕死/);
   assert.deepStrictEqual(soloUnit.upNext, { phys: 0, spec: 0, sync: 0 });
   const st = setup([slot, ally, ally]);
   const u = st.units[0];
