@@ -73,7 +73,7 @@ const FIELDS = {
     + ` stat>byStage|perStage target>byStage|perStage|perTotalStage:enemy includeCrit>perTotalStage boost>perBoost:${UP} who:self,allies,otherAllies cond cat:${CAT} type moveId`,
   延長: '!field:circle,zone,weather,terrain,gaugeAccel,oppNoRaise,critGuard,statusGuard,statGuard,statusReflect,physDR,specDR key !sec', 計量槽加速: '!n !cond', 容易擊中要害: `!scope:${SCOPE} !n cond moveId`,
   招式威力條件: '!cond !mult !label', 變招: '!cond !set', 少用計量槽: '!cond !n', 型態: 'name moves sync passives scale byFoe',
-  chanceBonus: '!chance !powerMult onHit', counter: '!powerMult onHit', powerByHp: '!who:self,target !steps', powerByTotalStages: '!perStage cap', targetDropBonus: '!perStage !cap',
+  chanceBonus: '!chance !powerMult onHit', counter: '!powerMult onHit', powerByHp: '!who:self,target !steps', powerByTotalStages: '!perStage cap', targetDropBonus: '!perStage !cap selected',
   powerByOwnDrop: '!stat !bonus', powerByFoeHits: '!perHit !cap', powerByStreak: '!per !cap', byTargetDrop: '!stat !amounts', byOwnDrop: '!stat !amounts',
   spreadMoveDrop: '!chance statusOnly', minHits: '!moveId !n cond', maxHits: '!moveId !n cond', damageMultiplier: `!cat:${CAT} !value`, statMultiplier: '!stat !cond !value label', 威力倍率: '!value moveId',
 };
@@ -85,7 +85,7 @@ const TYPE = Object.keys(E.TYPE_ZH), BASE = ['hp', 'atk', 'def', 'spa', 'spd', '
 const type = one(...TYPE), stat = one(...STAT), steps = list(v => list(num)(v) && v.length === 2);
 // [應該是什麼, 檢查, 哪些欄位]。同一個名字在不同地方意思不一樣的寫「物件.欄位」
 const VALUES = [
-  ['true（不成立就整個不寫）', one(true), 'first firstMoveUse requireHit oncePerTarget refireOnMega sameRoll perHit sameStat noSpread alwaysCrit opensOnce thawsUser hideWhenUnavailable powerBySpeedStage ignoreRaisedDefense ignoreFoePassiveDR ignoreFoeFieldDR charges spendsAllUses powerBySyncBoost lockedUntilOwnSync releaseAttacks sureHit maxTargetsAll maxHitsAllNoSpread reverseStatDrop doublesFoeDrops doublesOwnRaises reflectStatDrop restoreFirstBuddy poisonToToxic ignoreBurn noRecoil noHeal includeCrit byOwnHp syncPowerFlux byFoe reseal trainer assume statusOnly'],
+  ['true（不成立就整個不寫）', one(true), 'first firstMoveUse requireHit oncePerTarget refireOnMega sameRoll perHit sameStat noSpread alwaysCrit opensOnce thawsUser hideWhenUnavailable powerBySpeedStage ignoreRaisedDefense ignoreFoePassiveDR ignoreFoeFieldDR charges spendsAllUses powerBySyncBoost lockedUntilOwnSync releaseAttacks sureHit maxTargetsAll maxHitsAllNoSpread reverseStatDrop doublesFoeDrops doublesOwnRaises reflectStatDrop restoreFirstBuddy poisonToToxic ignoreBurn noRecoil noHeal includeCrit byOwnHp syncPowerFlux byFoe reseal trainer assume statusOnly selected'],
   ['true 或 false', one(true, false), 'ex encoded'],
   ['0～1 的機率（５０％ 是 0.5）', v => v > 0 && v <= 1, 'chance'],
   ['整數', int, 'n max min every maxTimes reach moveId 招式.id 被動.id 招式.power 效果.power 招式.critStage acc gauge uses hits variableGauge sec times offset sign mul perTagN megaGaugeReduction gaugeCostDown critPerHit resetsCast replaces syncCdUpTo cell energy orbs x y z moveLevel 石盤.value teraScale'],
