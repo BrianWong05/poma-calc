@@ -1059,6 +1059,23 @@ t('黑連（冠軍）＆龍捲雲單獨出戰：黑風・枯葉風暴每 1 階�
   assert.deepStrictEqual(wrong, []);
 });
 
+t('妮莫＆巴布土撥單獨出戰：速度 +6 時電光雙擊・迅 ×4、拍組招式 ×2，和錄影的傷害一樣（2027-01-02，電屬性塔第 6 層）', () => {
+  const NEMONA = '10289000000', PUNCH = 'm9', XSPEED = 'm19058', BUDDY = 'm6024', TRAINER = 'm12890';
+  const grid = [0, 1, 2, 3, 4, 5, 7, 11, 12, 15, 21, 23, 26, 29, 30, 52, 53].map(n => 1028900000 + n);
+  // [招式, 傷害, 對手（沒寫就是中間）]；負數是擊中要害。回傳和錄影不同的傷害
+  const wrong = (log, actor) => {
+    const { steps } = M.run({ mode: 'tower', towerStage: towers.stage('electric', 6), config: {}, pairs: { [NEMONA]: require(`../data/pairs/${NEMONA}.js`) },
+      team: [{ pairId: NEMONA, level: 150, moveLevel: 5, ex6: true, exRole: true, lucky: 'critStrike3', grid }, null, null],
+      actions: log.map(([key, damage, target = 'center']) => ({ slot: 0, key, target, crit: damage < 0 ? '1' : '0', ...(key === PUNCH && actor && { actor }) })) });
+    return log.filter(([, damage, target = 'center'], i) => damage && !steps[i].hits[target]?.analysis.per.includes(Math.abs(damage)));
+  };
+  const burnt = { ailment: 'burn' };   // 前兩場的雷電拳都在灼傷時使出
+  assert.deepStrictEqual(wrong([[XSPEED], [BUDDY, 2167], [PUNCH, -465], [PUNCH, -612]], burnt), []);
+  assert.deepStrictEqual(wrong([[XSPEED], [BUDDY, -4184], [PUNCH, 243], [PUNCH, -587]], burnt), []);
+  assert.deepStrictEqual(wrong([[XSPEED], [BUDDY, -3925], [PUNCH, -594], [PUNCH, -797], [TRAINER], [PUNCH, -759], [PUNCH, -824], ['sync', -11585], [BUDDY, -13918],
+    [PUNCH, -1440, 'right'], [PUNCH, -1777, 'right'], [PUNCH, -1897, 'right'], [PUNCH, -1914, 'right'], [PUNCH, -1982, 'right'], ['sync', -14481, 'left']]), []);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({
