@@ -436,6 +436,7 @@
     // 主題技能：隨時都有的部分直接加進每對拍組的能力值，只限某屬性攻擊的部分在算傷害時才加（statsFor）
     state.theme = teamTheme(state.units);
     for (const u of state.units) if (u) for (const k in state.theme.all) u.flat[k] += state.theme.all[k];
+    markLastSurvivor(state);
     // 館主開場效果（首次上場類被動，每次挑戰都會重新觸發）
     applyEnemyDebut(state, setup.round);
     // 我方開場：首次上場時的被動（這些提示也要時間）
@@ -562,6 +563,12 @@
 
   function alive(u) { return !!u && !u.ko; }
 
+  // 「我方隊伍中的寶可夢只有１隻時」：空位不算一隻，開場就只有一對也算（火夏（2026夏季）單獨出戰的錄影，2027-01-02）
+  function markLastSurvivor(state) {
+    const left = state.units.filter(alive);
+    if (left.length === 1) left[0].lastSurvivor = true;
+  }
+
   // Mark the whole batch before notifying survivors of each knockout.
   // res：這次行動的結果，瀕死前使出的大爆炸記在裡面；沒給（開場前就已瀕死）時大爆炸當作已經打完，不再扣對手 HP
   function faintAllies(state, slots, res) {
@@ -573,8 +580,7 @@
       unit.hpPct = 0;
       note(state, unit.name + '陷入瀕死');
     }
-    const survivors = state.units.filter(alive);
-    if (survivors.length === 1) survivors[0].lastSurvivor = true;
+    markLastSurvivor(state);
     for (const actor of fallen) {
       fireAll(state, 'allyFainted', { actor });
       fireAll(state, 'otherFainted', { actor });

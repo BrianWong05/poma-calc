@@ -887,6 +887,20 @@ t('計量槽消耗增加威力提升：先乘倍率、再加石盤的「威力+N
   assert.deepStrictEqual([556, 625, 612].filter((damage, i) => !rolls[i].includes(damage)), []);
 });
 
+t('火夏（2026夏季）單獨出戰：開場就算只剩自己，和錄影的傷害一樣（2027-01-02，幽靈塔第 10 層）', () => {
+  const AREZU = '10312400000', towerStage = towers.stage('ghost', 10), npcs = towerStage.leaders[0].npcs;
+  const grid = [0, 1, 2, 3, 4, 5, 6, 8, 11, 13, 16, 17, 24, 25, 26, 29, 32, 35, 47].map(n => 1031240000 + n);
+  assert.deepStrictEqual(['left', 'center', 'right'].map(p => npcs[p].weakKey), ['ice', 'dark', 'bug']);
+  const use = (key, crit, more) => ({ slot: 0, key, crit, target: 'center', ...more });
+  const steps = M.run({ mode: 'tower', towerStage, config: {}, pairs: { [AREZU]: require(`../data/pairs/${AREZU}.js`) },
+    team: [{ pairId: AREZU, level: 200, moveLevel: 4, ex6: true, exRole: true, lucky: 'critStrike2', grid }, null, null],
+    actions: [use('m247', '0'), use('m13124', '0'), use('m6210', '1', { foes: { center: { spd: -1 } } }),   // 第 1 下降低了胡帕的特防
+      use('m247', '1'), use('m6210', '1')] }).steps;
+  const seen = [[0, 'center', 1177], [2, 'left', 6488], [2, 'center', 6355], [2, 'right', 6355], [3, 'center', 4950], [4, 'left', 7065], [4, 'center', 7614], [4, 'right', 7222]];
+  // 少了能力 ×1.5 或威力 +90% 其中一項，八個數字都對不上
+  assert.deepStrictEqual(seen.filter(([i, pos, damage]) => !steps[i].hits[pos].analysis.per.includes(damage)), []);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({
@@ -2098,8 +2112,8 @@ t('補上缺的條件：每個拍組的每一招，照條件改了這一筆的�
   }
   assert.ok(met > 900, String(met));
   assert.deepStrictEqual(split, []);   // 同一個條件寫法要一樣，清單才會合成一項
-  // 對手的弱點和 HP、傷害場地、用過幾次、只剩自己、別人瀕死…：這一筆的設定裡沒有
-  assert.deepStrictEqual([...unsettable].sort(), ['and(noSyncBuff,cast)', 'and(superEffective,form)', 'cast', 'faintedAllies', 'form', 'hazard', 'lastMoveFailed', 'lastSurvivor', 'superEffective', 'targetHpHalf', 'usesLeft', '上一次也使出這一招並成功']);
+  // 對手的弱點和 HP、傷害場地、用過幾次、別人瀕死…：這一筆的設定裡沒有（這裡都只有一組，「只剩自己」本來就成立）
+  assert.deepStrictEqual([...unsettable].sort(), ['and(noSyncBuff,cast)', 'and(superEffective,form)', 'cast', 'faintedAllies', 'form', 'hazard', 'lastMoveFailed', 'superEffective', 'targetHpHalf', 'usesLeft', '上一次也使出這一招並成功']);
   assert.deepStrictEqual([...unmet].sort(), ['crit', 'pinch']);   // 要害率 0% 的拍組招式；HP 一到就回復的拍組
 });
 
