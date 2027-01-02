@@ -308,6 +308,15 @@ t('傷害貫通攻擊（ignoreFoePassiveDR）：夏伯的晴天時攻擊招式�
   assert.ok(pierced.lines.some(([, v]) => v.includes('晴天時攻擊招式威力↓５ ×1（傷害貫通攻擊）')));
   // 擊中要害時也一樣（小陽（冠軍）、美月（冠軍）一定擊中要害）
   assert.ok(Math.abs(dmg('blaine', pierce, true).max / dmg('blaine', [], true).max - 2) < 0.02, '要害');
+  // 帕希歐塔的冰雹時攻擊招式威力↓２也是被動
+  const hail = passives => {
+    const st = battle(testPair(mv, { passives }), { leader: 'misty', round: 3 });
+    st.mech = { weather: 'hail', weatherDR: 2 };
+    st.field.weather = { key: 'hail', until: Infinity };
+    return E.calcDamage(st, st.units[0], mv, 'center', { forceCrit: false }).lines.find(([, v]) => v.includes('冰雹時攻擊招式威力↓２'))[1];
+  };
+  assert.match(hail([]), /↓２ ×0\.8/);
+  assert.match(hail(pierce), /↓２ ×1（傷害貫通攻擊）/);
   // 娜姿第 3 輪的減輕特殊傷害是場地效果，不是被動
   assert.strictEqual(dmg('sabrina', pierce).max, dmg('sabrina', []).max);
   // 寫在招式上的（暗影之光等）只對那一招，明細寫出招式名

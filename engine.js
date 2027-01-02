@@ -2062,6 +2062,9 @@
       // 晴天時攻擊招式威力↓５（只對寶可夢招式）：對手的被動
       const sunscreen = kind === 'move' && f.weather?.key === 'sunny' && state.mech?.sunscreen;
       if (sunscreen && state.setup.round >= sunscreen) reduce(0.5, '對手：晴天時攻擊招式威力↓５', 'ignoreFoePassiveDR');
+      // 帕希歐塔的小菘、菊野：冰雹／沙暴時攻擊招式威力↓２（1 級 10%），我方換掉天氣就不算
+      const shelter = kind === 'move' && f.weather?.key === state.mech?.weather && state.mech?.weatherDR;
+      if (shelter) reduce(1 - shelter / 10, `對手：${FIELD_ZH[f.weather.key]}時攻擊招式威力↓${wide(shelter)}`, 'ignoreFoePassiveDR');
       if (state.cheer && cfg.cheerMode === 'multiply') mul(1.5, '聲援');
       if (state.rules.has('S') && se && cfg.seRuleMode === 'multiply') mul(1.5, '規則：效果絕佳＋50%');
       for (const [code, hit] of [['P80', move.cat === 'phys'], ['A80', move.cat === 'spec'], ['M80', kind === 'move'], ['Y80', kind === 'sync' || kind === 'max'],
