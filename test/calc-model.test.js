@@ -997,6 +997,47 @@ t('美極套裝格拉吉歐單獨出戰：突圍花朵加農炮在特攻 −6 �
   assert.deepStrictEqual(wrong([[FLEUR, '0'], [BUDDY, '0']], [[0, 'center', 805], [1, 'left', 1305], [1, 'center', 1478], [1, 'right', 1362]]), []);
 });
 
+t('帕希歐塔：小菘、菊野的 34 層，對手在冰雹、沙暴時讓我方寶可夢招式的傷害 −20%，拍組招式和別的天氣不減', () => {
+  const names = { hail: '冰雹', sandstorm: '沙暴' }, seen = { hail: 0, sandstorm: 0 }, compared = { hail: 0, sandstorm: 0 };
+  for (const [type, floors] of Object.entries(towers.types)) floors.forEach((name, i) => {
+    const weather = towers.stage(type, i + 1).leaders[0].npcs.mechanics?.weather;
+    assert.strictEqual(weather, name.startsWith('Candice') ? 'hail' : name.startsWith('Bertha') ? 'sandstorm' : undefined, `${type} ${i + 1}`);
+    if (!weather) return;
+    seen[weather]++;
+    const run = field => M.run(ctx({ mode: 'tower', towerStage: towers.stage(type, i + 1), field, actions: [{ slot: 1, key: CROSS }, { slot: 1, key: 'sync' }] })).steps;
+    const [move, sync] = run({}), [dryMove, drySync] = run({ weather: 'none' });
+    for (const pos of M.POS) {
+      const at = `${type} ${i + 1} ${pos}`, [wet, dry] = [move.hits[pos], dryMove.hits[pos]];
+      assert.ok(wet.lines.some(([, v]) => v.includes(`對手：${names[weather]}時攻擊招式威力↓２ ×0.8`)), at);
+      if (!dry.zero) { compared[weather]++; assert.ok(Math.abs(wet.min / dry.min - 0.8) < 0.01, at); }   // 有些樓層的規則讓物理招式的傷害變成 0
+    }
+    assert.ok(!sync.hits.center.lines.some(([, v]) => v.includes('時攻擊招式威力↓')));
+    assert.strictEqual(sync.hits.center.min, drySync.hits.center.min);
+  });
+  assert.deepStrictEqual(seen, { hail: 17, sandstorm: 17 });
+  assert.ok(compared.hail && compared.sandstorm, JSON.stringify(compared));
+});
+
+t('美極套裝小銀單獨出戰：拍組招式在對手速度 −6 時 ×2，暴雪王的減傷只管招式，和錄影三場的傷害一樣（2027-01-02，冰塔第 4～6 層）', () => {
+  const SILVER = '10133100000', AXEL = 'm813', BUDDY = 'm6022';
+  // 每一筆是 [招式, 各下傷害]，負數是擊中要害；沒打中的不寫（都在最後面，後面的傷害不受影響）
+  const wrong = (floor, log) => {
+    const [plain, crit] = ['0', '1'].map(c => M.run({ mode: 'tower', towerStage: towers.stage('ice', floor), config: {}, pairs: { [SILVER]: require(`../data/pairs/${SILVER}.js`) },
+      team: [{ pairId: SILVER, level: 140, moveLevel: 1, ex6: true, exRole: true, grid: [] }, null, null],
+      actions: log.map(([key]) => ({ slot: 0, key, crit: c, target: 'center' })) }).steps);
+    return log.flatMap(([key, ...seen], i) => seen.filter((damage, k) => {
+      const { per, strikes } = (damage < 0 ? crit : plain)[i].hits.center.analysis;
+      return !(key === 'sync' ? per : strikes[k]).includes(Math.abs(damage));
+    }).map(damage => `第 ${i + 1} 筆 ${key} ${damage}`));
+  };
+  assert.deepStrictEqual(wrong(6, [[BUDDY, 97, 209, -467], [AXEL, -73, -150, -240]]), []);
+  assert.deepStrictEqual(wrong(4, [[BUDDY, -125, 157, 243], [AXEL, -62, -127], [AXEL, -62, -125, -188], [AXEL, -57, -118, -184],
+    [AXEL, -60, -128, -184], [AXEL, -57, -115, -175], ['sync', -2262]]), []);
+  // 拍組招式後氣魄 +2
+  assert.deepStrictEqual(wrong(5, [[BUDDY, 99, 205, 317], [AXEL, -73, -152, -238], [AXEL, -78, -160, -219], [AXEL, -80, -144],
+    [AXEL, -79], [AXEL, -77, -160, -233], ['sync', -2335], [AXEL, -152, -292, -433]]), []);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({
