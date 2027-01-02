@@ -10,7 +10,8 @@ const PasioTowers = (() => {
     "Bugsy_SH": {"left":{"mon":"凱羅斯","weakKey":"flying"},"center":{"mon":"飛天螳螂","weakKey":"rock"},"right":{"mon":"大針蜂","weakKey":"psychic"}},
     "Kiawe_SH": {"left":{"mon":"烈箭鷹","weakKey":"electric"},"center":{"mon":"嘎啦嘎啦（阿羅拉的樣子）","weakKey":"rock"},"right":{"mon":"風速狗","weakKey":"water"}},
     "Whitney_SH": {"left":{"mon":"大尾狸","weakKey":"electric"},"center":{"mon":"大奶罐","weakKey":"fighting"},"right":{"mon":"胖可丁","weakKey":"poison"}},
-    "Lear_UH": {"left":{"mon":"烏鴉頭頭","weakKey":"fairy"},"center":{"mon":"胡帕","weakKey":"ghost"},"right":{"mon":"月亮伊布","weakKey":"fighting"}},
+    // 弱點照遊戲畫面（2027-01-02，妖精塔和幽靈塔第 10 層），和來源的 Lear_VH 一樣；來源的 Lear_UH 寫妖精、幽靈、格鬥。其他塔沒看過，當作一樣
+    "Lear_UH": {"left":{"mon":"烏鴉頭頭","weakKey":"ice"},"center":{"mon":"胡帕","weakKey":"dark"},"right":{"mon":"月亮伊布","weakKey":"bug"}},
     "Allister_UH": {"left":{"mon":"多龍巴魯托","weakKey":"dragon"},"center":{"mon":"耿鬼","weakKey":"dark"},"right":{"mon":"黑夜魔靈","weakKey":"ghost"}},
     "Rika_UH": {"left":{"mon":"噴火駝","weakKey":"water"},"center":{"mon":"土王","weakKey":"ice"},"right":{"mon":"鯰魚王","weakKey":"grass"}},
     "Tate_UH": {"left":{"mon":"念力土偶","weakKey":"dark"},"center":{"mon":"太陽岩","weakKey":"ghost"},"right":{"mon":"月石","weakKey":"bug"}},
