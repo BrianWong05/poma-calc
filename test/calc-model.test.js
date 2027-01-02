@@ -1099,11 +1099,11 @@ t('小光（2023新春）＆花舞鳥單獨出戰：追加傷害只打招式的�
     [DANCE, 323, { center: 313 }, 2], [TEETER, 0, { left: 79, center: 159, right: 85 }, 2], [STEP, 0, {}, 2], [DANCE, 337, { center: 326 }, 2]]), []);
 });
 
-// 三段單獨出戰的錄影（2027-01-02，帕希歐塔第 6 層），全部擊中要害。log：[招式, 左、中、右的傷害, 對手這一筆之前的防禦階段]，沒看到傷害的寫 0
-function towerMisses(type, member, log) {
-  const { steps } = M.run({ mode: 'tower', towerStage: towers.stage(type, 6), config: {}, pairs: { [member.pairId]: require(`../data/pairs/${member.pairId}.js`) },
-    team: [{ ex6: true, exRole: true, ...member }, null, null],
-    actions: log.map(([key, , def]) => ({ slot: 0, key, target: 'center', crit: '1', ...(def && { foes: { center: { def } } }) })) });
+// 四段錄影（2027-01-02，帕希歐塔第 6 層），全部擊中要害。log：[招式, 左、中、右的傷害, 對手這一筆之前的防禦階段, 這一筆的其他設定]，沒看到傷害的寫 0
+function towerMisses(type, member, log, ally) {
+  const { steps } = M.run({ mode: 'tower', towerStage: towers.stage(type, 6), config: {}, pairs: { [member.pairId]: require(`../data/pairs/${member.pairId}.js`), ...(ally && { [ally.id]: ally }) },
+    team: [{ ex6: true, exRole: true, ...member }, ally ? { pairId: ally.id, level: 150, moveLevel: 5, grid: [] } : null, null],
+    actions: log.map(([key, , def, more]) => ({ slot: 0, key, target: 'center', crit: '1', ...(def && { foes: { center: { def } } }), ...more })) });
   return log.flatMap(([key, seen = []], i) => ['left', 'center', 'right'].filter((pos, k) => seen[k] && !steps[i].hits[pos].analysis.per.includes(seen[k]))
     .map(pos => `第 ${i + 1} 筆 ${key} ${pos}`)).concat(steps.at(-1).after.syncCd);
 }
@@ -1122,6 +1122,18 @@ t('阿爾套裝小剛單獨出戰：防禦 +4 時尖石攻擊・天穿 ×2、多
   const wrong = log => towerMisses('rock', { pairId: pair.id, level: 200, moveLevel: 1, lucky: 'critStrike2', grid }, log);
   assert.deepStrictEqual(wrong([[SLIDE, [3362, 3362, 3294]], [SLIDE, [3705, 4027, 3987]], [EDGE, [0, 11595]]]), [4]);
   assert.deepStrictEqual(wrong([[SLIDE, [3396, 3193, 3227]], [SLIDE, [3906, 3987, 3826]], [SLIDE, [4039, 3955, 4081]], [EDGE, [0, 18208]]]), [2]);
+});
+
+t('阿爾套裝小剛和另一對岩石標籤的拍組：防禦 +1 時尖石攻擊・天穿 ×1、+3 時 ×2、+5 時 ×3，拍組倒數多減 1、2、3 次，和錄影一樣', () => {
+  const SLIDE = 'm6172', EDGE = 'm6173', pair = require('../data/pairs/10015900000.js');
+  const grid = pair.grid.filter(c => c.moveLevel === 1).map(c => c.cell);
+  // 隊友是還沒收錄的主角＆隆隆岩：用標籤相同的主角＆雷吉洛克代替，拿掉被動；「大家撐住！」讓全體防禦 +1，直接填小剛出招前的防禦
+  const ally = { ...require('../data/pairs/18000020521.js'), passives: [] };
+  const HOLD = ['m17012', [], 0, { slot: 1 }], def = n => ({ actor: { def: n } });
+  const wrong = log => towerMisses('rock', { pairId: pair.id, level: 200, moveLevel: 1, lucky: 'critStrike2', grid }, log, ally);
+  assert.deepStrictEqual(wrong([HOLD, [EDGE, [0, 5188], 0, def(1)]]), [6]);
+  assert.deepStrictEqual(wrong([[SLIDE, [3731, 3769, 3693]], HOLD, [EDGE, [0, 12840], 0, def(3)]]), [4]);
+  assert.deepStrictEqual(wrong([[SLIDE, [3617, 3731, 3769]], HOLD, [SLIDE, [4154, 4244, 4289], 0, def(3)], [EDGE, [0, 20961]]]), [2]);
 });
 
 t('赤紅（2025週年慶）單獨出戰：太晶屬性招式的 ×1.5 在威力加成之前乘，寶鱗之逆鱗 1 階 ×2、6 階 ×7，和錄影的傷害一樣', () => {
