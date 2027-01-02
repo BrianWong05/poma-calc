@@ -1884,7 +1884,7 @@
       const b = bucketFor(isCrit);
       // 形態變化的威力倍率（星晶形態 ×2）算在招式本身的威力上，石盤的「威力+N」之後才加：220×2＋2＝442，不是 (220＋2)×2。
       // 依據：影片實測（小青（2026）寶3 的星晶形態極彩晶光星群，三個目標都對到個位數）。
-      const formMult = move.powerMultiplier || 1;
+      let ownPow = basePow * (move.powerMultiplier || 1) + gridPow;
       let modifier = 1;
       const modParts = [], idleMods = [];
       function multiply(label, mult, decimals = 2) {
@@ -1896,15 +1896,18 @@
       if (move.powerMultiplier) modParts.push(`招式威力 ×${move.powerMultiplier}`);
       // 拍組太晶化後，和太晶屬性（＝拍組的屬性）相同的寶可夢招式威力 ×1.5；太晶招式和拍組招式不變。
       // 依據：官方更新公告（太晶屬性招式威力提高）、Serebii（1.5 倍）、PoMaTools 與 pasionavi 的太晶形態招式威力。星晶是招式自己的 ×2（teraOverride）。
+      // 這個 ×1.5 在石盤的「威力+N」之後、威力加成之前乘，先取整：72×1.5＝108，×2.3 是 248；不是 72×2.3＝165 再 ×1.5。
+      // 依據：赤紅（2025週年慶）寶鱗之逆鱗的錄影（2027-01-02），和 PoMaTools 的順序相同。
       if (unit.tera && (move.group === 'move' || move.group === 'buddy') && move.type === unit.pair.type && move.id !== unit.pair.teraMove?.id) {
-        multiply('太晶屬性招式', 1.5, 0);
+        ownPow = Math.floor(ownPow * 1.5);
+        modParts.push('太晶屬性招式 ×1.5');
       }
       if (move.pinchMultiplier) {
         if (checkCond(state, unit, 'pinch', {})) multiply('危機時威力', move.pinchMultiplier, 0);
         else idleMove(move.pinchMultiplier, needText('pinch', unit), 'pinch');
       }
       if (move.powerBySyncBuff) multiply('依氣魄提升威力', 1 + Math.min(10, state.syncBuff) * move.powerBySyncBuff);
-      // ×(1 + 階數 × powerByBoostPer)，沒寫 powerByBoostPer 時每階 +100%（6143，PoMaTools）
+      // ×(1 + 階數 × powerByBoostPer)，沒寫 powerByBoostPer 時每階 +100%（6143，PoMaTools；1 階和 6 階已用錄影確認）
       if (move.powerByBoost) multiply('依下次威力增強提升威力', 1 + unit.upNext[move.powerByBoost] * (move.powerByBoostPer ?? 1));
       if (move.powerByUsesSpent) {   // 「減少此招式的所有次數。減少的次數越多，威力就越大」：這一擊用掉的次數 = 出招前剩下的次數（倍率照 PoMaTools）
         const n = usesLeft(unit, move);
@@ -1985,7 +1988,7 @@
       if (boost && cfg.upNextMode === 'multiply') multiply(`下次${CAT_ZH[move.cat]}招式威力增強 ${boost} 階`, 1 + 0.4 * boost, 1);
       // 分子先相乘再除，避免 4/6 等循環小數讓整數威力少 1。
       const scale = 100 * b.denominator;
-      const boosted = Math.floor((basePow * formMult + gridPow) * (scale + b.numerator) / scale);
+      const boosted = Math.floor(ownPow * (scale + b.numerator) / scale);
       return { p: Math.floor(boosted * Math.round(modifier * 1000) / 1000), b, modParts, idleMods };
     }
 

@@ -1099,6 +1099,39 @@ t('小光（2023新春）＆花舞鳥單獨出戰：追加傷害只打招式的�
     [DANCE, 323, { center: 313 }, 2], [TEETER, 0, { left: 79, center: 159, right: 85 }, 2], [STEP, 0, {}, 2], [DANCE, 337, { center: 326 }, 2]]), []);
 });
 
+// 三段單獨出戰的錄影（2027-01-02，帕希歐塔第 6 層），全部擊中要害。log：[招式, 左、中、右的傷害, 對手這一筆之前的防禦階段]，沒看到傷害的寫 0
+function towerMisses(type, member, log) {
+  const { steps } = M.run({ mode: 'tower', towerStage: towers.stage(type, 6), config: {}, pairs: { [member.pairId]: require(`../data/pairs/${member.pairId}.js`) },
+    team: [{ ex6: true, exRole: true, ...member }, null, null],
+    actions: log.map(([key, , def]) => ({ slot: 0, key, target: 'center', crit: '1', ...(def && { foes: { center: { def } } }) })) });
+  return log.flatMap(([key, seen = []], i) => ['left', 'center', 'right'].filter((pos, k) => seen[k] && !steps[i].hits[pos].analysis.per.includes(seen[k]))
+    .map(pos => `第 ${i + 1} 筆 ${key} ${pos}`)).concat(steps.at(-1).after.syncCd);
+}
+
+t('美極套裝坂木（異裝）單獨出戰：防禦和特防共提高 6 階時咬碎・暴食 ×2.5、12 階 ×4，和錄影的傷害一樣', () => {
+  const STOCKPILE = 'm254', CRUNCH = 'm6095';
+  const wrong = log => towerMisses('dark', { pairId: '10140110000', level: 150, moveLevel: 3, grid: [] }, log);
+  assert.deepStrictEqual(wrong([[STOCKPILE], [CRUNCH, [0, 1084], 2], [STOCKPILE], [STOCKPILE], [CRUNCH, [0, 1792]]]), [4]);
+  assert.deepStrictEqual(wrong([[STOCKPILE], [CRUNCH, [0, 1039]], [STOCKPILE], [STOCKPILE], [CRUNCH, [0, 1908]]]), [4]);
+  assert.deepStrictEqual(wrong([[STOCKPILE], [CRUNCH, [0, 1016], 2], [STOCKPILE], [STOCKPILE], [CRUNCH, [0, 1774]], [STOCKPILE], [CRUNCH, [0, 1061]]]), [2]);
+});
+
+t('阿爾套裝小剛單獨出戰：防禦 +4 時尖石攻擊・天穿 ×2、多減 2 次拍組倒數，+6 時 ×3、多減 3 次，和錄影一樣', () => {
+  const SLIDE = 'm6172', EDGE = 'm6173', pair = require('../data/pairs/10015900000.js');
+  const grid = pair.grid.filter(c => c.moveLevel === 1).map(c => c.cell);   // 招式等級 1 能點的全部點滿
+  const wrong = log => towerMisses('rock', { pairId: pair.id, level: 200, moveLevel: 1, lucky: 'critStrike2', grid }, log);
+  assert.deepStrictEqual(wrong([[SLIDE, [3362, 3362, 3294]], [SLIDE, [3705, 4027, 3987]], [EDGE, [0, 11595]]]), [4]);
+  assert.deepStrictEqual(wrong([[SLIDE, [3396, 3193, 3227]], [SLIDE, [3906, 3987, 3826]], [SLIDE, [4039, 3955, 4081]], [EDGE, [0, 18208]]]), [2]);
+});
+
+t('赤紅（2025週年慶）單獨出戰：太晶屬性招式的 ×1.5 在威力加成之前乘，寶鱗之逆鱗 1 階 ×2、6 階 ×7，和錄影的傷害一樣', () => {
+  const CLAW = 'm6142', OUTRAGE = 'm6143', BURST = 'm4043';
+  const grid = [0, 1, 2, 3, 4, 5, 8, 19, 22, 23, 25, 28, 41, 42, 45, 46, 47, 48, 49].map(n => 1000040000 + n);
+  const wrong = log => towerMisses('dragon', { pairId: '10000400000', level: 200, moveLevel: 3, lucky: 'critStrike2', grid }, log);
+  assert.deepStrictEqual(wrong([[CLAW, [0, 10153]], [OUTRAGE, [0, 13953]]]), [7]);
+  assert.deepStrictEqual(wrong([[BURST, [6282, 3173, 3044]], [BURST, [10266, 5080, 5239]], [OUTRAGE, [0, 33809]]]), [6]);
+});
+
 function marnie(hpPct, keys, grid = [], halfHpUsed = false) {
   const pair = require('../data/pairs/10245900000.js');
   return M.run(ctx({

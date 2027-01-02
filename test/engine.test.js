@@ -1519,7 +1519,7 @@ t('拍組太晶化：太晶屬性的寶可夢招式 ×1.5（太晶招式和拍�
   assert.strictEqual(E.teamSpeed(st)[0], Math.floor(speed * 1.1));
   assert(boosted(club) && boosted(buddy));
   assert(!boosted(pair.teraMove) && !boosted(pair.sync));
-  assert.strictEqual(calc(club).find(([k]) => k === '最終威力')[1], '274');   // floor(153×1.2)＝183 → ×1.5
+  assert.strictEqual(calc(club).find(([k]) => k === '最終威力')[1], '274');   // floor(153×1.5)＝229 → ×1.2
 });
 
 t('「首次上場時，會讓自己拍組太晶化」的被動都在開場太晶化：凰檗的熾熱靈魂之真氣彈吃到 ×1.5，太晶爆發・琥珀不吃', () => {
